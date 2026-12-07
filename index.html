@@ -207,12 +207,6 @@
         </div>
     </details>
 
-    <details id="ai">
-        <summary data-t="ai_h"></summary>
-        <div id="log"></div>
-        <textarea id="q" rows="2" style="width:100%;padding:5px"></textarea>
-        <button id="send" type="button" data-t="ai_send"></button>
-    </details>
     <p style="font-size:13px;color:#666" data-t="src"></p>
 </div>
 
@@ -613,18 +607,15 @@ const ageNum=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(
 const wtxt=([k,arg])=>WN[k][LI()].replace('{0}',arg==null?'':fmt(arg));
 const $=id=>document.getElementById(id);
 const fname=f=>`${FT[f.t][LI()]} ${f.liq?f.c+' mg/ml':(f.s>=1000?fmt(f.s/1000)+' g':f.s+' mg')}`;
-const log=$('log');
 
 function applyLang(){
  document.documentElement.lang=lang;
  for(const el of document.querySelectorAll('[data-t]'))el.textContent=t(el.dataset.t);
  for(const b of document.querySelectorAll('.lang button'))b.classList.toggle('on',b.dataset.l===lang);
- $('q').placeholder=t('ai_ph');
  const sv=$('section').value,rv=$('reason').value,dv=$('antibiotic').value,fv=$('formulation').value;
  $('section').innerHTML=`<option value="">${t('pick_section')}</option>`+SECTIONS.map(s=>`<option value="${s[0]}">${esc(s[LI()+1])}</option>`).join('');
  $('section').value=sv;fillReasons(rv);setPt(pt,dv,fv);
- if(calcBook&&!calcBook.cur)calcBook.cap.textContent=t('book_idle');
- if(log.children.length===1&&log.firstChild.dataset.hello)log.firstChild.textContent=t('ai_hello')}
+ if(calcBook&&!calcBook.cur)calcBook.cap.textContent=t('book_idle');}
 for(const b of document.querySelectorAll('.lang button'))b.addEventListener('click',()=>{lang=b.dataset.l;try{localStorage.setItem('dosk_lang2',lang)}catch(e){}applyLang()});
 
 function setPt(v,keepDrug,keepForm){pt=v;
@@ -881,91 +872,6 @@ function showCalcBook(id){
  const s=id&&srcOf(id,pt==='vuxen');if(!s)return;
  calcTimer=setTimeout(()=>calcBook.show(s),350)}
 
-// ===================== Frågehjälp (lokal, utan AI-tjänst) =====================
-const RKEY = [
- ['afte',/\baft|aphth|canker/], ['karies_rx',/duraphat|högdos|5000/], ['karies',/karies|caries|fluor/], ['gingivit',/gingivit|plack|plaque|klorhex|chlorhex|hexident|corsodyl/], ['fistel',/fist/], ['abscess',/parod\w* ?absc|periodont\w* absc/], ['abscess',/absc|svullnad|swelling/],
- ['sinus',/sinus|bihål|antrum|oroantral/], ['replantation',/replant|exartik|avuls|utslagen tand|knocked.out/],
- ['osteomyelit',/osteomyel|mronj|osteonekr|osteonecr|osteoradio/], ['abscess',/perikoron|pericoron/],
- ['ng',/nekrotis|necrotis|necrotiz|\bnug\b|\bnup\b|\bng\b/], ['alveolit',/alveolit|torr alveol|dry socket/],
- ['profylax',/profyla|prophyla|endokardit|endocardit/], ['zoster',/zoster|bältros|shingles/],
- ['herpes',/herpes|munsår|cold sore|gingivostomat/], ['candida',/candid|svamp|fung|thrush|torsk/],
- ['anafylaxi',/anafyla|anaphyla|allergisk reaktion|allergic reaction|nässelfeber|urticaria/],
- ['sedering',/seder|sedat|lugnande/], ['la',/bedövn|anest|anaesth|anesth|local an/],
- ['kakled',/käkled|bettfysiolog|\btmd\b|käkmusk|jaw|bruxism|tandgnissl|gnissl|pressa tänder/],
- ['smarta',/smärt|värk|\bont\b|pain|ache/],
-];
-const DKEY = [
- ['amox',/amoxi/], ['pcv',/kåvepenin|\bpcv\b|fenoximetyl|phenoxymethyl|penicillin(?!\s*-?allerg)(?! allergy)/], ['klinda',/klindamy|clindamy|dalacin/],
- ['metro',/metronid|flagyl/], ['para_hog',/(paracetamol|alvedon|panodil)\D*(hög|high)|(hög|high)\w* dos\w* paracetamol/],
- ['para_std',/paracetamol|alvedon|panodil|acetaminophen/], ['ibu',/ibuprofen|ipren|brufen/], ['napro',/naprox|pronaxen|naprosyn/],
- ['la_arti',/artika|artica|septocain/], ['la_prilo',/priloka|priloca|citanest/], ['la_lido',/lidoka|lidoca|xylocain/],
- ['midazr',/midazolam\W*(rekt|rect)|rekt\w* midazolam|rectal midazolam/], ['midaz',/midazolam|dormicum|buccolam/],
- ['adr',/adrenalin|epinephrin|epipen|jext/], ['deslor',/deslorat|aerius|antihistamin/], ['beta',/betamet|betapred|kortison|cortison|steroid/],
- ['nyst',/nystatin|mycostatin/], ['morfin',/morfin|morphin/], ['oxa',/oxazepam|sobril|oxascand/], ['fluko',/flukona|flucona|diflucan/], ['valac',/valacik|valacic|valtrex/], ['acik',/acikl|acicl|acycl|zovirax/],
-];
-const ALLERGY=/(pc|penicillin)[- ]?allerg|allerg\w* (mot |to )?(pc|penicillin)/;
-
-function parseQ(s){
- s=s.toLowerCase().replace(/(\d),(\d)/g,'$1.$2');
- let w=null,a=null,m;
- if((m=s.match(/(\d+(?:\.\d+)?)\s*(kg|kilo)/)))w=+m[1];
- if((m=s.match(/(\d+(?:\.\d+)?)\s*(mån|month|mo\b)/)))a=+m[1]/12;
- else if((m=s.match(/(\d+(?:\.\d+)?)\s*-?\s*(år|åring|year|yr|y\b)/)))a=+m[1];
- const reason=(RKEY.find(([,re])=>re.test(s))||[])[0]||null;
- const drugs=[];for(const [k,re] of DKEY)if(re.test(s)&&!(k==='para_std'&&drugs.includes('para_hog'))&&!(k==='midaz'&&drugs.includes('midazr')))drugs.push(k);
- return {w,a,reason,drugs,allergy:ALLERGY.test(s)}}
-
-function ruleFor(d,reason){
- const prof=reason==='profylax'||reason==='sinus';
- if(d==='pcv')return 'pcv_beh'; if(d==='amox')return 'amox_prof';
- if(d==='klinda')return prof?'klinda_prof':'klinda_beh'; if(d==='metro')return 'metro_beh';
- if(d==='acik')return reason==='zoster'?'acik_zos':'acik_hsv';
- if(d==='napro'&&reason==='kakled')return 'napro_tmd';
- return R[d]||RA[d]?d:null}
-
-function answer(q){
- const p=parseQ(q),out=[],ql=q.toLowerCase();
- const adKw=/vuxen|vuxna|adult|\bvux/.test(ql),chKw=/barn|child|kid/.test(ql);
- if(!adKw&&!chKw){if(p.w==null)p.w=num($('weight').value);if(p.a==null&&pt==='barn')p.a=ageNum($('age').value)}
- const ad=adKw||(!chKw&&(p.a!=null?p.a>=12:pt==='vuxen'));
- if((!ad||(p.a!=null&&p.a<18))&&/morfin|morphin|opioid|oxykodon|oxycodon|kodein|codein|tramadol/.test(ql))return [t('ai_morf'),[]];
- if(!p.reason&&!p.drugs.length)return [t('ai_none'),[]];
- const R0=REASONS.find(r=>r[0]===p.reason);
- if(R0)out.push(R0[LI()+1]+': '+reasonMsg(R0,ad));
- let rules=(p.drugs.length?p.drugs.map(d=>ruleFor(d,p.reason)).filter(Boolean):drugsFor(R0,ad));
- if(ad)rules=rules.map(r=>r==='midazr'?'midaz':r).filter((r,i,a)=>r!=='para_hog'&&a.indexOf(r)===i);
- if(p.allergy){rules=rules.filter(r=>!/^(pcv|amox)/.test(r));
-  const k=R0&&drugsFor(R0,ad).find(r=>r.startsWith('klinda'));if(k&&!rules.includes(k))rules.unshift(k);
-  out.push(t('ai_allergy'))}
- else if(R0&&!p.drugs.length&&rules.some(r=>/^(pcv|amox)/.test(r)))rules=rules.filter(r=>!r.startsWith('klinda'));
- const parts=[];if(ad)parts.push(t('ai_adult'));if(p.w)parts.push(fmt(p.w)+' '+t('wt'));if(p.a!=null)parts.push(fmt(r1(p.a))+' '+t('yrs'));
- if(rules.length&&parts.length)out.push(t('ai_used')+': '+parts.join(', '));
- const seen=new Set(),needRules=[];let needMsg=false;
- for(const id of rules){
-  const o=ruleFn(id,ad)(p.w,ad&&id!=='midaz'?null:p.a);out.push('');out.push(DN[id][LI()]+' — '+dnRec(id,ad));
-  const ih=interHits(o.drug,ql);if(ih.length)out.push(t('in_warn')+' '+ih.join(', ')+' – '+INTER[o.drug][0][LI()]);
-  if(o.warn.length)out.push('⚠ '+o.warn.map(wtxt).join(' '));
-  if(o.block)out.push('→ '+t('out_block'));
-  else if(o.need){needMsg=true;needRules.push(id)}
-  else if(o.la||o.fixed)out.push('→ '+doseText(o,null));
-  else{const fs=FORMS[o.drug]||[];out.push('→ '+doseText(o,null));
-   for(const f of fs){const ins=instruction(o,f);if(ins&&!ins.err)out.push('   '+fname(f)+': '+rxText(ins.c?{...ins,c:null,ft:ins.ft.replace('{c}',ins.c.o.map(x=>x[LI()]).join(' / '))}:ins));else if(!ins&&f.liq){const d=doseText(o,f);out.push('   '+fname(f)+': '+d.slice(0,d.indexOf(' (')))}}}
-  const wk=WATCH[o.drug];if(wk&&!seen.has(o.drug)){seen.add(o.drug);out.push(t('ai_watch')+' '+wk[LI()])}}
- if(needMsg)out.push('',t('ai_need'));
- return [out.join('\n').trim(),rules.filter(r=>srcOf(r,ad)&&!(needRules.includes(r))).map(r=>[r,srcOf(r,ad)])]}
-
-function addMsg(cls,text){const el=document.createElement('div');el.className=cls;el.textContent=text;log.appendChild(el);return el}
-function ask(){const q=$('q').value.trim();if(!q)return;addMsg('u',q);$('q').value='';
- const [text,rules]=answer(q),el=addMsg('a',text);
- if(rules.length){const host=document.createElement('div');host.style.background='none';host.style.padding='0';log.appendChild(host);
-  let bk=null;const go=r=>{bk=bk||new Book(host);bk.show(rules.find(x=>x[0]===r)[1]);chips.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.r===r))};
-  const chips=document.createElement('div');chips.className='bookchips';chips.style.background='none';chips.style.padding='0';
-  if(rules.length>1)for(const [r,s] of rules){const b=document.createElement('button');b.type='button';b.dataset.r=r;b.textContent=DN[r][LI()].split(' – ')[0].split(' (')[0]+' · '+(s.p-1);b.onclick=()=>go(r);chips.append(b)}
-  host.append(chips);go(rules[0][0]);host.scrollIntoView({block:'nearest',behavior:'smooth'})}
- else el.scrollIntoView({block:'nearest'})}
-$('send').addEventListener('click',ask);
-$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}});
-$('ai').addEventListener('toggle',()=>{if($('ai').open&&!log.children.length)addMsg('a',t('ai_hello')).dataset.hello='1'});
 
 calcBook=new Book($('calc-book'));
 applyLang();

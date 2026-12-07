@@ -5,11 +5,11 @@ Doskalkylator för läkemedel till barn inom tandvården, baserad på
 
 `index.html` är en fristående sida (ingen build, inget konto, ingen token):
 
-- **Kalkylator** – välj anledning, läkemedel och formulering, ange vikt och
-  ålder. Visar dos i ml/tabletter, maxdoser, åldersgränser och varningar.
-- **Ställ en fråga** – skriv t.ex. "abscess 16 kg 4 år pc-allergi". Svaret
-  räknas fram lokalt i sidan med samma regler som kalkylatorn och visar dos
-  per beredning och vad man ska tänka på. Ingen AI-tjänst används.
+- **Kalkylator** – välj område och anledning, barn eller vuxen, läkemedel och
+  formulering, ange vikt och ålder. Visar dos, doseringsanvisning för receptet,
+  maxdoser, åldersgränser och varningar, och bläddrar fram källsidan i boken.
+- **Områden** – läkemedel på recept, lokalanestesi, munvård (tandkräm,
+  munskölj, gel), sedering (midazolam enligt VGR) och bettfysiologi.
 
 Stöd för beslut – ersätter inte klinisk bedömning. Kontrollera mot FASS,
 ePed och regionala riktlinjer.
@@ -17,5 +17,4 @@ ePed och regionala riktlinjer.
 ---
 
 Dose calculator for children's medicines in dentistry (Swedish/English).
-Runs entirely in the browser; the question helper is rule-based and needs no
-AI service or API key.
+Runs entirely in the browser and needs no AI service or API key.
