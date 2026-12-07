@@ -136,14 +136,14 @@
             <input type="text" id="recommended-dose-mg-kg" readonly>
         </div>
 
-        <div id="weight-section">
-            <label for="weight" data-t="l_weight"></label>
-            <input type="number" id="weight" min="0" step="0.1">
-        </div>
-
         <div id="age-section">
             <label for="age" data-t="l_age"></label>
-            <input type="number" id="age" min="0" step="0.1">
+            <select id="age"></select>
+        </div>
+
+        <div id="weight-section">
+            <label for="weight" data-t="l_weight"></label>
+            <select id="weight"></select>
         </div>
 
         <div id="calculated-dose-section">
@@ -220,10 +220,10 @@ sv: {
  tab_metro:'Metronidazol', tab_metro_a:'400 mg 3 gånger/dygn, 5-7 dagar', tab_metro_c:'7,5 mg/kg 3 gånger/dygn, 5-7 dagar',
  tab_klinda:'Klindamycin', tab_klinda_a:'150 mg 3 gånger/dygn, 5-7 dagar', tab_klinda_c:'5 mg/kg 3 gånger/dygn, 5-7 dagar',
  l_section:'Område:', pick_section:'Välj område...', l_reason:'Anledning:', l_drug:'Läkemedel:', l_form:'Formulering:', l_rec:'Rekommenderad dos:',
- l_age_ad:'Ålder (år):', vgr_pdf:'Öppna originaldokumentet (PDF)', vgr_p1:'Visa sida 1 (bakgrund, kontraindikationer, interaktioner)', need:'Fyll i: ', need_w:'vikt', need_a:'ålder', need_f:'formulering', instr_h:'Doseringsanvisning för receptet', rx_dur:'Behandlingstid:', rx_freq:'Antal gånger per dygn:', rx_pick:'– välj –', rx_need:'Välj ovan för att få den färdiga texten.', rx_copy:'Kopiera', rx_copied:'Kopierat ✓', instr_ml:(ml,sp)=>`Ge ${ml} ml${sp?' ('+sp+')':''} med doseringsspruta`, instr_drops:ml=>`Ge ${ml} ml med pipetten/sprutan som följer med flaskan`, instr_tab:(n,u)=>`Ge ${n} ${u}`, instr_half:'Dela tabletten på mitten vid skåran (en tablettdelare finns på apoteket).', instr_whole:'Svälj hel – får inte delas.', instr_notab:'Tabletter passar inte för den här dosen – välj flytande beredning.', instr_near:'Närmaste möjliga med tabletter:', instr_syr:'Ingen doseringsspruta hemma? Be om en på apoteket när medicinen hämtas ut. Använd inte en vanlig sked – den mäter fel.', spoon:n=>`${n} måttsked à 5 ml`, vgr_h:'Sedering med midazolam – regional riktlinje (Västra Götaland, fastställd 2019)', vgr_child:'Barn över 1 år och minst 10 kg', vgr_adult:'Vuxna', vgr_oral:'Oral lösning 1 mg/ml – 0,4 mg/kg, max 10 mg (10 ml)', vgr_rect:'Rektalgel 3 mg/ml – 0,3 mg/kg, max 7,5 mg (2,5 ml)', vgr_u65:'Under 65 år: oral lösning 1 mg/ml – 0,2 mg/kg, max 18 mg (18 ml)', vgr_o65:'65 år och äldre: oral lösning 1 mg/ml – 0,1 mg/kg, max 9 mg (9 ml)', vgr_w:'Vikt (kg)', vgr_v:'Volym (ml)', vgr_and:'och över',
+ l_age_ad:'Ålder:', vgr_pdf:'Öppna originaldokumentet (PDF)', vgr_p1:'Visa sida 1 (bakgrund, kontraindikationer, interaktioner)', need:'Fyll i: ', need_w:'vikt', need_a:'ålder', need_f:'formulering', instr_h:'Doseringsanvisning för receptet', rx_dur:'Behandlingstid:', rx_freq:'Antal gånger per dygn:', rx_pick:'– välj –', rx_need:'Välj ovan för att få den färdiga texten.', rx_copy:'Kopiera', rx_copied:'Kopierat ✓', instr_ml:(ml,sp)=>`Ge ${ml} ml${sp?' ('+sp+')':''} med doseringsspruta`, instr_drops:ml=>`Ge ${ml} ml med pipetten/sprutan som följer med flaskan`, instr_tab:(n,u)=>`Ge ${n} ${u}`, instr_half:'Dela tabletten på mitten vid skåran (en tablettdelare finns på apoteket).', instr_whole:'Svälj hel – får inte delas.', instr_notab:'Tabletter passar inte för den här dosen – välj flytande beredning.', instr_near:'Närmaste möjliga med tabletter:', instr_syr:'Ingen doseringsspruta hemma? Be om en på apoteket när medicinen hämtas ut. Använd inte en vanlig sked – den mäter fel.', spoon:n=>`${n} måttsked à 5 ml`, vgr_h:'Sedering med midazolam – regional riktlinje (Västra Götaland, fastställd 2019)', vgr_child:'Barn över 1 år och minst 10 kg', vgr_adult:'Vuxna', vgr_oral:'Oral lösning 1 mg/ml – 0,4 mg/kg, max 10 mg (10 ml)', vgr_rect:'Rektalgel 3 mg/ml – 0,3 mg/kg, max 7,5 mg (2,5 ml)', vgr_u65:'Under 65 år: oral lösning 1 mg/ml – 0,2 mg/kg, max 18 mg (18 ml)', vgr_o65:'65 år och äldre: oral lösning 1 mg/ml – 0,1 mg/kg, max 9 mg (9 ml)', vgr_w:'Vikt (kg)', vgr_v:'Volym (ml)', vgr_and:'och över',
  l_pt:'Patient:', pt_child:'Barn (under 12 år)', pt_adult:'Vuxen (från 12 år)', l_weight_ad:'Vikt (kg):',
  in_h:'Interaktioner – kontrollera i Janusmed', in_l:'Patientens övriga läkemedel (t.ex. Waran, sertralin):', in_open:'Öppna Janusmed interaktioner i nytt fönster ↗', in_note:'Janusmed visas ovan. Fungerar inte rutan, använd länken.', in_note_claude:'I Claude-visningen kan andra webbplatser inte visas inuti sidan. Öppnad via GitHub Pages visas Janusmed direkt här – nu: använd länken ovan.', in_book:'Enligt boken', in_warn:'⚠ Möjlig interaktion enligt boken:', in_ok:'✓ Ingen av dessa nämns i boken för detta läkemedel. Kontrollera ändå i Janusmed.', in_check:'kontrollera i Janusmed',
- l_weight:'Barnets vikt (kg):', l_age:'Barnets ålder (år):', l_calc:'Beräknad dos:',
+ l_weight:'Barnets vikt (kg):', l_age:'Barnets ålder:', pick_age:'Välj ålder...', pick_w:'Välj vikt...', mon:'månader', yr:'år', yr_up:'år och äldre', l_calc:'Beräknad dos:',
  pick_reason:'Välj anledning...', pick_drug:'Välj läkemedel...', pick_form:'Välj formulering...',
  dal_h:'Doseringstabell för Dalacin (klindamycin)', dal_w:'Vikt kg', dal_a:'Ålder år', dal_d:'Dygnsdos', dal_p:'Antal förpackningar per 10 dagar',
  dal_txt:'Pediatrisk population: 15 mg/kg (=1 ml/kg) och dygn uppdelat på 3 doser. Maximal dos är 20 mg/kg/dygn och vid denna dos bör dosering ske 4 gånger dagligen. Absorptionen påverkas ej av samtidigt födointag.',
@@ -259,10 +259,10 @@ en: {
  tab_metro:'Metronidazole', tab_metro_a:'400 mg 3 times/day, 5-7 days', tab_metro_c:'7.5 mg/kg 3 times/day, 5-7 days',
  tab_klinda:'Clindamycin', tab_klinda_a:'150 mg 3 times/day, 5-7 days', tab_klinda_c:'5 mg/kg 3 times/day, 5-7 days',
  l_section:'Area:', pick_section:'Choose an area...', l_reason:'Reason:', l_drug:'Drug:', l_form:'Formulation:', l_rec:'Recommended dose:',
- l_age_ad:'Age (years):', vgr_pdf:'Open the original document (PDF, Swedish)', vgr_p1:'Show page 1 (background, contraindications, interactions)', need:'Fill in: ', need_w:'weight', need_a:'age', need_f:'formulation', instr_h:'Dosage instructions for the prescription', rx_dur:'Treatment length:', rx_freq:'Times per day:', rx_pick:'– choose –', rx_need:'Choose above to get the finished text.', rx_copy:'Copy', rx_copied:'Copied ✓', instr_ml:(ml,sp)=>`Give ${ml} ml${sp?' ('+sp+')':''} with an oral syringe`, instr_drops:ml=>`Give ${ml} ml with the dropper/syringe that comes with the bottle`, instr_tab:(n,u)=>`Give ${n} ${u}`, instr_half:'Split the tablet in half along the score line (tablet splitters are sold at the pharmacy).', instr_whole:'Swallow whole – do not split.', instr_notab:'Tablets do not suit this dose – choose a liquid formulation.', instr_near:'Closest possible with tablets:', instr_syr:'No oral syringe at home? Ask for one at the pharmacy when collecting the medicine. Do not use an ordinary spoon – it measures wrongly.', spoon:n=>`${n} measuring spoon of 5 ml`, vgr_h:'Sedation with midazolam – regional guideline (Västra Götaland, adopted 2019)', vgr_child:'Children over 1 year and at least 10 kg', vgr_adult:'Adults', vgr_oral:'Oral solution 1 mg/ml – 0.4 mg/kg, max 10 mg (10 ml)', vgr_rect:'Rectal gel 3 mg/ml – 0.3 mg/kg, max 7.5 mg (2.5 ml)', vgr_u65:'Under 65 years: oral solution 1 mg/ml – 0.2 mg/kg, max 18 mg (18 ml)', vgr_o65:'65 years and older: oral solution 1 mg/ml – 0.1 mg/kg, max 9 mg (9 ml)', vgr_w:'Weight (kg)', vgr_v:'Volume (ml)', vgr_and:'and over',
+ l_age_ad:'Age:', vgr_pdf:'Open the original document (PDF, Swedish)', vgr_p1:'Show page 1 (background, contraindications, interactions)', need:'Fill in: ', need_w:'weight', need_a:'age', need_f:'formulation', instr_h:'Dosage instructions for the prescription', rx_dur:'Treatment length:', rx_freq:'Times per day:', rx_pick:'– choose –', rx_need:'Choose above to get the finished text.', rx_copy:'Copy', rx_copied:'Copied ✓', instr_ml:(ml,sp)=>`Give ${ml} ml${sp?' ('+sp+')':''} with an oral syringe`, instr_drops:ml=>`Give ${ml} ml with the dropper/syringe that comes with the bottle`, instr_tab:(n,u)=>`Give ${n} ${u}`, instr_half:'Split the tablet in half along the score line (tablet splitters are sold at the pharmacy).', instr_whole:'Swallow whole – do not split.', instr_notab:'Tablets do not suit this dose – choose a liquid formulation.', instr_near:'Closest possible with tablets:', instr_syr:'No oral syringe at home? Ask for one at the pharmacy when collecting the medicine. Do not use an ordinary spoon – it measures wrongly.', spoon:n=>`${n} measuring spoon of 5 ml`, vgr_h:'Sedation with midazolam – regional guideline (Västra Götaland, adopted 2019)', vgr_child:'Children over 1 year and at least 10 kg', vgr_adult:'Adults', vgr_oral:'Oral solution 1 mg/ml – 0.4 mg/kg, max 10 mg (10 ml)', vgr_rect:'Rectal gel 3 mg/ml – 0.3 mg/kg, max 7.5 mg (2.5 ml)', vgr_u65:'Under 65 years: oral solution 1 mg/ml – 0.2 mg/kg, max 18 mg (18 ml)', vgr_o65:'65 years and older: oral solution 1 mg/ml – 0.1 mg/kg, max 9 mg (9 ml)', vgr_w:'Weight (kg)', vgr_v:'Volume (ml)', vgr_and:'and over',
  l_pt:'Patient:', pt_child:'Child (under 12 years)', pt_adult:'Adult (from 12 years)', l_weight_ad:'Weight (kg):',
  in_h:'Interactions – check in Janusmed', in_l:'Patient’s other medicines (e.g. Waran, sertraline):', in_open:'Open Janusmed interactions in a new window ↗', in_note:'Janusmed is shown above. If the box does not work, use the link.', in_note_claude:'In the Claude viewer other websites cannot be shown inside the page. Opened via GitHub Pages, Janusmed appears right here – for now, use the link above.', in_book:'According to the book', in_warn:'⚠ Possible interaction according to the book:', in_ok:'✓ None of these is mentioned in the book for this drug. Still check in Janusmed.', in_check:'check in Janusmed',
- l_weight:'Child’s weight (kg):', l_age:'Child’s age (years):', l_calc:'Calculated dose:',
+ l_weight:'Child’s weight (kg):', l_age:'Child’s age:', pick_age:'Choose age...', pick_w:'Choose weight...', mon:'months', yr:'years', yr_up:'years and older', l_calc:'Calculated dose:',
  pick_reason:'Choose a reason...', pick_drug:'Choose a drug...', pick_form:'Choose a formulation...',
  dal_h:'Dosing table for Dalacin (clindamycin)', dal_w:'Weight kg', dal_a:'Age years', dal_d:'Daily dose', dal_p:'Number of packs per 10 days',
  dal_txt:'Paediatric population: 15 mg/kg (=1 ml/kg) per day divided into 3 doses. The maximum dose is 20 mg/kg/day, and at this dose it should be given 4 times daily. Absorption is not affected by food.',
@@ -579,7 +579,7 @@ const RA = {
  midaz:w=>{if(!w)return {drug:'midaz',warn:[],need:'w'};const u=Math.min(0.2*w,18),o=Math.min(0.1*w,9),f=x=>fmt(Math.round(x*10)/10);return {drug:'midaz',warn:[],fq:'midaz_ad',fixed:[`under 65 år: ${f(u)} ml (${f(u)} mg) – 65 år och äldre: ${f(o)} ml (${f(o)} mg)`,`under 65: ${f(u)} ml (${f(u)} mg) – 65 and older: ${f(o)} ml (${f(o)} mg)`]}},
  adr:()=>({drug:'adr',warn:[],fq:'im',fixed:['300 mikrogram (0,3 mg)','300 micrograms (0.3 mg)']}),
  deslor:()=>R.deslor(null,12), beta:()=>R.beta(null,12), nyst:()=>R.nyst(),
- fl_tk:()=>R.fl_tk(null,18), duraphat:()=>R.duraphat(null,18), naf:()=>{const r=R.naf(null,18);return r}, zendium:()=>R.zendium(null,18), klorhex:()=>{const r=R.klorhex();r.warn=[];return r}, triam:()=>R.triam(), klorhex_gel:()=>R.klorhex_gel(),
+ fl_tk:()=>R.fl_tk(null,18), duraphat:(w,a)=>R.duraphat(null,a??18), naf:()=>{const r=R.naf(null,18);return r}, zendium:()=>R.zendium(null,18), klorhex:()=>{const r=R.klorhex();r.warn=[];return r}, triam:()=>R.triam(), klorhex_gel:()=>R.klorhex_gel(),
  lido_pasta:()=>({drug:'lido_pasta',warn:[['lido_add']],fq:'vb',fixed:['högst 4 g munhålepasta per gång och 8 g per dygn','at most 4 g oral paste per use and 8 g per day'],rx:['Vid behov: lägg en ärtstor mängd (0,1 g) på såren. Högst 4 g per gång och 8 g per dygn','As needed: apply a pea-sized amount (0.1 g) to the ulcers. At most 4 g per use and 8 g per day']}),
  fluko:fx('fluko',100,'fluko',200), acik_hsv:()=>R.acik_hsv(null,12), valac:fx('valac',500,'valac'), acik_zos:()=>R.acik_zos(null,12),
 };
@@ -621,6 +621,7 @@ function setPt(v,keepDrug,keepForm){pt=v;
  for(const b of document.querySelectorAll('#pt button'))b.classList.toggle('on',b.dataset.p===pt);
  document.querySelector('label[for=age]').textContent=t(pt==='barn'?'l_age':'l_age_ad');
  document.querySelector('label[for=weight]').textContent=t(pt==='barn'?'l_weight':'l_weight_ad');
+ fillAge();
  onReason(keepDrug??$('antibiotic').value,keepForm??$('formulation').value)}
 for(const b of document.querySelectorAll('#pt button'))b.addEventListener('click',()=>setPt(b.dataset.p));
 function onReason(keepDrug,keepForm){
@@ -653,7 +654,21 @@ function onDrug(keepForm){
  $('recommended-dose-mg-kg').value=id?dnRec(id,pt==='vuxen'):'';
  calculateDose()}
 $('antibiotic').addEventListener('change',()=>onDrug());
-['weight','age'].forEach(x=>$(x).addEventListener('input',calculateDose));
+// Ålder och vikt: menyer med rimliga intervall (vikt efter ålder, upp till kraftig övervikt)
+const AGES_C=[[0.1,'0–2','m'],[0.3,'3–5','m'],[0.75,'6–11','m'],...[1,2,3,4,5,6,7,8,9,10,11].map(y=>[y,String(y),'y'])];
+const AGES_A=[[12,'12','y'],[13,'13','y'],[14,'14','y'],[15,'15','y'],[18,'16','u']];
+const WR={0.1:[2,7],0.3:[4,10],0.75:[5,14],1:[7,17],2:[9,20],3:[10,24],4:[11,28],5:[13,33],6:[14,40],7:[16,48],8:[17,55],9:[19,65],10:[21,75],11:[23,85]};
+const WR_C=[2,85],WR_A=[25,200];
+function wList(lo,hi){const o=[];for(let x=lo;x<=hi;x+=x<10?0.5:x<150?1:5)o.push(x);return o}
+function fillAge(){const s=$('age'),k=s.value,L=pt==='vuxen'?AGES_A:AGES_C;
+ s.innerHTML=`<option value="">${t('pick_age')}</option>`+L.map(([v,l,u])=>`<option value="${v}">${l} ${t(u==='m'?'mon':u==='u'?'yr_up':'yr')}</option>`).join('');
+ if(L.some(x=>String(x[0])===k))s.value=k;fillWeight()}
+function fillWeight(){const s=$('weight'),k=s.value,ad=pt==='vuxen',a=$('age-section').style.display==='none'?'':$('age').value;
+ const [lo,hi]=ad?WR_A:(WR[a]||WR_C);
+ s.innerHTML=`<option value="">${t('pick_w')}</option>`+wList(lo,hi).map(x=>`<option value="${x}">${fmt(x)} kg</option>`).join('');
+ if(k&&+k>=lo&&+k<=hi)s.value=k}
+$('age').addEventListener('change',()=>{fillWeight();calculateDose()});
+$('weight').addEventListener('change',calculateDose);
 // Interaktioner
 let interDrug=null;const inClaude=!!window.claude||/claude/.test(location.hostname);
 function showInter(drug){interDrug=drug;const box=$('inter');box.classList.toggle('hidden',!drug);if(!drug)return;
@@ -765,7 +780,7 @@ function calculateDose(){
  out.value='';wm.textContent='';wm.style.display='none';showInstr(null);
  const isMid=id==='midaz'||id==='midazr',isSed=isMid||$('reason').value==='sedering';
  $('weight-section').style.display=!id||needsW(id,ad)?'block':'none';
- $('age-section').style.display=isSed?'none':'block';
+ $('age-section').style.display=isSed?'none':'block';fillWeight();
  $('calc-book').style.display=isSed?'none':'block';
  const w=num($('weight').value),a=isMid?null:ageNum($('age').value);
  showVgr(isSed,id,w);
@@ -773,7 +788,7 @@ function calculateDose(){
  const fs=$('formulation'),hasForms=$('formulation-section').style.display!=='none';
  const miss=[];if(needsW(id,ad)&&!w)miss.push(t('need_w'));if(!isMid&&a==null)miss.push(t('need_a'));if(hasForms&&!fs.value)miss.push(t('need_f'));
  if(miss.length){out.value=t('need')+miss.join(', ');showInter(null);$('formula-explanation').style.display='none';return}
- const o=ruleFn(id,ad)(w,ad?null:a);
+ const o=ruleFn(id,ad)(w,a);
  if(!isMid)showCalcBook(o.need?null:id);
  showInter(o.need?null:o.drug);
  $('formula-explanation').style.display=!ad&&ABX_CHILD.includes(o.drug)?'block':'none';
