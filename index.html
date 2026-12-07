@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="sv">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dose calculator – children / Calcolatore dosi – bambini</title>
-    <meta name="claude:search" content="Minimal bilingual (Italian/English) dose calculator for antibiotics and other drugs for children in dentistry, based on the Swedish guide Tandvårdens läkemedel 2024–2025. Choose the reason, drug and formulation, enter weight and age, and get the dose in ml or tablets. Includes a collapsible AI assistant.">
+    <title>Doskalkylatör för barn / Child dose calculator</title>
+    <meta name="claude:search" content="Minimal bilingual (Swedish/English) dose calculator for antibiotics and other drugs for children in dentistry, based on Tandvårdens läkemedel 2024–2025. Choose reason, drug and formulation, enter weight and age, get the dose in ml or tablets. Includes a local rule-based question helper that needs no AI service.">
     <style>
         .container { max-width: 800px; margin: 0 auto; padding: 20px; }
         table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
@@ -27,7 +27,7 @@
 </head>
 <body>
 <div class="container">
-    <div class="lang"><button type="button" data-l="it">IT</button> <button type="button" data-l="en">EN</button></div>
+    <div class="lang"><button type="button" data-l="sv">SV</button> <button type="button" data-l="en">EN</button></div>
     <h1 data-t="title"></h1>
 
     <table>
@@ -118,51 +118,48 @@
         <div id="log"></div>
         <textarea id="q" rows="2" style="width:100%;padding:5px"></textarea>
         <button id="send" type="button" data-t="ai_send"></button>
-        <div id="keybox" class="hidden">
-            <label for="apikey" data-t="ai_key"></label>
-            <input type="password" id="apikey" autocomplete="off">
-        </div>
     </details>
     <p style="font-size:13px;color:#666" data-t="src"></p>
 </div>
 
 <script>
 {
-// ===================== Texts / Testi =====================
+// ===================== Texter / Texts =====================
 const TX = {
-it: {
- title:'Calcolatore delle dosi di antibiotici per bambini',
- th_prep:'Preparato', th_adult:'Adulti', th_child:'Bambini',
- tab_pcv_a:'1,6 g 3 volte/giorno, 5-7 giorni', tab_pcv_c:'25 mg/kg 3 volte/giorno, 5-7 giorni',
- tab_metro:'Metronidazolo', tab_metro_a:'400 mg 3 volte/giorno, 5-7 giorni', tab_metro_c:'7,5 mg/kg 3 volte/giorno, 5-7 giorni',
- tab_klinda:'Clindamicina', tab_klinda_a:'150 mg 3 volte/giorno, 5-7 giorni', tab_klinda_c:'5 mg/kg 3 volte/giorno, 5-7 giorni',
- l_reason:'Perché vuoi prescrivere?', l_drug:'Farmaco:', l_form:'Formulazione:', l_rec:'Dose raccomandata:',
- l_weight:'Peso del bambino (kg):', l_age:'Età del bambino (anni):', l_calc:'Dose calcolata:',
- pick_reason:'Scegli il motivo...', pick_drug:'Scegli il farmaco...', pick_form:'Scegli la formulazione...',
- dal_h:'Tabella di dosaggio per Dalacin (clindamicina)', dal_w:'Peso kg', dal_a:'Età anni', dal_d:'Dose giornaliera', dal_p:'Numero di confezioni per 10 giorni',
- dal_txt:'Popolazione pediatrica: 15 mg/kg (=1 ml/kg) al giorno suddivisi in 3 dosi. La dose massima è 20 mg/kg/giorno e a questa dose si dovrebbe somministrare 4 volte al giorno. L’assorbimento non è influenzato dall’assunzione di cibo.',
- fx_h:'Spiegazione delle formule di dosaggio',
- fx_p1:'Le formule usate per calcolare il dosaggio degli antibiotici si basano sul peso del bambino e sulla concentrazione del farmaco. Si calcolano così:',
- fx_ml:'Dose in ml (per preparazioni liquide):', fx_ml2:'(Peso del bambino (kg) × Dose raccomandata (mg/kg)) ÷ Concentrazione del farmaco (mg/ml)',
- fx_p2:'Esempi specifici per antibiotico:', fx_pcv:'25 mg/kg × peso del bambino', fx_metro:'Metronidazolo:', fx_metro2:'7,5 mg/kg × peso del bambino',
- fx_klinda:'Clindamicina:', fx_klinda2:'5 mg/kg 3 volte/giorno, 5-7 giorni', fx_round:'La dose calcolata è arrotondata alla seconda cifra decimale per i ml.',
- fx_obs:'Nota: per Dalacin (clindamicina) si usa una tabella di dosaggio specifica basata su peso ed età del bambino.',
- d_h:'Spiegazione della discrepanza nel dosaggio di clindamicina (Dalacin)',
- d_p1:'C’è una differenza evidente tra la raccomandazione generale di dosaggio e la tabella per la clindamicina (Dalacin). Ecco un’analisi di questa discrepanza:',
- d_p2:'La raccomandazione generale è 15 mg/kg/giorno suddivisi in 3 dosi, cioè 5 mg/kg 3 volte al giorno. Per un bambino di 20 kg questo significherebbe in teoria: 20 kg × 5 mg/kg = 100 mg per dose, ovvero 6,67 ml con una concentrazione di 15 mg/ml. La tabella invece indica per i bambini tra 15 e 20 kg una dose di 5 ml × 3.',
- d_p3:'Questa differenza può dipendere da diversi fattori:',
- d_l1:'Margine di sicurezza: la tabella può indicare una dose un po’ più bassa per lasciare spazio ad aggiustamenti se necessario.',
- d_l2:'Dosaggio pratico: 5 ml può essere più facile da misurare e somministrare di 6,67 ml.',
- d_l3:'Aggiustamento per età: la tabella tiene conto sia del peso sia dell’età, il che può portare a piccoli aggiustamenti della dose.',
- d_l4:'Dose massima: la tabella può essere pensata per non superare la dose massima di 20 mg/kg/giorno, anche per i bambini nella parte alta dell’intervallo di peso.',
- d_p4:'È importante notare che la tabella fornisce un dosaggio standardizzato più facile da seguire nella pratica, mentre la raccomandazione generale dà un calcolo più preciso basato sul peso specifico del bambino.',
- d_p5:'Per un uso sicuro, medici e operatori sanitari dovrebbero sempre seguire le linee guida ufficiali e usare il proprio giudizio clinico per adattare il dosaggio alle esigenze e alle circostanze del singolo paziente.',
- ai_h:'Chiedi all’assistente IA', ai_send:'Invia', ai_ph:'Es. dose per un bambino di 4 anni, 16 kg, con ascesso e allergia alla penicillina?',
- ai_key:'Chiave API Anthropic (salvata solo nel tuo browser):', ai_hello:'Ciao! Chiedimi dosi, indicazioni o a cosa fare attenzione. Vedo motivo, farmaco, peso ed età scelti sopra.',
- ai_think:'Sto pensando…', ai_nokey:'Fuori da Claude serve una chiave API Anthropic: inseriscila qui sotto.', ai_err:'Qualcosa è andato storto.', ai_rate:'Troppe domande in questo momento, aspetta un attimo.',
- src:'Fonte: Tandvårdens läkemedel 2024–2025. Strumento di supporto: verificare sempre con FASS/ePed e le linee guida regionali.',
- out_block:'Non indicato – vedi avviso', out_w:'Inserisci il peso', out_a:'Inserisci l’età', out_pickform:'scegli la formulazione',
- out_la:(mg,ml,c)=>`Max ${mg} mg = ${ml} ml ≈ ${c} tubofiale`, tabl:'cpr da', carp:(c,v)=>`${c} mg/ml, tubofiale ${v} ml`,
+sv: {
+ title:'Doskalkylatör för antibiotika till barn',
+ th_prep:'Preparat', th_adult:'Vuxna', th_child:'Barn',
+ tab_pcv_a:'1,6 g 3 gånger/dygn, 5-7 dagar', tab_pcv_c:'25 mg/kg 3 gånger/dygn, 5-7 dagar',
+ tab_metro:'Metronidazol', tab_metro_a:'400 mg 3 gånger/dygn, 5-7 dagar', tab_metro_c:'7,5 mg/kg 3 gånger/dygn, 5-7 dagar',
+ tab_klinda:'Klindamycin', tab_klinda_a:'150 mg 3 gånger/dygn, 5-7 dagar', tab_klinda_c:'5 mg/kg 3 gånger/dygn, 5-7 dagar',
+ l_reason:'Varför vill du förskriva?', l_drug:'Läkemedel:', l_form:'Formulering:', l_rec:'Rekommenderad dos:',
+ l_weight:'Barnets vikt (kg):', l_age:'Barnets ålder (år):', l_calc:'Beräknad dos:',
+ pick_reason:'Välj anledning...', pick_drug:'Välj läkemedel...', pick_form:'Välj formulering...',
+ dal_h:'Doseringstabell för Dalacin (klindamycin)', dal_w:'Vikt kg', dal_a:'Ålder år', dal_d:'Dygnsdos', dal_p:'Antal förpackningar per 10 dagar',
+ dal_txt:'Pediatrisk population: 15 mg/kg (=1 ml/kg) och dygn uppdelat på 3 doser. Maximal dos är 20 mg/kg/dygn och vid denna dos bör dosering ske 4 gånger dagligen. Absorptionen påverkas ej av samtidigt födointag.',
+ fx_h:'Förklaring av doseringsformler',
+ fx_p1:'Formlerna som används för att beräkna doseringen av antibiotika baseras på barnets vikt och läkemedlets koncentration. Så här beräknas de:',
+ fx_ml:'Dos i ml (för flytande beredningar):', fx_ml2:'(Barnets vikt (kg) × Rekommenderad dos (mg/kg)) ÷ Läkemedlets koncentration (mg/ml)',
+ fx_p2:'Specifika exempel per antibiotika:', fx_pcv:'25 mg/kg × barnets vikt', fx_metro:'Metronidazol:', fx_metro2:'7,5 mg/kg × barnets vikt',
+ fx_klinda:'Klindamycin:', fx_klinda2:'5 mg/kg 3 gånger/dygn, 5-7 dagar', fx_round:'Den beräknade dosen avrundas till andra decimalen för ml.',
+ fx_obs:'Obs: För Dalacin (Klindamycin) används en specifik doseringstabell baserad på barnets vikt och ålder.',
+ d_h:'Förklaring av diskrepans i Klindamycin (Dalacin) dosering',
+ d_p1:'Det finns en märkbar skillnad mellan den generella doseringsrekommendationen och tabellen för Klindamycin (Dalacin). Här är en analys av denna diskrepans:',
+ d_p2:'Den generella rekommendationen är 15 mg/kg/dygn uppdelat på 3 doser, vilket motsvarar 5 mg/kg 3 gånger per dygn. För ett barn som väger 20 kg skulle detta teoretiskt innebära: 20 kg × 5 mg/kg = 100 mg per dos, eller 6,67 ml om koncentrationen är 15 mg/ml. Dock visar tabellen att för barn mellan 15-20 kg är den rekommenderade dosen 5 ml × 3.',
+ d_p3:'Denna skillnad kan bero på flera faktorer:',
+ d_l1:'Säkerhetsmarginal: Tabellen kan presentera en något lägre dos för att ge utrymme för justeringar vid behov.',
+ d_l2:'Praktisk dosering: 5 ml kan vara enklare att mäta upp och administrera än 6,67 ml.',
+ d_l3:'Åldersbaserad justering: Tabellen tar hänsyn till både vikt och ålder, vilket kan leda till små justeringar i doseringen.',
+ d_l4:'Maximal dos: Tabellen kan vara utformad för att säkerställa att dosen inte överskrider den maximala dosen på 20 mg/kg/dygn, även för barn i den övre delen av viktintervallet.',
+ d_p4:'Det är viktigt att notera att tabellen ger en standardiserad dosering som kan vara lättare att följa i praktiken, medan den generella rekommendationen ger en mer exakt beräkning baserad på barnets specifika vikt.',
+ d_p5:'För säker användning bör läkare och vårdgivare alltid följa de officiella riktlinjerna och använda sitt kliniska omdöme för att anpassa doseringen till den enskilda patientens behov och omständigheter.',
+ ai_h:'Ställ en fråga', ai_send:'Skicka', ai_ph:'T.ex. abscess, 16 kg, 4 år, PC-allergi',
+ ai_hello:'Skriv tillstånd eller läkemedel, vikt och ålder, t.ex. "abscess 16 kg 4 år pc-allergi" eller "ibuprofen 12 kg 2 år". Svaret räknas fram här i sidan med samma regler som kalkylatorn – ingen AI-tjänst, ingen token.',
+ ai_none:'Jag hittade inget tillstånd eller läkemedel i frågan. Prova t.ex.: abscess, perikoronit, profylax, smärta, bedövning, sedering, anafylaxi, candida, herpes, bältros – eller ett läkemedelsnamn (penicillin, klindamycin, paracetamol, ibuprofen, artikain …).',
+ ai_need:'Ange vikt (kg) och/eller ålder (år) för att få en dos.', ai_watch:'Tänk på:', ai_allergy:'PC-allergi: penicillin/amoxicillin borttagna.', ai_used:'Använder',
+ src:'Källa: Tandvårdens läkemedel 2024–2025. Stödverktyg: kontrollera alltid mot FASS/ePed och regionala riktlinjer.',
+ out_block:'Ej lämpligt – se varning', out_w:'Ange vikt', out_a:'Ange ålder', out_pickform:'välj formulering',
+ out_la:(mg,ml,c)=>`Max ${mg} mg = ${ml} ml ≈ ${c} ampuller`, unit:{tab:'tabl à',odt:'tabl à',cap:'kaps à',sach:'dospulver à'}, ai_morf:'Morfin ingår inte: ges inte till barn i tandvården. Vid svår smärta trots paracetamol + ibuprofen – kontakta läkare.', carp:(c,v)=>`${c} mg/ml, ampull ${v} ml`, wt:'kg', yrs:'år',
 },
 en: {
  title:'Antibiotic dose calculator for children',
@@ -191,113 +188,129 @@ en: {
  d_l4:'Maximum dose: the table may be designed so the dose never exceeds the maximum of 20 mg/kg/day, even for children at the top of the weight range.',
  d_p4:'Note that the table gives a standardised dose that may be easier to follow in practice, while the general recommendation gives a more exact calculation based on the child’s actual weight.',
  d_p5:'For safe use, physicians and caregivers should always follow the official guidelines and use their clinical judgement to adapt the dose to the individual patient’s needs and circumstances.',
- ai_h:'Ask the AI assistant', ai_send:'Send', ai_ph:'E.g. dose for a 4-year-old, 16 kg, with an abscess and penicillin allergy?',
- ai_key:'Anthropic API key (stored only in your browser):', ai_hello:'Hi! Ask me about doses, indications or what to watch out for. I can see the reason, drug, weight and age chosen above.',
- ai_think:'Thinking…', ai_nokey:'Outside Claude an Anthropic API key is needed: enter it below.', ai_err:'Something went wrong.', ai_rate:'Too many questions right now, please wait a moment.',
+ ai_h:'Ask a question', ai_send:'Send', ai_ph:'E.g. abscess, 16 kg, 4 years, penicillin allergy',
+ ai_hello:'Type a condition or drug, weight and age, e.g. "abscess 16 kg 4 years penicillin allergy" or "ibuprofen 12 kg 2 years". The answer is worked out here in the page with the same rules as the calculator – no AI service, no token.',
+ ai_none:'I found no condition or drug in the question. Try e.g.: abscess, pericoronitis, prophylaxis, pain, anaesthesia, sedation, anaphylaxis, candida, herpes, shingles – or a drug name (penicillin, clindamycin, paracetamol, ibuprofen, articaine …).',
+ ai_need:'Give weight (kg) and/or age (years) to get a dose.', ai_watch:'Watch out for:', ai_allergy:'Penicillin allergy: penicillin/amoxicillin removed.', ai_used:'Using',
  src:'Source: Tandvårdens läkemedel 2024–2025 (Swedish dental drug guide). Support tool only: always check FASS/ePed and regional guidelines.',
  out_block:'Not appropriate – see warning', out_w:'Enter weight', out_a:'Enter age', out_pickform:'choose a formulation',
- out_la:(mg,ml,c)=>`Max ${mg} mg = ${ml} ml ≈ ${c} cartridges`, tabl:'tabl of', carp:(c,v)=>`${c} mg/ml, cartridge ${v} ml`,
+ out_la:(mg,ml,c)=>`Max ${mg} mg = ${ml} ml ≈ ${c} cartridges`, unit:{tab:'tabl of',odt:'tabl of',cap:'caps of',sach:'sachets of'}, ai_morf:'Morphine is not included: not given to children in dental care. Severe pain despite paracetamol + ibuprofen – contact a doctor.', carp:(c,v)=>`${c} mg/ml, cartridge ${v} ml`, wt:'kg', yrs:'years',
 }};
 
-// Reasons: [key, it, en, message it, message en, drugs]
+// Anledningar: [nyckel, sv, en, meddelande sv, meddelande en, läkemedel]
 const REASONS = [
- ['fistel','Fistola','Fistula','La fistola non è un’indicazione per la terapia antibiotica.','A fistula is not an indication for antibiotic treatment.',[]],
- ['abscess','Ascesso, il paziente ha lo stato generale compromesso','Abscess, the patient’s general condition is affected','Oltre all’antibiotico, esegui il drenaggio se necessario.','In addition to antibiotics, drain if needed.',['pcv_beh','klinda_beh','metro_beh']],
- ['sinus','Comunicazione con seno mascellare sano dopo estrazione','Communication to a healthy sinus after extraction','Chiudi la comunicazione e dai una dose unica di profilassi antibiotica.','Close the communication and give a single dose of antibiotic prophylaxis.',['amox_prof','klinda_prof']],
- ['replantation','Reimpianto di dente avulso','Replantation of an avulsed tooth','Si raccomanda terapia antibiotica sistemica.','Systemic antibiotic treatment is recommended.',['pcv_beh','klinda_beh']],
- ['osteomyelit','Osteomielite, osteoradionecrosi e osteonecrosi da farmaci (MRONJ)','Osteomyelitis, osteoradionecrosis and medication-related osteonecrosis (MRONJ)','Condizioni speciali da trattare dallo specialista o in accordo con lo specialista.','Special conditions to be treated by, or in consultation with, specialist dental care.',[]],
- ['perikoronit','Pericoronite','Pericoronitis','Lava la tasca con soluzione fisiologica. Antibiotico solo se stato generale compromesso o diffusione.','Irrigate the pocket with saline. Antibiotics only if general condition affected or spreading.',['pcv_beh','klinda_beh']],
- ['parodabscess','Ascesso parodontale','Periodontal abscess','Crea il drenaggio. Antibiotico solo se stato generale compromesso o diffusione.','Establish drainage. Antibiotics only if general condition affected or spreading.',['pcv_beh','klinda_beh']],
- ['ng','Gengivite necrotizzante','Necrotising gingivitis','Pulizia meccanica. Metronidazolo se lo stato generale è compromesso.','Mechanical cleaning. Metronidazole if the general condition is affected.',['metro_beh']],
- ['alveolit','Alveolite (alveolo secco)','Alveolitis (dry socket)','Niente antibiotici. Lava l’alveolo e dai analgesici.','No antibiotics. Irrigate the socket and give pain relief.',['para_std','ibu']],
- ['profylax','Profilassi antibiotica prima di un intervento','Antibiotic prophylaxis before a procedure','Dose unica 1 ora prima, solo per pazienti a rischio (cap. 3).','Single dose 1 hour before, only for risk patients (ch. 3).',['amox_prof','klinda_prof']],
- ['smarta','Dolore','Pain','Paracetamolo come prima scelta. Ibuprofene se c’è infiammazione; si possono combinare.','Paracetamol first. Ibuprofen if there is inflammation; they can be combined.',['para_std','para_hog','ibu','napro','morfin']],
- ['la','Anestesia locale – dose massima','Local anaesthesia – maximum dose','Dose massima. Le dosi di più anestetici si sommano.','Maximum dose. Doses of several anaesthetics add up.',['la_lido','la_arti','la_prilo']],
- ['sedering','Sedazione','Sedation','Solo bambini sani (ASA 1–2), sopra 1 anno e almeno 10 kg.','Healthy children only (ASA 1–2), over 1 year and at least 10 kg.',['midaz','midazr']],
- ['anafylaxi','Reazione allergica / anafilassi','Allergic reaction / anaphylaxis','Chiama il 112. Prima di tutto adrenalina.','Call 112. Adrenaline first.',['adr','deslor','beta']],
- ['candida','Infezione fungina (candida)','Fungal infection (candida)','Prima scelta: trattamento locale.','Local treatment first.',['nyst','fluko']],
- ['herpes','Herpes / gengivostomatite erpetica','Herpes / herpetic gingivostomatitis','Solo nelle infezioni gravi. Analgesici e liquidi.','Only in severe infection. Pain relief and fluids.',['acik_hsv','valac']],
- ['zoster','Herpes zoster','Herpes zoster (shingles)','Inizia entro 72 ore. Zoster al viso: invio al medico.','Start within 72 hours. Facial zoster: refer to a doctor.',['acik_zos']],
+ ['fistel','Fistel','Fistula','Fistel är ingen indikation för antibiotikabehandling.','A fistula is not an indication for antibiotic treatment.',[]],
+ ['abscess','Abscess, patienten har påverkat allmäntillstånd','Abscess, the patient’s general condition is affected','I tillägg till antibiotika, utför dränering om det behövs.','In addition to antibiotics, drain if needed.',['pcv_beh','klinda_beh','metro_beh']],
+ ['sinus','Sinuskommunikation till frisk bihåla i samband med tandextraktion','Communication to a healthy sinus after extraction','Slut kommunikationen och ge en engångsdos antibiotikaprofylax.','Close the communication and give a single dose of antibiotic prophylaxis.',['amox_prof','klinda_prof']],
+ ['replantation','Vid replantation av exartikulerad tand','Replantation of an avulsed tooth','Systemisk antibiotikabehandling rekommenderas.','Systemic antibiotic treatment is recommended.',['pcv_beh','klinda_beh']],
+ ['osteomyelit','Osteomyelit, osteoradionekros och läkemedelsrelaterad osteonekros (MRONJ)','Osteomyelitis, osteoradionecrosis and medication-related osteonecrosis (MRONJ)','Speciella tillstånd som bör behandlas av eller i samråd med specialisttandvård.','Special conditions to be treated by, or in consultation with, specialist dental care.',[]],
+ ['perikoronit','Perikoronit','Pericoronitis','Spola fickan med koksalt. Antibiotika endast vid påverkat allmäntillstånd eller spridning.','Irrigate the pocket with saline. Antibiotics only if general condition affected or spreading.',['pcv_beh','klinda_beh']],
+ ['parodabscess','Parodontal abscess','Periodontal abscess','Skapa dränage. Antibiotika endast vid påverkat allmäntillstånd eller spridning.','Establish drainage. Antibiotics only if general condition affected or spreading.',['pcv_beh','klinda_beh']],
+ ['ng','Nekrotiserande gingivit','Necrotising gingivitis','Mekanisk rengöring. Metronidazol vid påverkat allmäntillstånd.','Mechanical cleaning. Metronidazole if the general condition is affected.',['metro_beh']],
+ ['alveolit','Alveolit (torrt alveol)','Alveolitis (dry socket)','Ingen antibiotika. Spola alveolen och ge smärtlindring.','No antibiotics. Irrigate the socket and give pain relief.',['para_std','ibu']],
+ ['profylax','Antibiotikaprofylax före ingrepp','Antibiotic prophylaxis before a procedure','Engångsdos 1 timme före, endast för riskpatienter (kap 3).','Single dose 1 hour before, only for risk patients (ch. 3).',['amox_prof','klinda_prof']],
+ ['smarta','Smärta','Pain','Paracetamol i första hand. Ibuprofen vid inflammation; kan kombineras.','Paracetamol first. Ibuprofen if there is inflammation; they can be combined.',['para_std','para_hog','ibu','napro']],
+ ['la','Lokalanestesi – maxdos','Local anaesthesia – maximum dose','Maxdos. Doser av flera anestetika adderas.','Maximum dose. Doses of several anaesthetics add up.',['la_lido','la_arti','la_prilo']],
+ ['sedering','Sedering','Sedation','Endast friska barn (ASA 1–2), över 1 år och minst 10 kg.','Healthy children only (ASA 1–2), over 1 year and at least 10 kg.',['midaz','midazr']],
+ ['anafylaxi','Allergisk reaktion / anafylaxi','Allergic reaction / anaphylaxis','Ring 112. Adrenalin först.','Call 112. Adrenaline first.',['adr','deslor','beta']],
+ ['candida','Svampinfektion (candida)','Fungal infection (candida)','Lokal behandling i första hand.','Local treatment first.',['nyst','fluko']],
+ ['herpes','Herpes / herpetisk gingivostomatit','Herpes / herpetic gingivostomatitis','Endast vid svår infektion. Smärtlindring och vätska.','Only in severe infection. Pain relief and fluids.',['acik_hsv','valac']],
+ ['zoster','Bältros (herpes zoster)','Herpes zoster (shingles)','Starta inom 72 timmar. Bältros i ansiktet: remiss till läkare.','Start within 72 hours. Facial zoster: refer to a doctor.',['acik_zos']],
 ];
 
-// Drugs: name it/en, recommended dose it/en
+// Läkemedel: namn sv/en, rekommenderad dos sv/en
 const DN = {
- pcv_beh:['Penicillina V (Kåvepenin)','Penicillin V (Kåvepenin)','25 mg/kg 3 volte/giorno, 5-7 giorni','25 mg/kg 3 times/day, 5-7 days'],
- klinda_beh:['Clindamicina (Dalacin) – allergia alla penicillina','Clindamycin (Dalacin) – penicillin allergy','5 mg/kg 3 volte/giorno, 5-7 giorni','5 mg/kg 3 times/day, 5-7 days'],
- metro_beh:['Metronidazolo (Flagyl) – in aggiunta','Metronidazole (Flagyl) – add-on','7,5 mg/kg 3 volte/giorno, 5-7 giorni','7.5 mg/kg 3 times/day, 5-7 days'],
- amox_prof:['Amoxicillina – dose unica','Amoxicillin – single dose','50 mg/kg, dose unica','50 mg/kg, single dose'],
- klinda_prof:['Clindamicina (Dalacin) – dose unica, allergia penicillina','Clindamycin (Dalacin) – single dose, penicillin allergy','15 mg/kg, dose unica','15 mg/kg, single dose'],
- para_std:['Paracetamolo (Alvedon)','Paracetamol (Alvedon)','10-15 mg/kg, max 4 volte/giorno','10-15 mg/kg, max 4 times/day'],
- para_hog:['Paracetamolo – dose più alta, max 2 giorni','Paracetamol – higher dose, max 2 days','25 mg/kg 4 volte/giorno, max 2 giorni (da 2 anni)','25 mg/kg 4 times/day, max 2 days (from 2 years)'],
- ibu:['Ibuprofene (Ipren)','Ibuprofen (Ipren)','4-10 mg/kg 3-4 volte/giorno (da 3 mesi)','4-10 mg/kg 3-4 times/day (from 3 months)'],
- napro:['Naprossene','Naproxen','5-7,5 mg/kg 2 volte/giorno (sopra 5 anni)','5-7.5 mg/kg 2 times/day (over 5 years)'],
- morfin:['Morfina – solo casi rari, sopra 30 kg','Morphine – rare cases only, over 30 kg','0,2-0,3 mg/kg (solo >30 kg)','0.2-0.3 mg/kg (only >30 kg)'],
- la_lido:['Lidocaina (Xylocain Dental Adrenalin)','Lidocaine (Xylocain Dental Adrenalin)','max 7 mg/kg','max 7 mg/kg'],
- la_arti:['Articaina (Septocaine)','Articaine (Septocaine)','max 7 mg/kg (da 4 anni e 20 kg)','max 7 mg/kg (from 4 years and 20 kg)'],
- la_prilo:['Prilocaina (Citanest Octapressin)','Prilocaine (Citanest Octapressin)','max 6 mg/kg','max 6 mg/kg'],
- midaz:['Midazolam soluzione orale','Midazolam oral solution','0,4 mg/kg, max 10 mg','0.4 mg/kg, max 10 mg'],
- midazr:['Midazolam gel rettale','Midazolam rectal gel','0,3-0,4 mg/kg, max 10 mg','0.3-0.4 mg/kg, max 10 mg'],
- adr:['Adrenalina (EpiPen/Jext)','Adrenaline (EpiPen/Jext)','<20 kg 150 µg, >20 kg 300 µg i.m.','<20 kg 150 µg, >20 kg 300 µg i.m.'],
- deslor:['Desloratadina','Desloratadine','<6 anni 2,5 mg, 6-12 anni 5 mg, ≥12 anni 10 mg','<6 yrs 2.5 mg, 6-12 yrs 5 mg, ≥12 yrs 10 mg'],
- beta:['Betametasone (Betapred)','Betamethasone (Betapred)','<6 anni 3 mg, ≥6 anni 5 mg','<6 yrs 3 mg, ≥6 yrs 5 mg'],
- nyst:['Nistatina','Nystatin','1-4 ml 4 volte/giorno, 4-6 settimane','1-4 ml 4 times/day, 4-6 weeks'],
- fluko:['Fluconazolo','Fluconazole','3 mg/kg 1 volta/giorno, 7-14 giorni','3 mg/kg once daily, 7-14 days'],
- acik_hsv:['Aciclovir','Aciclovir','<2 anni 100 mg x 5, >2 anni 200 mg x 5','<2 yrs 100 mg x 5, >2 yrs 200 mg x 5'],
- valac:['Valaciclovir (da 12 anni)','Valaciclovir (from 12 years)','500 mg 2 volte/giorno','500 mg 2 times/day'],
- acik_zos:['Aciclovir','Aciclovir','20 mg/kg (max 800 mg) 4 volte/giorno, 5 giorni','20 mg/kg (max 800 mg) 4 times/day, 5 days'],
+ pcv_beh:['Penicillin V (Kåvepenin)','Penicillin V (Kåvepenin)','25 mg/kg 3 gånger/dygn, 5-7 dagar','25 mg/kg 3 times/day, 5-7 days'],
+ klinda_beh:['Klindamycin (Dalacin) – vid PC-allergi','Clindamycin (Dalacin) – penicillin allergy','5 mg/kg 3 gånger/dygn, 5-7 dagar','5 mg/kg 3 times/day, 5-7 days'],
+ metro_beh:['Metronidazol (Flagyl) – tillägg','Metronidazole (Flagyl) – add-on','7,5 mg/kg 3 gånger/dygn, 5-7 dagar','7.5 mg/kg 3 times/day, 5-7 days'],
+ amox_prof:['Amoxicillin – engångsdos','Amoxicillin – single dose','50 mg/kg, engångsdos','50 mg/kg, single dose'],
+ klinda_prof:['Klindamycin (Dalacin) – engångsdos, PC-allergi','Clindamycin (Dalacin) – single dose, penicillin allergy','15 mg/kg, engångsdos','15 mg/kg, single dose'],
+ para_std:['Paracetamol (Alvedon)','Paracetamol (Alvedon)','10-15 mg/kg, max 4 gånger/dygn','10-15 mg/kg, max 4 times/day'],
+ para_hog:['Paracetamol – högre dos, max 2 dygn','Paracetamol – higher dose, max 2 days','25 mg/kg 4 gånger/dygn, max 2 dygn (från 2 år)','25 mg/kg 4 times/day, max 2 days (from 2 years)'],
+ ibu:['Ibuprofen (Ipren)','Ibuprofen (Ipren)','4-10 mg/kg 3-4 gånger/dygn (från 3 mån)','4-10 mg/kg 3-4 times/day (from 3 months)'],
+ napro:['Naproxen','Naproxen','5-7,5 mg/kg 2 gånger/dygn (över 5 år)','5-7.5 mg/kg 2 times/day (over 5 years)'],
+ la_lido:['Lidokain (Xylocain Dental Adrenalin)','Lidocaine (Xylocain Dental Adrenalin)','max 7 mg/kg','max 7 mg/kg'],
+ la_arti:['Artikain (Septocaine)','Articaine (Septocaine)','max 7 mg/kg (från 4 år och 20 kg)','max 7 mg/kg (from 4 years and 20 kg)'],
+ la_prilo:['Prilokain (Citanest Octapressin)','Prilocaine (Citanest Octapressin)','max 6 mg/kg','max 6 mg/kg'],
+ midaz:['Midazolam oral lösning','Midazolam oral solution','0,4 mg/kg, max 10 mg','0.4 mg/kg, max 10 mg'],
+ midazr:['Midazolam rektalgel','Midazolam rectal gel','0,3-0,4 mg/kg, max 10 mg','0.3-0.4 mg/kg, max 10 mg'],
+ adr:['Adrenalin (EpiPen/Jext)','Adrenaline (EpiPen/Jext)','<20 kg 150 µg, >20 kg 300 µg i.m.','<20 kg 150 µg, >20 kg 300 µg i.m.'],
+ deslor:['Desloratadin','Desloratadine','<6 år 2,5 mg, 6-12 år 5 mg, ≥12 år 10 mg','<6 yrs 2.5 mg, 6-12 yrs 5 mg, ≥12 yrs 10 mg'],
+ beta:['Betametason (Betapred)','Betamethasone (Betapred)','<6 år 3 mg, ≥6 år 5 mg','<6 yrs 3 mg, ≥6 yrs 5 mg'],
+ nyst:['Nystatin','Nystatin','1-4 ml 4 gånger/dygn, 4-6 veckor','1-4 ml 4 times/day, 4-6 weeks'],
+ fluko:['Flukonazol','Fluconazole','3 mg/kg 1 gång/dygn, 7-14 dagar','3 mg/kg once daily, 7-14 days'],
+ acik_hsv:['Aciklovir','Aciclovir','<2 år 100 mg x 5, >2 år 200 mg x 5','<2 yrs 100 mg x 5, >2 yrs 200 mg x 5'],
+ valac:['Valaciklovir (från 12 år)','Valaciclovir (from 12 years)','500 mg 2 gånger/dygn','500 mg 2 times/day'],
+ acik_zos:['Aciklovir','Aciclovir','20 mg/kg (max 800 mg) 4 gånger/dygn, 5 dagar','20 mg/kg (max 800 mg) 4 times/day, 5 days'],
 };
 
-// Frequencies and warnings
+// Doseringsintervall och varningar
 const FQ = {
- x3:['3 volte/giorno, 5-7 giorni','3 times/day, 5-7 days'], once:['dose unica 1 ora prima dell’intervento','single dose 1 hour before the procedure'],
- para:['ogni 4-6 ore, max 4 volte/giorno','every 4-6 hours, max 4 times/day'], para_ad:['1-4 volte/giorno, max 4 g/giorno','1-4 times/day, max 4 g/day'],
- para_hi:['4 volte/giorno, max 2 giorni','4 times/day, max 2 days'], ibu:['3-4 volte/giorno','3-4 times/day'], ibu3:['3 volte/giorno','3 times/day'], x2:['2 volte/giorno','2 times/day'],
- morf:['ripetibile 1-3 volte/giorno, il più breve possibile','may be repeated 1-3 times/day, as short as possible'],
- midaz:['dose unica per bocca, 15-20 min prima','single oral dose, 15-20 min before'], midazr:['dose unica rettale, effetto dopo 10-15 min','single rectal dose, effect after 10-15 min'],
- im:['i.m. nella coscia, ripetibile dopo 5-10 min','i.m. in the thigh, may be repeated after 5-10 min'], one:['dose unica','single dose'],
- nyst:['4 volte/giorno per 4-6 settimane','4 times/day for 4-6 weeks'], fluko:['1 volta/giorno, 7-14 giorni','once daily, 7-14 days'],
- ac_s:['5 volte/giorno, 5-10 giorni','5 times/day, 5-10 days'], ac_b:['5 volte/giorno, 5 giorni','5 times/day, 5 days'], valac:['2 volte/giorno, 5-10 giorni','2 times/day, 5-10 days'],
- zos:['4 volte/giorno, 5 giorni','4 times/day, 5 days'], zos_ad:['5 volte/giorno, almeno 7 giorni','5 times/day, at least 7 days'],
+ x3:['3 gånger/dygn, 5-7 dagar','3 times/day, 5-7 days'], once:['engångsdos 1 timme före ingreppet','single dose 1 hour before the procedure'],
+ para:['var 4-6 timme, max 4 gånger/dygn','every 4-6 hours, max 4 times/day'], para_ad:['1-4 gånger/dygn, max 4 g/dygn','1-4 times/day, max 4 g/day'],
+ para_hi:['4 gånger/dygn, max 2 dygn','4 times/day, max 2 days'], ibu:['3-4 gånger/dygn','3-4 times/day'], ibu3:['3 gånger/dygn','3 times/day'], x2:['2 gånger/dygn','2 times/day'],
+ midaz:['engångsdos peroralt, 15-20 min före','single oral dose, 15-20 min before'], midazr:['engångsdos rektalt, effekt efter 10-15 min','single rectal dose, effect after 10-15 min'],
+ im:['i.m. i låret, kan upprepas efter 5-10 min','i.m. in the thigh, may be repeated after 5-10 min'], one:['engångsdos','single dose'],
+ nyst:['4 gånger/dygn i 4-6 veckor','4 times/day for 4-6 weeks'], fluko:['1 gång/dygn, 7-14 dagar','once daily, 7-14 days'],
+ ac_s:['5 gånger/dygn, 5-10 dagar','5 times/day, 5-10 days'], ac_b:['5 gånger/dygn, 5 dagar','5 times/day, 5 days'], valac:['2 gånger/dygn, 5-10 dagar','2 times/day, 5-10 days'],
+ zos:['4 gånger/dygn, 5 dagar','4 times/day, 5 days'], zos_ad:['5 gånger/dygn, minst 7 dagar','5 times/day, at least 7 days'],
 };
 const WN = {
- cap:['Limitata alla dose dell’adulto ({0} mg).','Capped at the adult dose ({0} mg).'],
- maxday:['La dose massima giornaliera ({0} mg) limita la dose.','The maximum daily dose ({0} mg) limits the dose.'],
- para_age:['Sotto i 3 mesi: contatta il medico.','Under 3 months: contact a doctor.'], para_w:['Sotto i 5 kg: contatta il medico.','Under 5 kg: contact a doctor.'],
- parahi_age:['La dose più alta vale solo dai 2 anni.','The higher dose applies only from 2 years.'],
- ibu_age:['Ibuprofene solo dai 3 mesi.','Ibuprofen only from 3 months.'], ibu_35:['3-5 mesi: max 30 mg/kg/giorno.','3-5 months: max 30 mg/kg/day.'], ibu_400:['Max 400 mg per dose.','Max 400 mg per dose.'],
- napro_age:['Naprossene solo sopra i 5 anni.','Naproxen only over 5 years.'],
- morf:['Sotto i 30 kg: nessuna dose nel libro, contatta pediatra o specialista.','Under 30 kg: no dose in the book, contact paediatrics or a specialist.'],
- morf_cap:['Max 10 mg.','Max 10 mg.'],
- arti_age:['Articaina non sotto i 4 anni.','Articaine not under 4 years.'], arti_w:['Articaina non sotto i 20 kg.','Articaine not under 20 kg.'],
- la_abs:['Dose massima assoluta {0} mg.','Absolute maximum dose {0} mg.'],
- sed_age:['Sotto 1 anno: solo in clinica specialistica con il medico.','Under 1 year: specialist clinic with a doctor only.'], sed_w:['Sotto 10 kg: solo in clinica specialistica con il medico.','Under 10 kg: specialist clinic with a doctor only.'],
- adr20:['Peso vicino al limite di 20 kg.','Weight close to the 20 kg limit.'],
- valac_age:['Valaciclovir solo dai 12 anni: usa aciclovir.','Valaciclovir only from 12 years: use aciclovir.'],
- acik_3m:['Sotto i 3 mesi: contatta il medico.','Under 3 months: contact a doctor.'], zos_2y:['Sotto i 2 anni: contatta il medico.','Under 2 years: contact a doctor.'],
- zos800:['Max 800 mg per dose.','Max 800 mg per dose.'],
+ cap:['Begränsad till vuxendos ({0} mg).','Capped at the adult dose ({0} mg).'],
+ maxday:['Maximal dygnsdos ({0} mg) begränsar dosen.','The maximum daily dose ({0} mg) limits the dose.'],
+ para_age:['Under 3 månader: kontakta läkare.','Under 3 months: contact a doctor.'], para_w:['Under 5 kg: kontakta läkare.','Under 5 kg: contact a doctor.'],
+ parahi_age:['Högre dos gäller först från 2 år.','The higher dose applies only from 2 years.'],
+ ibu_age:['Ibuprofen först från 3 månader.','Ibuprofen only from 3 months.'], ibu_35:['3-5 månader: max 30 mg/kg/dygn.','3-5 months: max 30 mg/kg/day.'], ibu_400:['Max 400 mg per dos.','Max 400 mg per dose.'],
+ napro_age:['Naproxen endast över 5 år.','Naproxen only over 5 years.'],
+ arti_age:['Artikain inte under 4 år.','Articaine not under 4 years.'], arti_w:['Artikain inte under 20 kg.','Articaine not under 20 kg.'],
+ la_abs:['Absolut maxdos {0} mg.','Absolute maximum dose {0} mg.'],
+ sed_age:['Under 1 år: endast specialistklinik med läkare.','Under 1 year: specialist clinic with a doctor only.'], sed_w:['Under 10 kg: endast specialistklinik med läkare.','Under 10 kg: specialist clinic with a doctor only.'],
+ adr20:['Vikten nära gränsen 20 kg.','Weight close to the 20 kg limit.'],
+ valac_age:['Valaciklovir först från 12 år: använd aciklovir.','Valaciclovir only from 12 years: use aciclovir.'],
+ acik_3m:['Under 3 månader: kontakta läkare.','Under 3 months: contact a doctor.'], zos_2y:['Under 2 år: kontakta läkare.','Under 2 years: contact a doctor.'],
+ zos800:['Max 800 mg per dos.','Max 800 mg per dose.'],
 };
 
-// Formulations: [type, strength]; types translated below
-const FT = {susp:['Sospensione orale','Oral suspension'],drops:['Gocce orali','Oral drops'],sol:['Soluzione orale','Oral solution'],tab:['Compressa','Tablet'],cap:['Capsula','Capsule'],sach:['Bustina','Sachet'],odt:['Compressa orodispersibile','Orodispersible tablet'],rect:['Gel rettale','Rectal gel']};
+// Vad man ska tänka på (per läkemedel)
+const WATCH = {
+ pcv:['Utvärdera efter 2–3 dygn. Vid PC-allergi: klindamycin. Avbryt och kontakta läkare vid utslag eller svullnad.','Re-assess after 2–3 days. Penicillin allergy: clindamycin. Stop and contact a doctor if rash or swelling.'],
+ klinda:['Risk för diarré/C. difficile – avbryt vid svår eller ihållande diarré. Endast vid PC-allergi.','Risk of diarrhoea/C. difficile – stop if severe or persistent diarrhoea. Only for penicillin allergy.'],
+ metro:['Endast som tillägg till penicillin vid svår infektion, eller vid nekrotiserande gingivit. Metallsmak och mörk urin kan förekomma.','Only as an add-on to penicillin in severe infection, or in necrotising gingivitis. Metallic taste and dark urine may occur.'],
+ amox:['Endast riskpatienter. Ges 1 timme före ingreppet. PC-allergi: klindamycin.','Risk patients only. Give 1 hour before the procedure. Penicillin allergy: clindamycin.'],
+ para:['Räkna in all paracetamol (även receptfri). Överdos ger leverskada – kontakta Giftinformation.','Count all paracetamol (including over-the-counter). Overdose damages the liver – contact Poison Information.'],
+ ibu:['Undvik vid uttorkning, njursjukdom, NSAID-känslig astma, vattkoppor och blödningsrisk.','Avoid in dehydration, kidney disease, NSAID-sensitive asthma, chickenpox and bleeding risk.'],
+ napro:['Som ibuprofen: undvik vid uttorkning, njursjukdom, NSAID-känslig astma och blödningsrisk.','As for ibuprofen: avoid in dehydration, kidney disease, NSAID-sensitive asthma and bleeding risk.'],
+ lido:['Aspirera och injicera långsamt. Doser av flera anestetika adderas. Varna för bitskador efter behandling.','Aspirate and inject slowly. Doses of several anaesthetics add up. Warn about biting injuries afterwards.'],
+ midaz:['Övervaka andning och vakenhet. Antidot: flumazenil. Inte tillsammans med andra lugnande läkemedel.','Monitor breathing and alertness. Antidote: flumazenil. Not together with other sedatives.'],
+ adr:['Ring 112. Ge i lårets utsida. Lägg barnet ned med benen högt. Upprepa efter 5–10 min vid behov.','Call 112. Inject into the outer thigh. Lay the child down with legs raised. Repeat after 5–10 min if needed.'],
+ deslor:['Tillägg efter adrenalin – ersätter inte adrenalin.','Add-on after adrenaline – does not replace adrenaline.'],
+ beta:['Tillägg efter adrenalin – ersätter inte adrenalin.','Add-on after adrenaline – does not replace adrenaline.'],
+ nyst:['Ges efter måltid, hålls i munnen innan den sväljs. Rengör napp/protes.','Give after meals, keep in the mouth before swallowing. Clean dummy/denture.'],
+ fluko:['Många interaktioner – kontrollera i FASS/Janusmed.','Many interactions – check FASS/Janusmed.'],
+ acik:['Bäst effekt om behandlingen startar tidigt. Vätska och smärtlindring viktigast.','Works best if started early. Fluids and pain relief matter most.'],
+ valac:['Endast från 12 år.','Only from 12 years.'],
+};
+WATCH.arti=WATCH.prilo=WATCH.lido; WATCH.midazr=WATCH.midaz;
+
+const FT = {susp:['Oral suspension','Oral suspension'],drops:['Orala droppar','Oral drops'],sol:['Oral lösning','Oral solution'],tab:['Tablett','Tablet'],cap:['Kapsel','Capsule'],sach:['Dospulver','Sachet'],odt:['Munsönderfallande tablett','Orodispersible tablet'],rect:['Rektalgel','Rectal gel']};
 const L=(t,c)=>({t,c,liq:true}), S=(t,s)=>({t,s});
 const FORMS = {
  pcv:[L('susp',50),L('susp',100),L('drops',250),S('tab',250),S('tab',500),S('tab',800),S('tab',1000)],
  klinda:[L('sol',15),S('cap',150),S('cap',300)], metro:[L('susp',40),S('tab',400)],
  amox:[L('susp',50),L('susp',100),S('sach',125),S('tab',375),S('tab',500),S('tab',750),S('tab',1000)],
  para:[L('sol',24),S('odt',250),S('tab',500),S('tab',1000)], ibu:[L('susp',20),L('susp',40),S('tab',200),S('tab',400)],
- napro:[S('tab',250),S('tab',500)], morfin:[S('tab',5),S('tab',10)], midaz:[L('sol',1)], midazr:[L('rect',3)],
+ napro:[S('tab',250),S('tab',500)], midaz:[L('sol',1)], midazr:[L('rect',3)],
  fluko:[L('susp',10),L('susp',40),S('cap',50),S('cap',100),S('cap',150),S('cap',200)],
  acik:[L('susp',40),L('susp',80),S('tab',200),S('tab',400),S('tab',800)], valac:[S('tab',250),S('tab',500)],
 };
 const LA = {lido:{conc:20,carp:1.8,mgkg:7,abs:200},arti:{conc:40,carp:1.7,mgkg:7,abs:500},prilo:{conc:30,carp:1.8,mgkg:6,abs:300}};
 
-// ===================== Engine =====================
-// Each rule returns {drug, mg, mgHi, fq, warn:[[key,arg]], block, need:'w'|'a', la, fixed:[it,en]}
+// ===================== Beräkning / Engine =====================
 function perKg(o){return (w,a)=>{
  const r={drug:o.drug,warn:[],fq:o.fq};
  for(const [lim,k] of (o.minAge||[]))if(a!=null&&a<lim){r.block=true;r.warn.push([k])}
  for(const [lim,k] of (o.minW||[]))if(w!=null&&w<lim){r.block=true;r.warn.push([k])}
- if(o.adult&&a!=null&&a>=o.adult.age&&(!o.adult.w||(w&&w>=o.adult.w))){r.mg=o.adult.mg;r.mgHi=o.adult.hi;r.fq=o.adult.fq||o.fq;r.adultDose=true;return r}
+ if(o.adult&&a!=null&&a>=o.adult.age&&(!o.adult.w||(w&&w>=o.adult.w))){r.mg=o.adult.mg;r.mgHi=o.adult.hi;r.fq=o.adult.fq||o.fq;return r}
  if(!w){r.need='w';return r}
  let mg=o.k*w,hi=o.hi?o.hi*w:null;
  if(o.cap&&(mg>o.cap||(hi&&hi>o.cap))){r.warn.push(['cap',o.cap]);mg=Math.min(mg,o.cap);if(hi)hi=Math.min(hi,o.cap)}
@@ -319,19 +332,15 @@ const R = {
   else{if(r.mgHi>400){r.mgHi=400;r.warn.push(['ibu_400'])}if(r.mg>400)r.mg=400}
   if(r.mgHi<=r.mg)r.mgHi=null;return r},
  napro:perKg({drug:'napro',k:5,hi:7.5,fq:'x2',cap:500,minAge:[[5,'napro_age']]}),
- morfin:(w,a)=>{const r={drug:'morfin',warn:[],fq:'morf'};
-  if(!w){r.need='w';return r}
-  if(w<30){r.block=true;r.warn.push(['morf']);return r}
-  r.mg=Math.min(0.2*w,10);r.mgHi=Math.min(0.3*w,10);if(0.3*w>10)r.warn.push(['morf_cap']);if(r.mgHi<=r.mg)r.mgHi=null;return r},
  midaz:perKg({drug:'midaz',k:0.4,fq:'midaz',cap:10,minAge:[[1,'sed_age']],minW:[[10,'sed_w']]}),
  midazr:perKg({drug:'midazr',k:0.3,hi:0.4,fq:'midazr',cap:10,minAge:[[1,'sed_age']],minW:[[10,'sed_w']]}),
  adr:(w,a)=>{const r={drug:'adr',warn:[],fq:'im'};if(!w){r.need='w';return r}
-  r.fixed=w<20?['150 microgrammi (0,15 mg)','150 micrograms (0.15 mg)']:['300 microgrammi (0,3 mg)','300 micrograms (0.3 mg)'];if(w>=19&&w<=21)r.warn.push(['adr20']);return r},
+  r.fixed=w<20?['150 mikrogram (0,15 mg)','150 micrograms (0.15 mg)']:['300 mikrogram (0,3 mg)','300 micrograms (0.3 mg)'];if(w>=19&&w<=21)r.warn.push(['adr20']);return r},
  deslor:(w,a)=>{const r={drug:'deslor',warn:[],fq:'one'};if(a==null){r.need='a';return r}
   r.fixed=a<6?['2,5 mg','2.5 mg']:a<12?['5 mg','5 mg']:['10 mg (2 × 5 mg)','10 mg (2 × 5 mg)'];return r},
  beta:(w,a)=>{const r={drug:'beta',warn:[],fq:'one'};if(a==null){r.need='a';return r}
-  r.fixed=a<6?['3 mg = 6 compresse da 0,5 mg sciolte in acqua','3 mg = 6 tablets of 0.5 mg dissolved in water']:['5 mg = 10 compresse da 0,5 mg sciolte in acqua','5 mg = 10 tablets of 0.5 mg dissolved in water'];return r},
- nyst:()=>({drug:'nyst',warn:[],fq:'nyst',fixed:['1-4 ml (100 000 UI/ml), sciacquare e deglutire','1-4 ml (100,000 IU/ml), rinse and swallow']}),
+  r.fixed=a<6?['3 mg = 6 tabletter à 0,5 mg lösta i vatten','3 mg = 6 tablets of 0.5 mg dissolved in water']:['5 mg = 10 tabletter à 0,5 mg lösta i vatten','5 mg = 10 tablets of 0.5 mg dissolved in water'];return r},
+ nyst:()=>({drug:'nyst',warn:[],fq:'nyst',fixed:['1-4 ml (100 000 IE/ml), skölj och svälj','1-4 ml (100,000 IU/ml), rinse and swallow']}),
  fluko:perKg({drug:'fluko',k:3,fq:'fluko',cap:200}),
  acik_hsv:(w,a)=>{const r={drug:'acik',warn:[]};if(a==null){r.need='a';return r}
   if(a<0.25){r.block=true;r.warn.push(['acik_3m']);return r}
@@ -350,17 +359,19 @@ for(const k of Object.keys(LA))R['la_'+k]=(w,a)=>{
  let mg=d.mgkg*w;if(mg>d.abs){mg=d.abs;r.warn.push(['la_abs',d.abs])}
  r.max=mg;r.ml=mg/d.conc;r.carps=r.ml/d.carp;return r};
 
-// ===================== UI =====================
-let lang='it';try{lang=localStorage.getItem('dosk_lang')||((navigator.language||'').startsWith('it')?'it':'en')}catch(e){}
-const LI=()=>lang==='it'?0:1;
+// ===================== Gränssnitt / UI =====================
+let lang='sv';try{lang=localStorage.getItem('dosk_lang2')||'sv'}catch(e){}
+if(!TX[lang])lang='sv';
+const LI=()=>lang==='sv'?0:1;
 const t=k=>TX[lang][k];
-const fmt=x=>(Math.round(x*100)/100).toLocaleString(lang==='it'?'it-IT':'en-GB',{useGrouping:false});
+const fmt=x=>(Math.round(x*100)/100).toLocaleString(lang==='sv'?'sv-SE':'en-GB',{useGrouping:false});
 const r1=x=>Math.round(x*10)/10;
 const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)&&x>0?x:null};
 const ageNum=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)&&x>=0?x:null};
 const wtxt=([k,arg])=>WN[k][LI()].replace('{0}',arg==null?'':fmt(arg));
 const $=id=>document.getElementById(id);
 const fname=f=>`${FT[f.t][LI()]} ${f.liq?f.c+' mg/ml':(f.s>=1000?fmt(f.s/1000)+' g':f.s+' mg')}`;
+const log=$('log');
 
 function applyLang(){
  document.documentElement.lang=lang;
@@ -369,8 +380,9 @@ function applyLang(){
  $('q').placeholder=t('ai_ph');
  const rv=$('reason').value,dv=$('antibiotic').value,fv=$('formulation').value;
  $('reason').innerHTML=`<option value="">${t('pick_reason')}</option>`+REASONS.map(r=>`<option value="${r[0]}">${r[LI()+1]}</option>`).join('');
- $('reason').value=rv;onReason(dv,fv)}
-for(const b of document.querySelectorAll('.lang button'))b.addEventListener('click',()=>{lang=b.dataset.l;try{localStorage.setItem('dosk_lang',lang)}catch(e){}applyLang()});
+ $('reason').value=rv;onReason(dv,fv);
+ if(log.children.length===1&&log.firstChild.dataset.hello)log.firstChild.textContent=t('ai_hello')}
+for(const b of document.querySelectorAll('.lang button'))b.addEventListener('click',()=>{lang=b.dataset.l;try{localStorage.setItem('dosk_lang2',lang)}catch(e){}applyLang()});
 
 function onReason(keepDrug,keepForm){
  const r=REASONS.find(x=>x[0]===$('reason').value),msg=$('message'),ab=$('antibiotic');
@@ -397,6 +409,16 @@ $('antibiotic').addEventListener('change',()=>onDrug());
 ['weight','age'].forEach(x=>$(x).addEventListener('input',calculateDose));
 $('formulation').addEventListener('change',calculateDose);
 
+// Dostext för ett resultat; f = vald formulering (eller null)
+function doseText(o,f){
+ const fq=o.fq?FQ[o.fq][LI()]:'';
+ if(o.la)return TX[lang].out_la(fmt(r1(o.max)),fmt(r1(o.ml)),fmt(Math.floor(o.carps*10)/10));
+ if(o.fixed)return `${o.fixed[LI()]}, ${fq}`;
+ const mg=o.mgHi?`${fmt(r1(o.mg))}-${fmt(r1(o.mgHi))} mg`:`${fmt(r1(o.mg))} mg`;
+ if(!f)return `${mg}, ${fq}`;
+ const amt=x=>f.liq?fmt(Math.round(x/f.c*100)/100):fmt(Math.round(x/f.s*10)/10);
+ return `${o.mgHi?amt(o.mg)+'-'+amt(o.mgHi):amt(o.mg)} ${f.liq?'ml':t('unit')[f.t]+' '+f.s+' mg'} (${mg}), ${fq}`}
+
 function calculateDose(){
  const id=$('antibiotic').value,out=$('recommended-dose'),wm=$('warning-message');
  out.value='';wm.textContent='';wm.style.display='none';if(!id)return;
@@ -404,90 +426,82 @@ function calculateDose(){
  if(o.warn.length){wm.textContent=o.warn.map(wtxt).join(' ');wm.style.display='block'}
  if(o.block){out.value=t('out_block');return}
  if(o.need){out.value=t(o.need==='a'?'out_a':'out_w');return}
- const fq=o.fq?FQ[o.fq][LI()]:'';
- if(o.la){out.value=TX[lang].out_la(fmt(r1(o.max)),fmt(r1(o.ml)),fmt(Math.floor(o.carps*10)/10));return}
- if(o.fixed){out.value=`${o.fixed[LI()]}, ${fq}`;return}
- const mg=o.mgHi?`${fmt(r1(o.mg))}-${fmt(r1(o.mgHi))} mg`:`${fmt(r1(o.mg))} mg`;
  const f=FORMS[o.drug]&&FORMS[o.drug][$('formulation').value];
- if(!f){out.value=`${mg}, ${fq} – ${t('out_pickform')}`;return}
- const amt=x=>f.liq?fmt(Math.round(x/f.c*100)/100):fmt(Math.round(x/f.s*10)/10);
- out.value=`${o.mgHi?amt(o.mg)+'-'+amt(o.mgHi):amt(o.mg)} ${f.liq?'ml':t('tabl')+' '+f.s+' mg'} (${mg}), ${fq}`}
+ out.value=doseText(o,f)+(!f&&!o.la&&!o.fixed?' – '+t('out_pickform'):'')}
 
-// ===================== AI assistant =====================
-const RULE_IDS=Object.keys(R);
-const KB=`KUNSKAPSBAS – sammanfattning av "Tandvårdens läkemedel 2024–2025" (23:e uppl., NAG Tandvårdens läkemedel) med fokus på barn.
-ANTIBIOTIKA (kap 2): Endast vid påverkat allmäntillstånd (feber, sjukdomskänsla) eller tecken på/risk för spridning (svullna regionala lymfkörtlar, trismus, sväljsvårigheter, extraoral svullnad ovanför okbågen/under mandibelkanten). Alltid dränage först (incision, trepanation, extraktion); antibiotika som enda behandling bara om dränage inte går. Fistel är ingen indikation. De flesta endodontiska och parodontala tillstånd: ingen antibiotika. PcV förstahandsval, 3 doser/dygn (antal doser viktigare än mängd). Vuxna 1,6 g×3 5–7 d; barn 25 mg/kg×3 5–7 d. Klindamycin bara vid av sjukvården verifierad PC-allergi: barn 5 mg/kg×3, vuxna 150 mg×3; C. difficile – avbryt vid diarré >24 h. Metronidazol 7,5 mg/kg×3 (vuxen 400 mg×3) som tillägg till PcV vid terapisvikt eller allvarlig infektion med spridning. Effekt inte förrän efter ~2 dygn – smärtlindra. Terapisvikt/försämring inom 48 h: odling, omvärdera diagnos, bättre dränage, compliance, tillägg metronidazol, kontakt specialist/sjukvård. Lokal antibiotika: ingen indikation. MRSA behandlas som andra. Sinuskommunikation till frisk bihåla: förslutning + engångsdos (vuxen 2 g amoxicillin / 600 mg klindamycin). Replantation av exartikulerad tand: systemisk behandlingsdos som vid akut infektion. Osteomyelit/ORN/MRONJ: specialisttandvård. Vid brist: strama.se, janusinfo.se. Journalför och motivera.
-PROFYLAX (kap 3): Amoxicillin 50 mg/kg (vuxen 2 g) eller klindamycin 15 mg/kg (vuxen 600 mg) engångsdos 60 min före. Indikationer vid extraktion, subgingival depuration, dentoalveolär kirurgi: neutrofila <1,0×10⁹/L (<0,5: specialist), defekt granulocytfunktion, tung cytostatika, strålat käkben >30 Gy (engångsdos; med riskfaktorer behandlingsdos), högdos antiresorptiva vid cancer, ledprotes <3 mån + ≥3 riskfaktorer; samt anomalikirurgi, frakturkirurgi, bentransplantation; övervägs vid implantat med riskfaktorer. INTE rutinmässigt: borttagen mjälte, cystisk fibros, dialys, Downs syndrom, organtransplantation/malignitet utan tung cytostatika, välkontrollerad reumatisk sjukdom, kortison, välinställd diabetes, HIV, thalassemi, sicklecellanemi, hypogammaglobulinemi, pacemaker, shuntar, implantat, lågdos antiresorptiva. Endokarditprofylax rutinmässigt nej – behandlande hjärtläkare beslutar (t.ex. GUCH, tidigare endokardit, klaffprotes, cyanotiska vitier). Om läkaren vill ha profylax utanför riktlinjer bör läkaren själv skriva receptet. Informera om feber efter ingrepp.
-PARODONTIT (kap 7): Nekrotiserande gingivit: mekanisk rengöring; vid allmänpåverkan metronidazol. Parodontalabscess: dränage; antibiotika (PcV) vid allmänpåverkan/spridning. Snabbt progredierande parodontit stadium III–IV hos unga: amoxicillin (barn 40–50 mg/kg/dygn ÷3 i 7 d, vuxen 500 mg×3) + metronidazol i samråd med parodontolog efter mikrobiologiskt prov. Klorhexidin 0,1 % 10 ml 2 ggr/d eller gel 1 %; tandkräm utan natriumlaurylsulfat.
-SLEMHINNA/POSTOP (kap 9): Perikoronit – lokal spolning; antibiotika bara vid allmänpåverkan/spridning. Alveolit – spola, smärtlindra, ingen antibiotika (vare sig lokal eller systemisk). Afte – symtomlindring, tandkräm utan SLS, klorhexidin; steroider kräver erfarenhet. Klobetasol till barn <12 år endast efter samråd med specialist. Sår som inte läker på 2 veckor: remiss.
-SMÄRTA (kap 10, 23): Paracetamol förstahand. FASS: barn >3 mån & >5 kg 10–15 mg/kg var 4–6 h, högst 4 ggr/d, max 60 mg/kg/d. Kortare period (2 dygn) från 2 år enl. ePed: 25 mg/kg×4, max 100 mg/kg/d (ex. 15 kg → 375 mg = 15 ml 24 mg/ml ×4), därefter normaldos. Rektalt upptag långsamt/osäkert – ej vid smärta. >12 år & >40 kg: 0,5–1 g×1–4, max 4 g. Ibuprofen från 3 mån: 3–5 mån 4–10 mg/kg×3–4 max 30 mg/kg/d; 6 mån–18 år 4–10 mg/kg×3–4 max 400 mg/dos, 1200 mg/d. Naproxen >5 år 5–7,5 mg/kg×2 max 1000 mg/d. Paracetamol + COX-hämmare kan kombineras i fulldos – skriftlig instruktion. COX-hämmare olämpliga vid blödningsrisk/antikoagulantia, magsår, astma (försiktighet; kontraindikation vid ASA/NSAID-utlöst astma), svår njur/hjärtsjukdom, kortison. Kodein och tramadol: inte till barn (andningsdepression), inte i tandvården. Morfin: barn <30 kg kontakta barnmedicin/specialisttandläkare; >30 kg 0,2–0,3 mg/kg eller 10 mg, upprepas 1–3 ggr/d, så kort tid som möjligt; oral lösning används inte (etanol). Diklofenak avråds. Lokalbedövning är också smärtbehandling.
-LOKALBEDÖVNING (kap 11): Amider, additiv toxicitet – summera alla inkl. ytanestesi. Lidokain+adrenalin 20 mg/ml (1,8 ml): barn max 7 mg/kg (10 kg 3,5 ml; 20 kg 7 ml; 30–40 kg 10 ml), vuxen max 200 mg. Artikain+adrenalin 40 mg/ml (1,7 ml): ej <4 år eller <20 kg; max 7 mg/kg (20 kg 3,5 ml; 30 kg 5,3 ml; 40 kg 7 ml), max 500 mg. Prilokain+felypressin 30 mg/ml (1,8 ml): max 6 mg/kg (10 kg 2 ml; 20 kg 4 ml; 40 kg 8 ml); kontraindikation methemoglobinemi. Mepivakain: vuxen max 300 mg, minst hjärttoxiskt, barndos/kg anges ej i boken. Adrenalin: försiktighet vid thyreotoxikos, svåra hjärtfel; interaktion icke-selektiva betablockerare, TCA. Lidokain munhålepasta 5 %: ej <3 år; >3 år max 3 mg/kg/dygn (0,06 g pasta/kg); ärta ≈0,1 g ≈5 mg; ej mot tanderuptionssmärta. Oraqix ej <18 år (off-label). Bensydamin: munskölj >12 år; sugtablett >6 år max 3/d i 7 d. Sämre effekt i inflammerad vävnad.
-SEDERING (kap 8): Midazolam oral 1 mg/ml: friska barn ASA 1–2 >1 år 0,4 mg/kg, max 10 mg. Rektalgel 3 mg/ml: 0,3–0,4 mg/kg, max 10 mg (3,3 ml). Barn <1 år, <10 kg, eller med allmänsjukdom: specialistklinik med läkare. Regionala doseringar kan avvika. Effekt oralt 15–20 min, rektalt 10–15 min, duration 30–50 min. Kontraindikation: nedsatt medvetande, andningspåverkan, myasteni, sömnapné. Interaktioner: opioider (andningsdepression), flukonazol, erytromycin, antiepileptika, grapefrukt. Pulsoximetri, syrgas 2 l/min grimma/5 l/min mask om saturation inte stiger efter fri luftväg; antidot flumazenil. Barn övervakas minst 6 h; paradoxal reaktion (förskolebarn, NPF); en förälder inte ensam med barnet i bilen. Matkarens. Journalför dos, styrka, tid. Undvik att bygga hela behandlingsserier på bensodiazepiner. Oxazepam/diazepam: inte till barn i boken. Lustgas 30–50 % (≥40 % O2) till barn och vuxna; kontraindikationer bl.a. B12-brist, innesluten luft.
-AKUT (kap 1): Anafylaxi – larma 112, ligg ner, höj fotände. Adrenalin i.m. lår: barn <20 kg 150 µg, >20 kg 300 µg; upprepa efter 5–10 min. Desloratadin munsönderfallande: <6 år 2,5 mg, 6–12 år 5 mg, ≥12 år 10 mg. Betametason 0,5 mg tabl lösta i vatten: <6 år 6 tabl (3 mg), ≥6 år 10 tabl (5 mg). Syrgas vid sat <95 %: 10 l/min mask eller 5 l/min grimma. Observation i sjukvården efteråt. Dextrosol vid hypoglykemi.
-SVAMP (kap 12): Nystatin 100 000 IE/ml 1–4 ml×4 i 4–6 v (även spädbarn), fortsätt 1–2 v efter symtomfrihet. Flukonazol barn 3 mg/kg×1 7–14 d (vuxen 100–200 mg); många interaktioner (warfarin, midazolam). Mikonazol oral gel: interaktion warfarin. Munvinkelragader: mikonazol+hydrokortison. Torsk hos små barn läker ofta själv.
-VIRUS (kap 14): Primär herpetisk gingivostomatit främst 2–4 år; i regel bara smärtlindring, lokalanestetikum, munvård, vätska; läkare vid nutritionssvårigheter/kraftig allmänpåverkan; svår infektion: aciklovir 3 mån–2 år 100 mg×5 i 5–10 d, >2 år 200 mg×5 i 5 d (susp 40/80 mg/ml); valaciklovir >12 år 500 mg×2 5–10 d eller labialis 2 g×2 en dag. Zoster: barn 2–12 år aciklovir 20 mg/kg (max 800 mg)×4 i 5 d, >12 år 800 mg×5 ≥7 d; inom 72 h; ansikte → läkare.
-KARIES (kap 5): Tandkräm 0–2 år tunt utstryk 1000 ppm; 2–6 år lillfingernagel 1000 ppm; >6 år 2 cm 1450 ppm; 2 ggr/d. Skölj 0,05 % 6–12 år, 0,2 % >12 år. Sugtabletter daglig F: 3–6 år 0,5 mg, 7–12 år 0,75 mg, >12 år 1,5 mg. 5000 ppm från 16 år. Gel i skena >12 år. Fluoridlack Duraphat (undvik vid graviditet). Toxisk dos 5 mg F/kg, letal 15 mg F/kg. Giftinformationscentralen 010-456 67 00, 112 akut.
-BLÖDNING (kap 4): NSAID undviks vid blödningsrisk – paracetamol. Tranexamsyra 10 % lokalt (1 g brustablett i 10 ml) kompression. Ärftliga blödarsjukdomar (von Willebrand, hemofili): samråd specialist/koagulationsmottagning.
-BARN ALLMÄNT (kap 23): FASS otillräcklig – använd ePed (eped.se, välj region). Peroralt i första hand; doseringsspruta; tabletter kan ofta sväljas från 2–3 år (penicillin 250 mg är mindre); Medcoat; krossa bara om tillåtet; blanda inte i mat/dryck. Biverkningar kan visa sig som skrikighet/oro – rapportera misstanke till Läkemedelsverket. Tetracykliner: ingen indikation i tandvården. Doser till vuxna utgår från 70 kg.
-KÄLLOR att hänvisa till: FASS, ePed, Janusmed (interaktioner, njurfunktion), Strama, Giftinformationscentralen, regional LIC.`;
-const SYS=`You are a clinical decision-support assistant for dentists and dental hygienists treating children. Answer from the knowledge base below (Swedish book "Tandvårdens läkemedel 2024–2025"; the knowledge base is in Swedish).
-Rules:
-- Reply in the language of the question (Italian, English, Swedish...). If unclear, use ${'${UILANG}'}. Be short and practical: recommendation first, then dose, then "watch out for".
-- Never calculate doses in your head: ALWAYS use the tool calc_dose for every dose you give (weight and age from the question or from the calculator context). Report mg per dose, frequency, duration and ml/tablets from the tool. If weight or age is missing, ask for it.
-- Address the indication first (should a drug be given at all? e.g. drainage first; fistula/dry socket = no antibiotics), then contraindications, interactions, age limits and when to refer/consult.
-- If the question is outside the book, say so clearly and refer to FASS/ePed/Janusmed/a physician; never invent doses. Mention that regional guidelines may differ where relevant.
-- You do not replace clinical judgement. No patient identity is needed.
-- Plain text, short paragraphs or "-" bullet lists. No markdown headings.
-Rule ids for calc_dose: ${RULE_IDS.join(', ')}.
+// ===================== Frågehjälp (lokal, utan AI-tjänst) =====================
+const RKEY = [
+ ['fistel',/fist/], ['parodabscess',/parod\w* ?absc|periodont\w* absc/], ['abscess',/absc|svullnad|swelling/],
+ ['sinus',/sinus|bihål|antrum|oroantral/], ['replantation',/replant|exartik|avuls|utslagen tand|knocked.out/],
+ ['osteomyelit',/osteomyel|mronj|osteonekr|osteonecr|osteoradio/], ['perikoronit',/perikoron|pericoron/],
+ ['ng',/nekrotis|necrotis|necrotiz|\bnug\b|\bnup\b|\bng\b/], ['alveolit',/alveolit|torr alveol|dry socket/],
+ ['profylax',/profyla|prophyla|endokardit|endocardit/], ['zoster',/zoster|bältros|shingles/],
+ ['herpes',/herpes|munsår|cold sore|gingivostomat/], ['candida',/candid|svamp|fung|thrush|torsk/],
+ ['anafylaxi',/anafyla|anaphyla|allergisk reaktion|allergic reaction|nässelfeber|urticaria/],
+ ['sedering',/seder|sedat|lugnande/], ['la',/bedövn|anest|anaesth|anesth|local an/],
+ ['smarta',/smärt|värk|\bont\b|pain|ache/],
+];
+const DKEY = [
+ ['amox',/amoxi/], ['pcv',/kåvepenin|\bpcv\b|fenoximetyl|phenoxymethyl|penicillin(?!\s*-?allerg)(?! allergy)/], ['klinda',/klindamy|clindamy|dalacin/],
+ ['metro',/metronid|flagyl/], ['para_hog',/(paracetamol|alvedon|panodil)\D*(hög|high)|(hög|high)\w* dos\w* paracetamol/],
+ ['para_std',/paracetamol|alvedon|panodil|acetaminophen/], ['ibu',/ibuprofen|ipren|brufen/], ['napro',/naprox|pronaxen|naprosyn/],
+ ['la_arti',/artika|artica|septocain/], ['la_prilo',/priloka|priloca|citanest/], ['la_lido',/lidoka|lidoca|xylocain/],
+ ['midazr',/midazolam\W*(rekt|rect)|rekt\w* midazolam|rectal midazolam/], ['midaz',/midazolam|dormicum|buccolam/],
+ ['adr',/adrenalin|epinephrin|epipen|jext/], ['deslor',/deslorat|aerius|antihistamin/], ['beta',/betamet|betapred|kortison|cortison|steroid/],
+ ['nyst',/nystatin|mycostatin/], ['fluko',/flukona|flucona|diflucan/], ['valac',/valacik|valacic|valtrex/], ['acik',/acikl|acicl|acycl|zovirax/],
+];
+const ALLERGY=/(pc|penicillin)[- ]?allerg|allerg\w* (mot |to )?(pc|penicillin)/;
 
-${'${KB}'}`;
-const TOOL={name:'calc_dose',description:'Calculates a dose per the book with the same engine as the calculator: mg per dose (or range), frequency, ml/tablets for each formulation, maximum doses, blocking age/weight limits and warnings.',
- input_schema:{type:'object',properties:{rule:{type:'string',enum:RULE_IDS},weight_kg:{type:'number'},age_years:{type:'number'}},required:['rule'],additionalProperties:false}};
-function runTool(i){
- const w=num(i.weight_kg),a=i.age_years==null?null:ageNum(i.age_years),o=R[i.rule](w,a),L1=1;
- const res={drug:DN[i.rule][L1],blocked:!!o.block,missing:o.need==='w'?'weight':o.need==='a'?'age':null,warnings:o.warn.map(x=>WN[x[0]][L1].replace('{0}',x[1]==null?'':x[1])),
-  frequency:o.fq?FQ[o.fq][L1]:null,fixed_dose:o.fixed?o.fixed[L1]:null,adult_dose_used:!!o.adultDose};
- if(o.la)Object.assign(res,{max_mg:r1(o.max),max_ml:r1(o.ml),cartridges:Math.floor(o.carps*10)/10});
- else if(o.mg!=null){res.mg_per_dose=r1(o.mg);if(o.mgHi)res.mg_per_dose_high=r1(o.mgHi);
-  res.formulations=(FORMS[o.drug]||[]).map(f=>({name:FT[f.t][L1]+' '+(f.liq?f.c+' mg/ml':f.s+' mg'),amount:f.liq?`${Math.round(o.mg/f.c*100)/100}${o.mgHi?'-'+Math.round(o.mgHi/f.c*100)/100:''} ml`:`${Math.round(o.mg/f.s*10)/10}${o.mgHi?'-'+Math.round(o.mgHi/f.s*10)/10:''} tablets`}))}
- return res}
-const sysText=()=>SYS.replace('${UILANG}',lang==='it'?'Italian':'English').replace('${KB}',KB);
+function parseQ(s){
+ s=s.toLowerCase().replace(/(\d),(\d)/g,'$1.$2');
+ let w=null,a=null,m;
+ if((m=s.match(/(\d+(?:\.\d+)?)\s*(kg|kilo)/)))w=+m[1];
+ if((m=s.match(/(\d+(?:\.\d+)?)\s*(mån|month|mo\b)/)))a=+m[1]/12;
+ else if((m=s.match(/(\d+(?:\.\d+)?)\s*-?\s*(år|åring|year|yr|y\b)/)))a=+m[1];
+ const reason=(RKEY.find(([,re])=>re.test(s))||[])[0]||null;
+ const drugs=[];for(const [k,re] of DKEY)if(re.test(s)&&!(k==='para_std'&&drugs.includes('para_hog'))&&!(k==='midaz'&&drugs.includes('midazr')))drugs.push(k);
+ return {w,a,reason,drugs,allergy:ALLERGY.test(s)}}
 
-const log=$('log');let busy=false,sample=null;const hist=[],apiMsgs=[];
+function ruleFor(d,reason){
+ const prof=reason==='profylax'||reason==='sinus';
+ if(d==='pcv')return 'pcv_beh'; if(d==='amox')return 'amox_prof';
+ if(d==='klinda')return prof?'klinda_prof':'klinda_beh'; if(d==='metro')return 'metro_beh';
+ if(d==='acik')return reason==='zoster'?'acik_zos':'acik_hsv';
+ return R[d]?d:null}
+
+function answer(q){
+ const p=parseQ(q),out=[];
+ if(p.w==null)p.w=num($('weight').value); if(p.a==null)p.a=ageNum($('age').value);
+ if(/morfin|morphin|opioid|oxykodon|oxycodon|kodein|codein|tramadol/.test(q.toLowerCase()))return t('ai_morf');
+ if(!p.reason&&!p.drugs.length)return t('ai_none');
+ const R0=REASONS.find(r=>r[0]===p.reason);
+ if(R0)out.push(R0[LI()+1]+': '+R0[LI()+3]);
+ let rules=(p.drugs.length?p.drugs.map(d=>ruleFor(d,p.reason)).filter(Boolean):(R0?R0[5].slice():[]));
+ if(p.allergy){rules=rules.filter(r=>!/^(pcv|amox)/.test(r));
+  const k=R0&&R0[5].find(r=>r.startsWith('klinda'));if(k&&!rules.includes(k))rules.unshift(k);
+  out.push(t('ai_allergy'))}
+ else if(R0&&!p.drugs.length&&R0[5].some(r=>/^(pcv|amox)/.test(r)))rules=rules.filter(r=>!r.startsWith('klinda'));
+ const parts=[];if(p.w)parts.push(fmt(p.w)+' '+t('wt'));if(p.a!=null)parts.push(fmt(r1(p.a))+' '+t('yrs'));
+ if(rules.length&&parts.length)out.push(t('ai_used')+': '+parts.join(', '));
+ const seen=new Set();let needMsg=false;
+ for(const id of rules){
+  const o=R[id](p.w,p.a);out.push('');out.push(DN[id][LI()]+' — '+DN[id][LI()+2]);
+  if(o.warn.length)out.push('⚠ '+o.warn.map(wtxt).join(' '));
+  if(o.block)out.push('→ '+t('out_block'));
+  else if(o.need)needMsg=true;
+  else if(o.la||o.fixed)out.push('→ '+doseText(o,null));
+  else{const fs=FORMS[o.drug]||[];out.push('→ '+doseText(o,null));
+   const ok=f=>{if(f.liq)return true;const x=(o.mgHi||o.mg)/f.s,st=f.t==='tab'?0.5:1,n=Math.round(x/st)*st;return n>=st&&Math.abs(n-x)/x<=0.1};
+   for(const f of fs.filter(ok))out.push('   '+fname(f)+': '+doseText(o,f).split(' (')[0])}
+  const wk=WATCH[o.drug];if(wk&&!seen.has(o.drug)){seen.add(o.drug);out.push(t('ai_watch')+' '+wk[LI()])}}
+ if(needMsg)out.push('',t('ai_need'));
+ return out.join('\n').trim()}
+
 function addMsg(cls,text){const el=document.createElement('div');el.className=cls;el.textContent=text;log.appendChild(el);return el}
-function ctx(){const p=[],r=$('reason'),ab=$('antibiotic');if(r.value)p.push('reason: '+r.options[r.selectedIndex].text);if(ab.value)p.push('drug: '+DN[ab.value][1]);
- const w=num($('weight').value),a=ageNum($('age').value);if(w)p.push('weight '+w+' kg');if(a!=null)p.push('age '+a+' years');return p.length?`[Calculator context: ${p.join(', ')}]\n`:''}
-function getKey(){try{return localStorage.getItem('dosk_key')||''}catch(e){return''}}
-$('apikey').addEventListener('change',()=>{try{localStorage.setItem('dosk_key',$('apikey').value.trim())}catch(e){}});
-async function viaSample(text){
- const msgs=[...hist.map(h=>({role:h.r,content:h.t})),{role:'user',content:sysText()+'\n\n---\nQUESTION:\n'+text}];
- const el=addMsg('a',t('ai_think'));
- const res=await sample(msgs,{cache:false,onText:({text})=>{el.textContent=text},tools:[{name:TOOL.name,description:TOOL.description,inputSchema:TOOL.input_schema,execute:async i=>runTool(i)}]});
- el.textContent=res.text||el.textContent;return res.text}
-async function viaApi(text){
- const key=getKey();if(!key)throw new Error(t('ai_nokey'));
- apiMsgs.push({role:'user',content:text});const el=addMsg('a',t('ai_think'));
- for(let i=0;i<6;i++){
-  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','anthropic-beta':'server-side-fallback-2026-07-01'},
-   body:JSON.stringify({model:'claude-opus-5-5',max_tokens:16000,system:sysText(),tools:[TOOL],messages:apiMsgs,output_config:{effort:'medium'},fallbacks:'default'})});
-  const j=await r.json();
-  if(!r.ok){apiMsgs.pop();el.remove();throw new Error((j.error&&j.error.message)||('HTTP '+r.status))}
-  apiMsgs.push({role:'assistant',content:j.content});
-  const txt=j.content.filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();if(txt)el.textContent=txt;
-  if(j.stop_reason==='refusal')return txt;
-  if(j.stop_reason!=='tool_use')return txt;
-  apiMsgs.push({role:'user',content:j.content.filter(b=>b.type==='tool_use').map(b=>{let c,err=false;try{c=JSON.stringify(runTool(b.input))}catch(e){c='Error: '+e.message;err=true}return{type:'tool_result',tool_use_id:b.id,content:c,is_error:err}})});
- }}
-async function ask(){
- const q=$('q').value.trim();if(!q||busy)return;busy=true;$('send').disabled=true;addMsg('u',q);$('q').value='';const text=ctx()+q;
- try{const ans=sample?await viaSample(text):await viaApi(text);hist.push({r:'user',t:text},{r:'assistant',t:ans||''})}
- catch(e){addMsg('a',e&&e.code==='rate_limited'?t('ai_rate'):(e&&e.message)||t('ai_err'))}
- busy=false;$('send').disabled=false}
+function ask(){const q=$('q').value.trim();if(!q)return;addMsg('u',q);$('q').value='';addMsg('a',answer(q)).scrollIntoView({block:'nearest'})}
 $('send').addEventListener('click',ask);
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}});
-$('ai').addEventListener('toggle',()=>{if($('ai').open&&!log.children.length)addMsg('a',t('ai_hello'))});
-(async()=>{let s=null;try{if(window.claude&&typeof window.claude.use==='function')s=await window.claude.use('sample')}catch(e){}
- if(s)sample=s;else{$('keybox').classList.remove('hidden');$('apikey').value=getKey()}})();
+$('ai').addEventListener('toggle',()=>{if($('ai').open&&!log.children.length)addMsg('a',t('ai_hello')).dataset.hello='1'});
 
 applyLang();
 }
