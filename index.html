@@ -638,7 +638,7 @@ function onReason(keepDrug,keepForm){
  if(keepDrug&&list.includes(keepDrug))ab.value=keepDrug;
  if(r&&reasonMsg(r,pt==='vuxen')){msg.textContent=reasonMsg(r,pt==='vuxen');msg.style.display='block'}else msg.style.display='none';
  $('antibiotic-section').classList.toggle('hidden',!r||!list.length);
- onDrug(keepForm);
+ fillAge();onDrug(keepForm);
  if(r&&!ab.value&&SRC['r_'+r[0]])showCalcBook('r_'+r[0])}
 $('reason').addEventListener('change',()=>onReason());
 function fillReasons(keep){
@@ -673,7 +673,9 @@ const AGES_A=[[12,'12','y'],[13,'13','y'],[14,'14','y'],[15,'15','y'],[18,'16','
 const WR={0.1:[2,7],0.3:[4,10],0.75:[5,14],1:[7,17],2:[9,20],3:[10,24],4:[11,28],5:[13,33],6:[14,40],7:[16,48],8:[17,55],9:[19,65],10:[21,75],11:[23,85]};
 const WR_C=[2,85],WR_A=[25,200];
 function wList(lo,hi){const o=[];for(let x=lo;x<=hi;x+=x<10?0.5:x<150?1:5)o.push(x);return o}
-function fillAge(){const s=$('age'),k=s.value,L=pt==='vuxen'?AGES_A:AGES_C;
+// Lägsta ålder per anledning (barn): smärtsamma käkledsbesvär är ovanliga före puberteten
+const MINAGE={kakled:10};
+function fillAge(){const s=$('age'),k=s.value,m=MINAGE[$('reason').value]||0,L=(pt==='vuxen'?AGES_A:AGES_C).filter(x=>x[0]>=m);
  s.innerHTML=`<option value="">${t('pick_age')}</option>`+L.map(([v,l,u])=>`<option value="${v}">${l} ${t(u==='m'?'mon':u==='u'?'yr_up':'yr')}</option>`).join('');
  if(L.some(x=>String(x[0])===k))s.value=k;fillWeight()}
 function fillWeight(){const s=$('weight'),k=s.value,ad=pt==='vuxen',a=$('age-section').style.display==='none'?'':$('age').value;
