@@ -12,6 +12,10 @@
         th { background-color: #f2f2f2; }
         div { margin-bottom: 10px; }
         select, input { width: 100%; padding: 5px; }
+        #reason { font-size: 18px; padding: 12px 10px; font-weight: 600; }
+        label[for=reason] { font-size: 18px; font-weight: 600; display: block; margin-bottom: 6px; }
+        .book.closed { transform: translateX(-25%); }
+        .book { transition: transform .6s ease; }
         #message, #warning-message { background-color: #fffbe6; padding: 10px; margin-bottom: 10px; display: none; }
         #result { background-color: #e6ffe6; padding: 10px; display: none; }
         .hidden { display: none; }
@@ -131,7 +135,6 @@
             <input type="text" id="recommended-dose" readonly>
         </div>
         <div id="warning-message"></div>
-        <div id="calc-book"></div>
 
         <details id="inter" class="hidden" open>
             <summary data-t="in_h"></summary>
@@ -144,6 +147,8 @@
             <p class="small" id="in-note"></p>
         </details>
     </div>
+
+    <div id="calc-book"></div>
 
     <div id="dalacin-table" class="hidden">
         <h3 data-t="dal_h"></h3>
@@ -158,7 +163,7 @@
         <p data-t="dal_txt"></p>
     </div>
 
-    <details id="formula-explanation">
+    <details id="formula-explanation" style="display:none">
         <summary><h3 data-t="fx_h" style="display:inline"></h3></summary>
         <p data-t="fx_p1"></p>
         <ul><li><strong data-t="fx_ml"></strong> <span data-t="fx_ml2"></span></li></ul>
@@ -223,7 +228,8 @@ sv: {
  d_l4:'Maximal dos: Tabellen kan vara utformad för att säkerställa att dosen inte överskrider den maximala dosen på 20 mg/kg/dygn, även för barn i den övre delen av viktintervallet.',
  d_p4:'Det är viktigt att notera att tabellen ger en standardiserad dosering som kan vara lättare att följa i praktiken, medan den generella rekommendationen ger en mer exakt beräkning baserad på barnets specifika vikt.',
  d_p5:'För säker användning bör läkare och vårdgivare alltid följa de officiella riktlinjerna och använda sitt kliniska omdöme för att anpassa doseringen till den enskilda patientens behov och omständigheter.',
- book_cap:'Källa: Tandvårdens läkemedel 2024–2025, sidan {0} – klicka för att förstora', ai_h:'Ställ en fråga', ai_send:'Skicka', ai_ph:'T.ex. abscess, 16 kg, 4 år, PC-allergi',
+ book_cap:'Källa: Tandvårdens läkemedel 2024–2025, sidan {0} – klicka för att förstora', book_idle:'Tandvårdens läkemedel 2024–2025 – boken slås upp på rätt sida när en dos visas.',
+ pr_tab:['tablett','tabletter'], pr_cap:['kapsel','kapslar'], pr_odt:['tablett','tabletter'], pr_low:'för låg dos för tablett – välj flytande beredning', pr_dev:'avviker {0} %', pr_sach:(w,ml)=>`${w?w+(w>1?' påsar':' påse')+' + ':''}lös 1 påse i 5 ml vatten, rör om och ge ${ml} ml med doseringsspruta (resten kastas)`, pr_sachw:n=>`${n} ${n>1?'påsar':'påse'}`, ai_h:'Ställ en fråga', ai_send:'Skicka', ai_ph:'T.ex. abscess, 16 kg, 4 år, PC-allergi',
  ai_hello:'Skriv tillstånd eller läkemedel, vikt och ålder, t.ex. "abscess 16 kg 4 år pc-allergi" eller "ibuprofen 12 kg 2 år". Svaret räknas fram här i sidan med samma regler som kalkylatorn – ingen AI-tjänst, ingen token.',
  ai_none:'Jag hittade inget tillstånd eller läkemedel i frågan. Prova t.ex.: abscess, perikoronit, profylax, smärta, bedövning, sedering, anafylaxi, candida, herpes, bältros – eller ett läkemedelsnamn (penicillin, klindamycin, paracetamol, ibuprofen, artikain …).',
  ai_need:'Ange vikt (kg) och/eller ålder (år) för att få en dos.', ai_watch:'Tänk på:', ai_allergy:'PC-allergi: penicillin/amoxicillin borttagna.', ai_used:'Använder',
@@ -260,7 +266,8 @@ en: {
  d_l4:'Maximum dose: the table may be designed so the dose never exceeds the maximum of 20 mg/kg/day, even for children at the top of the weight range.',
  d_p4:'Note that the table gives a standardised dose that may be easier to follow in practice, while the general recommendation gives a more exact calculation based on the child’s actual weight.',
  d_p5:'For safe use, physicians and caregivers should always follow the official guidelines and use their clinical judgement to adapt the dose to the individual patient’s needs and circumstances.',
- book_cap:'Source: Tandvårdens läkemedel 2024–2025, page {0} – click to enlarge', ai_h:'Ask a question', ai_send:'Send', ai_ph:'E.g. abscess, 16 kg, 4 years, penicillin allergy',
+ book_cap:'Source: Tandvårdens läkemedel 2024–2025, page {0} – click to enlarge', book_idle:'Tandvårdens läkemedel 2024–2025 – the book opens at the right page when a dose is shown.',
+ pr_tab:['tablet','tablets'], pr_cap:['capsule','capsules'], pr_odt:['tablet','tablets'], pr_low:'dose too low for a tablet – choose a liquid formulation', pr_dev:'differs by {0} %', pr_sach:(w,ml)=>`${w?w+(w>1?' sachets':' sachet')+' + ':''}dissolve 1 sachet in 5 ml water, stir and give ${ml} ml with an oral syringe (discard the rest)`, pr_sachw:n=>`${n} ${n>1?'sachets':'sachet'}`, ai_h:'Ask a question', ai_send:'Send', ai_ph:'E.g. abscess, 16 kg, 4 years, penicillin allergy',
  ai_hello:'Type a condition or drug, weight and age, e.g. "abscess 16 kg 4 years penicillin allergy" or "ibuprofen 12 kg 2 years". The answer is worked out here in the page with the same rules as the calculator – no AI service, no token.',
  ai_none:'I found no condition or drug in the question. Try e.g.: abscess, pericoronitis, prophylaxis, pain, anaesthesia, sedation, anaphylaxis, candida, herpes, shingles – or a drug name (penicillin, clindamycin, paracetamol, ibuprofen, articaine …).',
  ai_need:'Give weight (kg) and/or age (years) to get a dose.', ai_watch:'Watch out for:', ai_allergy:'Penicillin allergy: penicillin/amoxicillin removed.', ai_used:'Using',
@@ -520,6 +527,7 @@ function applyLang(){
  const rv=$('reason').value,dv=$('antibiotic').value,fv=$('formulation').value;
  $('reason').innerHTML=`<option value="">${t('pick_reason')}</option>`+REASONS.filter(r=>r[0]!=='fistel').map(r=>`<option value="${r[0]}">${r[LI()+1]}</option>`).join('');
  $('reason').value=rv;setPt(pt,dv,fv);
+ if(calcBook&&!calcBook.cur)calcBook.cap.textContent=t('book_idle');
  if(log.children.length===1&&log.firstChild.dataset.hello)log.firstChild.textContent=t('ai_hello')}
 for(const b of document.querySelectorAll('.lang button'))b.addEventListener('click',()=>{lang=b.dataset.l;try{localStorage.setItem('dosk_lang2',lang)}catch(e){}applyLang()});
 
@@ -570,13 +578,31 @@ function doseText(o,f){
  const mg=o.mgHi?`${fmt(r1(o.mg))}-${fmt(r1(o.mgHi))} mg`:`${fmt(r1(o.mg))} mg`;
  if(!f)return `${mg}, ${fq}`;
  const amt=x=>f.liq?fmt(Math.round(x/f.c*100)/100):fmt(Math.round(x/f.s*10)/10);
- return `${o.mgHi?amt(o.mg)+'-'+amt(o.mgHi):amt(o.mg)} ${f.liq?'ml':t('unit')[f.t]+' '+f.s+' mg'} (${mg}), ${fq}`}
+ const pr=practical(o,f);
+ return `${o.mgHi?amt(o.mg)+'-'+amt(o.mgHi):amt(o.mg)} ${f.liq?'ml':t('unit')[f.t]+' '+f.s+' mg'} (${mg})${pr?' '+pr:''}, ${fq}`}
+
+// Praktisk mängd: tabletter i halvor, kapslar/munsönderfallande hela, dospåsar lösta i 5 ml vatten
+const frac=n=>{const w=Math.floor(n),h=n-w>0.25;return (w?String(w):'')+(h?'½':'')||'0'};
+function practical(o,f){
+ if(!f||f.liq||o.mg==null)return '';
+ const lo=o.mg,hi=o.mgHi||o.mg,mid=(lo+hi)/2;
+ if(f.t==='sach'){const pieces=lo/f.s,piecesHi=hi/f.s,whole=Math.round(mid/f.s);
+  if(whole>=1&&whole>=pieces-0.05&&whole<=piecesHi+0.05)return '≈ '+t('pr_sachw')(whole);
+  const w=Math.floor(mid/f.s),ml=Math.round((mid-w*f.s)/(f.s/5)*2)/2;return '≈ '+t('pr_sach')(w,fmt(ml))}
+ const st=f.t==='tab'?0.5:1;let best=null;
+ for(let n=st;n<=hi/f.s+st;n+=st){const mg=n*f.s,inR=mg>=lo-1e-9&&mg<=hi+1e-9,d=inR?Math.abs(mg-mid):Math.min(Math.abs(mg-lo),Math.abs(mg-hi))/(mg<lo?lo:hi);if(!best||(inR&&!best.inR)||(inR===best.inR&&d<best.d))best={n,mg,inR,d}}
+ if(!best||best.mg>hi*1.25)return '– '+t('pr_low');
+ const dev=best.inR?0:Math.round(Math.min(Math.abs(best.mg-lo),Math.abs(best.mg-hi))/(best.mg<lo?lo:hi)*100);
+ const u=t('pr_'+f.t)[best.n>1?1:0];
+ return `≈ ${frac(best.n)} ${u} (${fmt(best.mg)} mg)`+(dev>10?' – '+t('pr_dev').replace('{0}',dev):'')}
+const ABX_CHILD=['pcv','klinda','metro','amox'];
 
 function calculateDose(){
  const id=$('antibiotic').value,out=$('recommended-dose'),wm=$('warning-message');
- out.value='';wm.textContent='';wm.style.display='none';if(!id){showCalcBook(null);showInter(null);return}
+ out.value='';wm.textContent='';wm.style.display='none';if(!id){showCalcBook(null);showInter(null);$('formula-explanation').style.display='none';return}
  const ad=pt==='vuxen',o=ruleFn(id,ad)(num($('weight').value),ad?null:ageNum($('age').value));
  showCalcBook(o.need?null:id);showInter(o.need?null:o.drug);
+ $('formula-explanation').style.display=!ad&&ABX_CHILD.includes(o.drug)?'block':'none';
  if(o.warn.length){wm.textContent=o.warn.map(wtxt).join(' ');wm.style.display='block'}
  if(o.block){out.value=t('out_block');return}
  if(o.need){out.value=t(o.need==='a'?'out_a':'out_w');return}
@@ -606,6 +632,7 @@ class Book{
   this.cap=document.createElement('div');this.cap.className='bookcap';
   host.append(this.el,this.cap);
   this.left=0;this.set(this.L,0);this.set(this.R,1); // stängd bok: omslaget till höger
+  this.el.classList.add('closed');this.cap.textContent=t('book_idle');
   this.el.addEventListener('click',()=>this.zoom());
  }
  set(div,n){const hi=HI.has(n)&&n===this.target;const u=IMG(n,hi||HI.has(n));div.style.backgroundImage=u?`url(${u})`:'none';div.classList.toggle('empty',!u);div.dataset.n=n}
@@ -617,6 +644,7 @@ class Book{
    this.el.querySelectorAll('.hl').forEach(h=>h.remove());
    this.cap.textContent=t('book_cap').replace('{0}',s.p-1);
    const goal=leftOf(s.p);
+   if(this.el.classList.contains('closed')){this.el.classList.remove('closed');await wait(slow?0:600)}
    if(goal!==this.left){
     const n=Math.abs(goal-this.left)/2,k=Math.min(n,slow?1:9),seq=[];
     for(let i=1;i<=k;i++)seq.push(i===k?goal:leftOf(Math.round(this.left+(goal-this.left)*i/k)));
@@ -656,9 +684,8 @@ class Book{
 let calcBook=null,calcTimer=null;
 function showCalcBook(id){
  clearTimeout(calcTimer);
- const s=id&&srcOf(id,pt==='vuxen');if(!s){$('calc-book').style.display='none';return}
- $('calc-book').style.display='block';
- calcTimer=setTimeout(()=>{if(!calcBook)calcBook=new Book($('calc-book'));calcBook.show(s)},350)}
+ const s=id&&srcOf(id,pt==='vuxen');if(!s)return;
+ calcTimer=setTimeout(()=>calcBook.show(s),350)}
 
 // ===================== Frågehjälp (lokal, utan AI-tjänst) =====================
 const RKEY = [
@@ -726,8 +753,7 @@ function answer(q){
   else if(o.need){needMsg=true;needRules.push(id)}
   else if(o.la||o.fixed)out.push('→ '+doseText(o,null));
   else{const fs=FORMS[o.drug]||[];out.push('→ '+doseText(o,null));
-   const ok=f=>{if(f.liq)return true;const x=(o.mgHi||o.mg)/f.s,st=f.t==='tab'?0.5:1,n=Math.round(x/st)*st;return n>=st&&Math.abs(n-x)/x<=0.1};
-   for(const f of fs.filter(ok))out.push('   '+fname(f)+': '+doseText(o,f).split(' (')[0])}
+   for(const f of fs.filter(f=>f.liq||practical(o,f).startsWith('≈'))){const d=doseText(o,f),i=d.indexOf(' (');const pr=practical(o,f);out.push('   '+fname(f)+': '+(f.liq?d.slice(0,i):pr.slice(2)))}}
   const wk=WATCH[o.drug];if(wk&&!seen.has(o.drug)){seen.add(o.drug);out.push(t('ai_watch')+' '+wk[LI()])}}
  if(needMsg)out.push('',t('ai_need'));
  return [out.join('\n').trim(),rules.filter(r=>srcOf(r,ad)&&!(needRules.includes(r))).map(r=>[r,srcOf(r,ad)])]}
@@ -745,6 +771,7 @@ $('send').addEventListener('click',ask);
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}});
 $('ai').addEventListener('toggle',()=>{if($('ai').open&&!log.children.length)addMsg('a',t('ai_hello')).dataset.hello='1'});
 
+calcBook=new Book($('calc-book'));
 applyLang();
 }
 </script>
