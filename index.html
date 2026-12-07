@@ -592,7 +592,7 @@ const RA = {
  fluko:fx('fluko',100,'fluko',200), acik_hsv:()=>R.acik_hsv(null,12), valac:fx('valac',500,'valac'), acik_zos:()=>R.acik_zos(null,12),
 };
 for(const k of Object.keys(LA))RA['la_'+k]=w=>{if(w)return R['la_'+k](w,18);const d=LA[k];return {drug:k,warn:[['la_now']],la:true,max:d.abs,ml:d.abs/d.conc,carps:d.abs/d.conc/d.carp}};
-const RMA={sedering:['Endast friska patienter (ASA 1–2). Ledsagare hem, ingen bilkörning på 12 timmar.','Healthy patients only (ASA 1–2). Escort home, no driving for 12 hours.']};
+const RMA={sedering:['','']};
 const reasonMsg=(r,ad)=>ad&&RMA[r[0]]?RMA[r[0]][LI()]:r[LI()+3];
 const ruleFn=(id,ad)=>ad?(RA[id]||R[id]):R[id];
 const srcOf=(id,ad)=>ad?(SRCA[id]||SRC[id]):SRC[id];
