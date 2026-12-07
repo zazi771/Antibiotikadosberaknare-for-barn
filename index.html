@@ -118,7 +118,7 @@
     <div id="message"></div>
 
     <div id="antibiotic-section" class="hidden">
-        <div>
+        <div id="pt-wrap">
             <label data-t="l_pt"></label>
             <div class="seg" id="pt"><button type="button" data-p="barn" data-t="pt_child"></button><button type="button" data-p="vuxen" data-t="pt_adult"></button></div>
         </div>
@@ -325,7 +325,7 @@ const REASONS = [
  ['smarta','Smärta','Pain','Paracetamol i första hand. Ibuprofen vid inflammation; kan kombineras.','Paracetamol first. Ibuprofen if there is inflammation; they can be combined.',['para_std','para_hog','ibu','napro']],
  ['la','Lokalanestesi – maxdos','Local anaesthesia – maximum dose','Maxdos. Doser av flera anestetika adderas.','Maximum dose. Doses of several anaesthetics add up.',['la_lido','la_arti','la_artif','la_prilo']],
  ['sedering','Sedering (midazolam)','Sedation (midazolam)','Endast friska patienter (ASA 1–2). Allmäntandvård: barn från 2 år eller 12 kg – mindre barn remitteras till pedodontin. Fasta 4 timmar (klar dryck går bra), ingen grapefrukt 72 timmar före.','Healthy patients only (ASA 1–2). General dental care: children from 2 years or 12 kg – smaller children are referred to paediatric dentistry. Fasting 4 hours (clear drinks allowed), no grapefruit for 72 hours before.',['midaz','midazr']],
- ['kakled','Käkledsbesvär (bettfysiologi)','Jaw joint pain (TMD)','Vid käkledsinflammation kan naproxen väljas (längre effekt än ibuprofen). Behandlingen är ofta 2 veckor, ibland 3–4 veckor. Boken tar inte upp skena eller käkövningar.','For jaw joint inflammation naproxen can be chosen (longer effect than ibuprofen). Treatment is often 2 weeks, sometimes 3–4 weeks. The book does not cover splints or jaw exercises.',['napro_tmd']],
+ ['kakled','Käkledsbesvär (bettfysiologi)','Jaw joint pain (TMD)','','',['napro_tmd']],
  ['anafylaxi','Allergisk reaktion / anafylaxi','Allergic reaction / anaphylaxis','Ring 112. Adrenalin först.','Call 112. Adrenaline first.',['adr','deslor','beta']],
  ['afte','Afte och ömmande munslemhinna','Aphthous ulcers and sore oral mucosa','Behandlingen lindrar symtomen och kortar läkningstiden. Rekommendera tandkräm utan natriumlaurylsulfat (t.ex. Zendium). Klorhexidinsköljning kan ha viss effekt.','Treatment relieves symptoms and shortens healing. Recommend a toothpaste without sodium lauryl sulfate (e.g. Zendium). Chlorhexidine rinse may have some effect.',['zendium','klorhex']],
  ['karies','Fluortandkräm och fluorskölj (receptfritt)','Fluoride toothpaste and fluoride rinse (over the counter)','Fluortandkräm 2 gånger dagligen är basprevention. Fluorskölj som tillägg vid förhöjd kariesrisk.','Fluoride toothpaste twice daily is basic prevention. Fluoride rinse as an add-on with raised caries risk.',['fl_tk','naf']],
@@ -638,7 +638,7 @@ function onReason(keepDrug,keepForm){
  if(keepDrug&&list.includes(keepDrug))ab.value=keepDrug;
  if(r&&reasonMsg(r,pt==='vuxen')){msg.textContent=reasonMsg(r,pt==='vuxen');msg.style.display='block'}else msg.style.display='none';
  $('antibiotic-section').classList.toggle('hidden',!r||!list.length);
- onDrug(keepForm);
+ fillAge();onDrug(keepForm);
  if(r&&!ab.value&&SRC['r_'+r[0]])showCalcBook('r_'+r[0])}
 $('reason').addEventListener('change',()=>onReason());
 function fillReasons(keep){
@@ -648,7 +648,11 @@ function fillReasons(keep){
  if(all.length===1){sel.innerHTML=op(all[0]);sel.value=all[0];$('reason-wrap').classList.add('hidden');return}
  sel.innerHTML=`<option value="">${t('pick_reason')}</option>`+s[3].map(g=>g[0]?`<optgroup label="${esc(g[LI()])}">${g[2].map(op).join('')}</optgroup>`:g[2].map(op).join('')).join('');
  sel.value=all.includes(keep)?keep:'';$('reason-wrap').classList.remove('hidden')}
-$('section').addEventListener('change',()=>{fillReasons();onReason()});
+// Bettfysiologi: en enda patientgrupp, från 12 år (vuxendoser)
+const ADULT_ONLY=['bett'];let ptBefore=null;
+$('section').addEventListener('change',()=>{fillReasons();
+ const only=ADULT_ONLY.includes($('section').value);$('pt-wrap').classList.toggle('hidden',only);
+ if(only&&pt!=='vuxen'){ptBefore=pt;setPt('vuxen')}else if(!only&&ptBefore){const b=ptBefore;ptBefore=null;setPt(b)}else onReason()});
 
 // Kostnad för patienten (högkostnadsskyddet, FASS dec 2026)
 const PAY=['fl_tk','zendium','klorhex','klorhex02','klorhex_gel'],PACK=['para_std','para_hog','ibu'];
