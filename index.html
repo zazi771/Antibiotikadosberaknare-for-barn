@@ -47,6 +47,21 @@
         #inter { margin-top: 14px; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
         #inter summary { font-weight: bold; }
         #in-res { padding: 8px; margin-top: 6px; display: none; }
+        #mix { margin-top: 18px; border-top: 1px solid #ccc; padding-top: 10px; }
+        #mix h3 { margin: 0 0 4px; font-size: 18px; }
+        #mix-pal { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+        #mix-pal button, #mix-tray button { border: 0; background: none; padding: 0; cursor: grab; }
+        #mix-pal svg { width: 170px; height: auto; display: block; }
+        #mix-tray { min-height: 90px; border: 2px dashed #999; border-radius: 10px; padding: 8px; display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; }
+        #mix-tray.over { background: #fff8d6; border-color: #c9a400; }
+        #mix-tray:empty::before { content: attr(data-empty); color: #888; font-size: 14px; }
+        #mix-tray svg { width: 120px; height: auto; display: block; }
+        #mix-tray button { cursor: pointer; }
+        .mix-bar { height: 14px; background: #e6e6e6; border-radius: 7px; overflow: hidden; margin: 6px 0; }
+        .mix-bar div { height: 100%; }
+        #mix-res p { margin: 4px 0; }
+        #mix-res .bad { color: #b00000; font-weight: bold; }
+        #mix-clear { margin-top: 6px; }
         #in-res.warn { background: #ffe5e5; display: block; }
         #in-res.ok { background: #e6ffe6; display: block; }
         #janus { width: 100%; height: 640px; border: 1px solid #ccc; background: #fff; }
@@ -155,6 +170,14 @@
         </div>
         <div id="warning-message"></div>
         <div id="instr"></div>
+        <div id="mix" class="hidden">
+            <h3 data-t="mix_h"></h3>
+            <p class="small" data-t="mix_help"></p>
+            <div id="mix-pal"></div>
+            <div id="mix-tray"></div>
+            <div id="mix-res"></div>
+            <button type="button" id="mix-clear" data-t="mix_clear"></button>
+        </div>
 
     </div>
 
@@ -226,7 +249,7 @@ sv: {
  l_age_ad:'Ålder:', dal_h:'Sedering av barn och ungdomar – Folktandvården Dalarna (godkänt 2023-12-07)', vgr_pdf:'Öppna originaldokumentet (PDF)', vgr_p1:'Visa sida 1 (bakgrund, kontraindikationer, interaktioner)', need:'Fyll i: ', need_w:'vikt', need_a:'ålder', need_f:'formulering', instr_h:'Doseringsanvisning för receptet', rx_dur:'Behandlingstid:', rx_freq:'Antal gånger per dygn:', rx_pick:'– välj –', rx_need:'Välj ovan för att få den färdiga texten.', rx_copy:'Kopiera', rx_copied:'Kopierat ✓', instr_ml:(ml,sp)=>`Ge ${ml} ml${sp?' ('+sp+')':''} med doseringsspruta`, instr_drops:ml=>`Ge ${ml} ml med pipetten/sprutan som följer med flaskan`, instr_tab:(n,u)=>`Ge ${n} ${u}`, instr_half:'Dela tabletten på mitten vid skåran (en tablettdelare finns på apoteket).', instr_whole:'Svälj hel – får inte delas.', instr_notab:'Tabletter passar inte för den här dosen – välj flytande beredning.', instr_near:'Närmaste möjliga med tabletter:', instr_syr:'Ingen doseringsspruta hemma? Be om en på apoteket när medicinen hämtas ut. Använd inte en vanlig sked – den mäter fel.', spoon:n=>`${n} måttsked à 5 ml`, vgr_h:'Sedering med midazolam – regional riktlinje (Västra Götaland, fastställd 2019)', vgr_child:'Barn över 1 år och minst 10 kg', vgr_adult:'Vuxna', vgr_oral:'Oral lösning 1 mg/ml – 0,4 mg/kg, max 10 mg (10 ml)', vgr_rect:'Rektalgel 3 mg/ml – 0,3 mg/kg, max 7,5 mg (2,5 ml)', vgr_u65:'Under 65 år: oral lösning 1 mg/ml – 0,2 mg/kg, max 18 mg (18 ml)', vgr_o65:'65 år och äldre: oral lösning 1 mg/ml – 0,1 mg/kg, max 9 mg (9 ml)', vgr_w:'Vikt (kg)', vgr_v:'Volym (ml)', vgr_and:'och över',
  l_pt:'Patient:', pt_child:'Barn (under 12 år)', pt_adult:'Vuxen (från 12 år)', l_weight_ad:'Vikt (kg):',
  in_h:'Interaktioner – kontrollera i Janusmed', in_l:'Patientens övriga läkemedel (t.ex. Waran, sertralin):', in_open:'Öppna Janusmed interaktioner i nytt fönster ↗', in_note:'Janusmed visas ovan. Fungerar inte rutan, använd länken.', in_note_claude:'I Claude-visningen kan andra webbplatser inte visas inuti sidan. Öppnad via GitHub Pages visas Janusmed direkt här – nu: använd länken ovan.', in_book:'Enligt boken', in_warn:'⚠ Möjlig interaktion enligt boken:', in_ok:'✓ Ingen av dessa nämns i boken för detta läkemedel. Kontrollera ändå i Janusmed.', in_check:'kontrollera i Janusmed',
- l_weight:'Barnets vikt (kg):', cost_pay:'Ingår inte i högkostnadsskyddet – patienten betalar hela priset, även barn under 18 år.', cost_sfx:' – betalas av patienten', cost_naf_ad:'Förskriv Dentan 0,2 % 1000 ml: receptbelagd, ingår i högkostnadsskyddet. 500 ml-flaskan och 0,05 % är receptfria och ingår inte.', cost_pack:'Ingår i högkostnadsskyddet bara i receptbelagda förpackningar – kontrollera förpackningen i FASS.', l_age:'Barnets ålder:', pick_age:'Välj ålder...', pick_w:'Välj vikt...', mon:'månader', yr:'år', yr_up:'år och äldre', l_calc:'Beräknad dos:',
+ l_weight:'Barnets vikt (kg):', cost_pay:'Ingår inte i högkostnadsskyddet – patienten betalar hela priset, även barn under 18 år.', cost_sfx:' – betalas av patienten', cost_naf_ad:'Förskriv Dentan 0,2 % 1000 ml: receptbelagd, ingår i högkostnadsskyddet. 500 ml-flaskan och 0,05 % är receptfria och ingår inte.', cost_pack:'Ingår i högkostnadsskyddet bara i receptbelagda förpackningar – kontrollera förpackningen i FASS.', mix_h:'Flera bedövningsmedel – sammanlagd dos', mix_help:'Dra ampullerna till rutan (eller tryck på dem). Tryck på en ampull i rutan för att ta bort den. Doserna adderas: varje medel räknas som andel av sin egen maxdos.', mix_drop:'Släpp ampullerna här', mix_clear:'Töm rutan', mix_needw:'Välj vikt (och ålder) ovan för att räkna.', mix_now:'Utan vikt: absolut maxdos för vuxna används.', mix_tot:'Sammanlagt {0} % av maxdos', mix_over:'Maxdosen överskrids!', mix_rm:'Ta bort', mix_left:'Kvar till maxdos: ', mix_or:' eller ', mix_full:'Maxdosen är nådd – ingen ampull till.', mix_adr:'Adrenalin totalt: {0} mikrogram', mix_arti:'Septocaine (artikain) ges inte under 4 år eller under 20 kg – ta bort den.', mix_of:'av max', l_age:'Barnets ålder:', pick_age:'Välj ålder...', pick_w:'Välj vikt...', mon:'månader', yr:'år', yr_up:'år och äldre', l_calc:'Beräknad dos:',
  pick_reason:'Välj anledning...', pick_drug:'Välj läkemedel...', pick_form:'Välj formulering...',
  dal_h:'Doseringstabell för Dalacin (klindamycin)', dal_w:'Vikt kg', dal_a:'Ålder år', dal_d:'Dygnsdos', dal_p:'Antal förpackningar per 10 dagar',
  dal_txt:'Pediatrisk population: 15 mg/kg (=1 ml/kg) och dygn uppdelat på 3 doser. Maximal dos är 20 mg/kg/dygn och vid denna dos bör dosering ske 4 gånger dagligen. Absorptionen påverkas ej av samtidigt födointag.',
@@ -265,7 +288,7 @@ en: {
  l_age_ad:'Age:', dal_h:'Sedation of children and adolescents – Folktandvården Dalarna (adopted 2023-12-07)', vgr_pdf:'Open the original document (PDF, Swedish)', vgr_p1:'Show page 1 (background, contraindications, interactions)', need:'Fill in: ', need_w:'weight', need_a:'age', need_f:'formulation', instr_h:'Dosage instructions for the prescription', rx_dur:'Treatment length:', rx_freq:'Times per day:', rx_pick:'– choose –', rx_need:'Choose above to get the finished text.', rx_copy:'Copy', rx_copied:'Copied ✓', instr_ml:(ml,sp)=>`Give ${ml} ml${sp?' ('+sp+')':''} with an oral syringe`, instr_drops:ml=>`Give ${ml} ml with the dropper/syringe that comes with the bottle`, instr_tab:(n,u)=>`Give ${n} ${u}`, instr_half:'Split the tablet in half along the score line (tablet splitters are sold at the pharmacy).', instr_whole:'Swallow whole – do not split.', instr_notab:'Tablets do not suit this dose – choose a liquid formulation.', instr_near:'Closest possible with tablets:', instr_syr:'No oral syringe at home? Ask for one at the pharmacy when collecting the medicine. Do not use an ordinary spoon – it measures wrongly.', spoon:n=>`${n} measuring spoon of 5 ml`, vgr_h:'Sedation with midazolam – regional guideline (Västra Götaland, adopted 2019)', vgr_child:'Children over 1 year and at least 10 kg', vgr_adult:'Adults', vgr_oral:'Oral solution 1 mg/ml – 0.4 mg/kg, max 10 mg (10 ml)', vgr_rect:'Rectal gel 3 mg/ml – 0.3 mg/kg, max 7.5 mg (2.5 ml)', vgr_u65:'Under 65 years: oral solution 1 mg/ml – 0.2 mg/kg, max 18 mg (18 ml)', vgr_o65:'65 years and older: oral solution 1 mg/ml – 0.1 mg/kg, max 9 mg (9 ml)', vgr_w:'Weight (kg)', vgr_v:'Volume (ml)', vgr_and:'and over',
  l_pt:'Patient:', pt_child:'Child (under 12 years)', pt_adult:'Adult (from 12 years)', l_weight_ad:'Weight (kg):',
  in_h:'Interactions – check in Janusmed', in_l:'Patient’s other medicines (e.g. Waran, sertraline):', in_open:'Open Janusmed interactions in a new window ↗', in_note:'Janusmed is shown above. If the box does not work, use the link.', in_note_claude:'In the Claude viewer other websites cannot be shown inside the page. Opened via GitHub Pages, Janusmed appears right here – for now, use the link above.', in_book:'According to the book', in_warn:'⚠ Possible interaction according to the book:', in_ok:'✓ None of these is mentioned in the book for this drug. Still check in Janusmed.', in_check:'check in Janusmed',
- l_weight:'Child’s weight (kg):', cost_pay:'Not covered by the high-cost protection – the patient pays the full price, children under 18 too.', cost_sfx:' – paid by the patient', cost_naf_ad:'Prescribe Dentan 0.2 % 1000 ml: prescription-only, covered by the high-cost protection. The 500 ml bottle and 0.05 % are over the counter and not covered.', cost_pack:'Covered by the high-cost protection only in prescription-only packages – check the package in FASS.', l_age:'Child’s age:', pick_age:'Choose age...', pick_w:'Choose weight...', mon:'months', yr:'years', yr_up:'years and older', l_calc:'Calculated dose:',
+ l_weight:'Child’s weight (kg):', cost_pay:'Not covered by the high-cost protection – the patient pays the full price, children under 18 too.', cost_sfx:' – paid by the patient', cost_naf_ad:'Prescribe Dentan 0.2 % 1000 ml: prescription-only, covered by the high-cost protection. The 500 ml bottle and 0.05 % are over the counter and not covered.', cost_pack:'Covered by the high-cost protection only in prescription-only packages – check the package in FASS.', mix_h:'Several anaesthetics – combined dose', mix_help:'Drag the cartridges into the box (or tap them). Tap a cartridge in the box to remove it. Doses add up: each drug counts as a share of its own maximum dose.', mix_drop:'Drop the cartridges here', mix_clear:'Empty the box', mix_needw:'Choose weight (and age) above to calculate.', mix_now:'Without weight: the absolute adult maximum dose is used.', mix_tot:'Total {0} % of the maximum dose', mix_over:'The maximum dose is exceeded!', mix_rm:'Remove', mix_left:'Left to the maximum dose: ', mix_or:' or ', mix_full:'Maximum dose reached – no more cartridges.', mix_adr:'Adrenaline in total: {0} micrograms', mix_arti:'Septocaine (articaine) is not given under 4 years or under 20 kg – remove it.', mix_of:'of max', l_age:'Child’s age:', pick_age:'Choose age...', pick_w:'Choose weight...', mon:'months', yr:'years', yr_up:'years and older', l_calc:'Calculated dose:',
  pick_reason:'Choose a reason...', pick_drug:'Choose a drug...', pick_form:'Choose a formulation...',
  dal_h:'Dosing table for Dalacin (clindamycin)', dal_w:'Weight kg', dal_a:'Age years', dal_d:'Daily dose', dal_p:'Number of packs per 10 days',
  dal_txt:'Paediatric population: 15 mg/kg (=1 ml/kg) per day divided into 3 doses. The maximum dose is 20 mg/kg/day, and at this dose it should be given 4 times daily. Absorption is not affected by food.',
@@ -622,7 +645,8 @@ function applyLang(){
  const sv=$('section').value,rv=$('reason').value,dv=$('antibiotic').value,fv=$('formulation').value;
  $('section').innerHTML=`<option value="">${t('pick_section')}</option>`+SECTIONS.map(s=>`<option value="${s[0]}">${esc(s[LI()+1])}</option>`).join('');
  $('section').value=sv;fillReasons(rv);setPt(pt,dv,fv);
- if(calcBook&&!calcBook.cur)calcBook.cap.textContent=t('book_idle');}
+ if(calcBook&&!calcBook.cur)calcBook.cap.textContent=t('book_idle');
+ mixPal();mixCalc();}
 for(const b of document.querySelectorAll('.lang button'))b.addEventListener('click',()=>{lang=b.dataset.l;try{localStorage.setItem('dosk_lang2',lang)}catch(e){}applyLang()});
 
 function setPt(v,keepDrug,keepForm){pt=v;
@@ -800,6 +824,56 @@ function showDal(el,id,w){
  const box=(src,alt,hl)=>`<div class="vdoc"><img src="${src}" alt="${alt}">${hl.map(b=>`<div class="hl on" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%"></div>`).join('')}</div>`;
  el.innerHTML=`<h3>${esc(t('dal_h'))}</h3><p class="small"><a href="book/dalarna.pdf" target="_blank" rel="noopener">${esc(t('vgr_pdf'))}</a></p>`+box('book/dal4.jpg','Region Dalarna – doseringstabell midazolam',h4);
  el.style.display='block';const h=el.querySelector('.hl');if(h&&!slow)setTimeout(()=>h.scrollIntoView({block:'center',behavior:'smooth'}),100)}
+// ===================== Flera bedövningsmedel / mixing cartridges =====================
+// k = nyckel i LA; adr = adrenalin mikrogram/ml
+const CARPS=[
+ {id:'lido',k:'lido',name:'Xylocain Dental Adrenalin',col:'#c8102e',adr:12.5},
+ {id:'arti',k:'arti',name:'Septocaine',col:'#1f6fd1',adr:5},
+ {id:'artif',k:'artif',name:'Septocaine forte',col:'#123a7a',adr:10},
+ {id:'prilo',k:'prilo',name:'Citanest Dental Octapressin',col:'#1e8a3a',adr:0}];
+let mixList=[];
+function carpSVG(c){const nm=c.name.split(' '),l1=nm[0],l2=nm.slice(1).join(' ');
+ return `<svg viewBox="0 0 300 70" role="img" aria-label="${esc(c.name)}"><rect x="30" y="8" width="262" height="54" rx="12" fill="#eef3f5" stroke="#b9c4c9"/><rect x="4" y="14" width="30" height="42" rx="5" fill="#b8b8b8" stroke="#888"/><rect x="0" y="20" width="8" height="30" rx="2" fill="#555"/><rect x="62" y="12" width="178" height="46" fill="#fff"/><rect x="226" y="12" width="9" height="46" fill="${c.col}"/><text x="70" y="${l2?33:42}" font-family="Arial,sans-serif" font-weight="bold" font-size="${l1.length>9?17:20}" fill="${c.col}">${esc(l1)}</text>${l2?`<text x="70" y="51" font-family="Arial,sans-serif" font-size="12" fill="${c.col}">${esc(l2)}</text>`:''}<text x="246" y="41" font-family="Arial,sans-serif" font-size="12" fill="${c.col}">${fmt(LA[c.k].carp)} ml</text></svg>`}
+function mixAdd(id){mixList.push(id);mixCalc()}
+function mixPal(){
+ $('mix-pal').innerHTML=CARPS.map(c=>`<button type="button" draggable="true" data-id="${c.id}" title="${esc(c.name)}">${carpSVG(c)}</button>`).join('');
+ for(const b of $('mix-pal').querySelectorAll('button')){
+  b.addEventListener('click',()=>mixAdd(b.dataset.id));
+  b.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',b.dataset.id);e.dataTransfer.effectAllowed='copy'})}}
+function mixInit(){
+ const tr=$('mix-tray');
+ tr.addEventListener('dragover',e=>{e.preventDefault();tr.classList.add('over')});
+ tr.addEventListener('dragleave',()=>tr.classList.remove('over'));
+ tr.addEventListener('drop',e=>{e.preventDefault();tr.classList.remove('over');const id=e.dataTransfer.getData('text/plain');if(CARPS.some(c=>c.id===id))mixAdd(id)});
+ tr.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){mixList.splice(+b.dataset.i,1);mixCalc()}});
+ $('mix-clear').addEventListener('click',()=>{mixList=[];mixCalc()})}
+function mixCalc(){
+ const box=$('mix');box.classList.toggle('hidden',$('section').value!=='la');if(box.classList.contains('hidden'))return;
+ const tr=$('mix-tray'),res=$('mix-res'),ad=pt==='vuxen',C=id=>CARPS.find(c=>c.id===id);
+ tr.dataset.empty=t('mix_drop');
+ tr.innerHTML=mixList.map((id,i)=>`<button type="button" data-i="${i}" title="${esc(t('mix_rm')+' '+C(id).name)}">${carpSVG(C(id))}</button>`).join('');
+ const w=num($('weight').value),a=ad?null:ageNum($('age').value);
+ if(!mixList.length){res.innerHTML='';return}
+ if(!w&&!ad){res.innerHTML=`<p>${esc(t('mix_needw'))}</p>`;return}
+ const max=k=>{const d=LA[k];return w?Math.min(d.mgkg*w,d.abs):d.abs},mgC=k=>LA[k].conc*LA[k].carp,share=id=>mgC(C(id).k)/max(C(id).k);
+ const cnt={};for(const id of mixList)cnt[id]=(cnt[id]||0)+1;
+ const tot=mixList.reduce((s,id)=>s+share(id),0),pct=Math.round(tot*100);
+ let h='';if(!w)h+=`<p class="small">${esc(t('mix_now'))}</p>`;
+ for(const c of CARPS)if(cnt[c.id]){const mg=cnt[c.id]*mgC(c.k);h+=`<p>${cnt[c.id]} × ${esc(c.name)}: ${fmt(r1(mg))} mg (${Math.round(mg/max(c.k)*100)} % ${esc(t('mix_of'))} ${fmt(r1(max(c.k)))} mg)</p>`}
+ const col=tot>1?'#c62828':tot>0.8?'#e69500':'#2e7d32';
+ h+=`<div class="mix-bar"><div style="width:${Math.min(pct,100)}%;background:${col}"></div></div><p><b>${esc(t('mix_tot').replace('{0}',pct))}</b></p>`;
+ const artiBad=!ad&&(cnt.arti||cnt.artif)&&((a!=null&&a<4)||(w&&w<20));
+ if(artiBad)h+=`<p class="bad">${esc(t('mix_arti'))}</p>`;
+ const isA=id=>C(id).k==='arti'||C(id).k==='artif';
+ if(tot>1+1e-9){const rm={};let s=tot;
+  if(artiBad)for(const id of mixList)if(isA(id)){rm[id]=(rm[id]||0)+1;s-=share(id)}
+  const L=mixList.filter(id=>!(artiBad&&isA(id))).sort((x,y)=>share(y)-share(x));
+  for(const id of L){if(s<=1+1e-9)break;rm[id]=(rm[id]||0)+1;s-=share(id)}
+  h+=`<p class="bad">${esc(t('mix_over'))} ${esc(t('mix_rm'))}: ${Object.entries(rm).map(([id,n])=>`${n} × ${esc(C(id).name)}`).join(', ')}.</p>`}
+ else{const left=CARPS.filter(c=>!(artiBad||(!ad&&(c.k==='arti'||c.k==='artif')&&((a!=null&&a<4)||(w&&w<20))))).map(c=>[c,Math.floor((1-tot)/share(c.id)*10+1e-9)/10]).filter(x=>x[1]>=0.1);
+  h+=left.length?`<p>${esc(t('mix_left'))}${left.map(([c,n])=>`${fmt(n)} × ${esc(c.name)}`).join(esc(t('mix_or')))}</p>`:`<p>${esc(t('mix_full'))}</p>`}
+ const adr=mixList.reduce((s,id)=>s+C(id).adr*LA[C(id).k].carp,0);if(adr)h+=`<p class="small">${esc(t('mix_adr').replace('{0}',fmt(r1(adr))))}</p>`;
+ res.innerHTML=h}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const NEEDW_AD=['para_std','la_lido','la_arti','la_artif','la_prilo','midaz'];
@@ -807,6 +881,7 @@ const NOW_W=['fl_tk','duraphat','naf','zendium','klorhex','klorhex02','klorhex_g
 const needsW=(id,ad)=>ad?NEEDW_AD.includes(id):!NOW_W.includes(id);
 function calculateDose(){
  const id=$('antibiotic').value,out=$('recommended-dose'),wm=$('warning-message'),ad=pt==='vuxen';
+ mixCalc();
  out.value='';wm.textContent='';wm.style.display='none';showInstr(null);
  const isMid=id==='midaz'||id==='midazr',isSed=isMid||$('reason').value==='sedering';
  $('weight-section').style.display=!id||needsW(id,ad)?'block':'none';
@@ -922,7 +997,7 @@ function showCalcBook(id){
 
 
 calcBook=new Book($('calc-book'));
-applyLang();
+mixInit();applyLang();
 }
 </script>
 </body>
