@@ -351,7 +351,7 @@ const REASONS = [
  ['kakled','Käkledsbesvär (bettfysiologi)','Jaw joint pain (TMD)','','',['napro_tmd']],
  ['anafylaxi','Allergisk reaktion / anafylaxi','Allergic reaction / anaphylaxis','Ring 112. Adrenalin först.','Call 112. Adrenaline first.',['adr','deslor','beta']],
  ['afte','Afte och ömmande munslemhinna','Aphthous ulcers and sore oral mucosa','Behandlingen lindrar symtomen och kortar läkningstiden. Rekommendera tandkräm utan natriumlaurylsulfat (t.ex. Zendium). Klorhexidinsköljning kan ha viss effekt.','Treatment relieves symptoms and shortens healing. Recommend a toothpaste without sodium lauryl sulfate (e.g. Zendium). Chlorhexidine rinse may have some effect.',['zendium','klorhex']],
- ['karies','Fluortandkräm och fluorskölj (receptfritt)','Fluoride toothpaste and fluoride rinse (over the counter)','Fluortandkräm 2 gånger dagligen är basprevention. Fluorskölj som tillägg vid förhöjd kariesrisk.','Fluoride toothpaste twice daily is basic prevention. Fluoride rinse as an add-on with raised caries risk.',['fl_tk','naf']],
+ ['karies','Fluortandkräm och fluorskölj (receptfritt)','Fluoride toothpaste and fluoride rinse (over the counter)','Fluortandkräm 2 gånger dagligen är basprevention. Fluorskölj som tillägg vid förhöjd kariesrisk.','Fluoride toothpaste twice daily is basic prevention. Fluoride rinse as an add-on with raised caries risk.',['fl_tk','naf','fl_tab']],
  ['karies_rx','Högdosfluor på recept (5000 ppm, från 16 år)','High-fluoride on prescription (5000 ppm, from 16 years)','Vid förhöjd kariesrisk eller hög kariesaktivitet när andra fluoridpreparat inte räckt. Receptfri, men på recept ingår den i högkostnadsskyddet.','With raised caries risk or high caries activity when other fluoride products have not been enough. Over the counter, but on prescription it is covered by the high-cost protection.',['duraphat']],
  ['gingivit','Klorhexidin (Hexident, Corsodyl)','Chlorhexidine (Hexident, Corsodyl)','Kortvarig plackkontroll när vanlig munhygien inte räcker eller inte kan utföras. Tandkräm med natriumlaurylsulfat minskar effekten. Kan missfärga tänder och tunga.','Short-term plaque control when ordinary oral hygiene is not enough or cannot be carried out. Toothpaste with sodium lauryl sulfate reduces the effect. May stain teeth and tongue.',['klorhex','klorhex02','klorhex_gel']],
  ['candida','Svampinfektion (candida)','Fungal infection (candida)','Nystatin (lokalt) i första hand hos i övrigt friska patienter. Flukonazol (systemiskt) vid kraftigt nedsatt immunförsvar eller om lokal behandling inte hjälper. Åtgärda orsaken (proteshygien, muntorrhet).','Nystatin (local) first in otherwise healthy patients. Fluconazole (systemic) with severely reduced immune defence or if local treatment does not help. Treat the cause (denture hygiene, dry mouth).',['nyst','fluko']],
@@ -364,6 +364,7 @@ const DN = {
  fl_tk:['Fluortandkräm (basprevention)','Fluoride toothpaste (basic prevention)','2 gånger dagligen: över 6 år 2 cm 1450 ppm, 2–6 år lillfingernagel 1000 ppm, 0–2 år tunt utstryk 1000 ppm','twice daily: over 6 years 2 cm 1450 ppm, 2–6 years little-fingernail amount 1000 ppm, 0–2 years thin smear 1000 ppm'],
  duraphat:['Duraphat tandkräm 5 mg/g (5000 ppm F)','Duraphat toothpaste 5 mg/g (5000 ppm F)','2 cm 2 gånger dagligen i stället för vanlig tandkräm – från 16 år','2 cm twice daily instead of ordinary toothpaste – from 16 years'],
  naf:['Dentan munsköljvätska (natriumfluorid 0,2 % / 0,05 %)','Dentan mouth rinse (sodium fluoride 0.2 % / 0.05 %)','10 ml i 1 minut 1–2 gånger dagligen: över 12 år 0,2 %, 6–12 år 0,05 %','10 ml for 1 minute 1–2 times daily: over 12 years 0.2 %, 6–12 years 0.05 %'],
+ fl_tab:['Fluortabletter (sugtabletter, t.ex. Fludent)','Fluoride tablets (lozenges, e.g. Fludent)','daglig dos: 3–6 år 0,5 mg, 7–12 år 0,75 mg, över 12 år 1,5 mg','daily dose: 3–6 years 0.5 mg, 7–12 years 0.75 mg, over 12 years 1.5 mg'],
  zendium:['Zendium tandkräm (utan natriumlaurylsulfat)','Zendium toothpaste (no sodium lauryl sulfate)','i stället för vanlig tandkräm, 2 gånger dagligen','instead of ordinary toothpaste, twice daily'],
  lido_pasta:['Lidokain munhålepasta 5 % (APL)','Lidocaine oral paste 5 % (APL)','vid behov på såren; barn över 3 år max 0,06 g/kg/dygn, vuxna max 4 g per gång och 8 g/dygn','as needed on the ulcers; children over 3 years max 0.06 g/kg/day, adults max 4 g per use and 8 g/day'],
  klorhex_gel:['Klorhexidin munhålegel 1 % (Corsodyl)','Chlorhexidine oral gel 1 % (Corsodyl)','ca 2 cm gel 1–2 gånger dagligen som tandkräm','about 2 cm of gel 1–2 times daily as toothpaste'],
@@ -438,13 +439,13 @@ const INTER = {
 };
 INTER.klorhex=[['Tandkräm med natriumlaurylsulfat minskar effekten – vänta minst 30 minuter.','Toothpaste with sodium lauryl sulfate reduces the effect – wait at least 30 minutes.'],'natriumlaurylsulfat|sodium lauryl'];
 INTER.lido_pasta=[['Toxiska effekter adderas med injicerad lokalbedövning.','Toxic effects add up with injected local anaesthetic.'],'lidoka|lidoca|xylocain|artika|artica|septocain|priloka|priloca|citanest|mepivaka|carbocain'];
-for(const k of ['fl_tk','duraphat','naf','zendium','triam'])INTER[k]=[['Inga kända.','None known.'],''];
+for(const k of ['fl_tk','duraphat','naf','zendium','triam','fl_tab'])INTER[k]=[['Inga kända.','None known.'],''];
 INTER.napro=INTER.ibu; INTER.arti=INTER.artif=INTER.lido; INTER.midazr=INTER.midaz;
 function interHits(drug,text){const e=INTER[drug];if(!e||!e[1]||!text)return [];const re=new RegExp(e[1],'gi');return [...new Set((text.toLowerCase().match(re)||[]).map(s=>s.trim()))]}
 
 // Doseringsintervall och varningar
 const FQ = {
- tk:['2 gånger dagligen','twice daily'], naf:['1–2 gånger dagligen, spottas ut','1–2 times daily, spat out'], vb:['vid behov','as needed'],
+ tk:['2 gånger dagligen','twice daily'], fltab:['fördelat över dagen','spread over the day'], naf:['1–2 gånger dagligen, spottas ut','1–2 times daily, spat out'], vb:['vid behov','as needed'],
  kh:['2 gånger dagligen, upp till 2 veckor','twice daily, up to 2 weeks'], khg:['1–2 gånger dagligen','1–2 times daily'], triam:['2–3 gånger dagligen i ett par veckor, sedan nedtrappning','2–3 times daily for a couple of weeks, then tapering'],
  x3:['3 gånger/dygn, 5-7 dagar','3 times/day, 5-7 days'], once:['engångsdos 1 timme före ingreppet','single dose 1 hour before the procedure'],
  para:['var 4-6 timme, max 4 gånger/dygn','every 4-6 hours, max 4 times/day'], para_ad:['1-4 gånger/dygn, max 4 g/dygn (äldre 3 g)','1-4 times/day, max 4 g/day (elderly 3 g)'],
@@ -458,6 +459,7 @@ const FQ = {
 const WN = {
  dur16:['Högdosfluoridtandkräm ska inte användas av barn och ungdomar under 16 år – använd vanlig fluortandkräm.','High-fluoride toothpaste must not be used by children and adolescents under 16 – use ordinary fluoride toothpaste.'],
  dur_preg:['Endast vid förhöjd kariesrisk eller hög kariesaktivitet. Graviditet/amning: endast efter noggrann risk-nyttabedömning. Receptfri, men kan förskrivas på recept och ingår då i högkostnadsskyddet.','Only with raised caries risk or high caries activity. Pregnancy/breastfeeding: only after careful risk–benefit assessment. Over the counter, but can be prescribed and is then covered by the high-cost protection.'],
+ fltab3:['Fluortabletter först från 3 år.','Fluoride tablets only from 3 years.'], fltab7:['Före 7 år: kontrollera först fluoridhalten i dricksvattnet (risk för emaljfluoros).','Before 7 years: first check the fluoride content of the drinking water (risk of enamel fluorosis).'], fltab_low:['Fluortabletter ger låg tilläggseffekt till daglig tandborstning med fluortandkräm.','Fluoride tablets add little to daily brushing with fluoride toothpaste.'],
  naf6:['Fluorsköljning först från 6 år.','Fluoride rinse only from 6 years.'], naf_spit:['Barn i yngre skolålder bör få hjälp att spotta ut lösningen.','Younger school children should be helped to spit out the rinse.'],
  lido3:['Lidokain munhålepasta ska inte ges till barn under 3 år.','Lidocaine oral paste must not be given to children under 3 years.'],
  lido_add:['Toxiska effekter adderas med injicerad lokalbedövning samma dag.','Toxic effects add up with injected local anaesthetic on the same day.'],
@@ -565,6 +567,13 @@ const R = {
   r.fixed=[`10 ml natriumfluoridlösning ${s[0]}`,`10 ml sodium fluoride solution ${s[1]}`];
   r.rx=[`Skölj munnen med 10 ml (${s[0]}) i 1 minut {c}. Spotta ut lösningen`,`Rinse the mouth with 10 ml (${s[1]}) for 1 minute {c}. Spit out the solution`];
   r.c={l:'rx_freq',o:[['1 gång dagligen','once daily'],['2 gånger dagligen','twice daily']]};return r},
+ fl_tab:(w,a)=>{const r={drug:'fl_tab',warn:[['fltab_low']],fq:'fltab'};if(a==null){r.need='a';return r}
+  if(a<3){r.block=true;r.warn=[['fltab3']];return r}
+  // 3–6 år 0,5 mg, 7–12 år 0,75 mg, över 12 år 1,5 mg F per dygn
+  const [n,s,tot]=a>12?[3,'0,5','1,5']:a>=7?[3,'0,25','0,75']:[2,'0,25','0,5'];if(a<7)r.warn.push(['fltab7']);
+  const en=x=>x.replace(',','.');
+  r.fixed=[`${n} sugtabletter à ${s} mg F per dygn (${tot} mg F)`,`${n} lozenges of ${en(s)} mg F per day (${en(tot)} mg F)`];
+  r.rx=[`1 sugtablett (${s} mg F) ${n} gånger dagligen, fördelat över dagen. Låt tabletten smälta långsamt i munnen`,`1 lozenge (${en(s)} mg F) ${n} times daily, spread over the day. Let the lozenge dissolve slowly in the mouth`];return r},
  zendium:(w,a)=>{const r={drug:'zendium',warn:[],fq:'tk'};if(a==null){r.need='a';return r}
   const m=a>6?['2 cm Zendium tandkräm med 1450 ppm fluor (utan natriumlaurylsulfat)','2 cm of Zendium toothpaste with 1450 ppm fluoride (no sodium lauryl sulfate)']:a>=2?['en mängd Zendium Kids tandkräm med 1000 ppm fluor (utan natriumlaurylsulfat) som motsvarar barnets lillfingernagel','an amount of Zendium Kids toothpaste with 1000 ppm fluoride (no sodium lauryl sulfate) the size of the child’s little fingernail']:['ett tunt utstryk Zendium Kids tandkräm med 1000 ppm fluor (utan natriumlaurylsulfat)','a thin smear of Zendium Kids toothpaste with 1000 ppm fluoride (no sodium lauryl sulfate)'];
   r.fixed=m;r.rx=[`Borsta tänderna 2 gånger dagligen i 2 minuter med ${m[0]}, i stället för vanlig tandkräm`,`Brush the teeth twice daily for 2 minutes with ${m[1]}, instead of ordinary toothpaste`];return r},
@@ -693,7 +702,7 @@ function onDrug(keepForm){
  $('formulation-section').style.display=forms||la?'block':'none';
  $('dalacin-table').style.display=id==='klinda_beh'?'block':'none';
  $('recommended-dose-mg-kg').value=id?dnRec(id,pt==='vuxen'):'';
- calculateDose()}
+ fillAge();calculateDose()}
 $('antibiotic').addEventListener('change',()=>onDrug());
 // Ålder och vikt: menyer med rimliga intervall (vikt efter ålder, upp till kraftig övervikt)
 const AGES_C=[[0.1,'0–2','m'],[0.3,'3–5','m'],[0.75,'6–11','m'],...[1,2,3,4,5,6,7,8,9,10,11].map(y=>[y,String(y),'y'])];
@@ -701,8 +710,14 @@ const AGES_A=[[12,'12','y'],[13,'13','y'],[14,'14','y'],[15,'15','y'],[18,'16','
 const WR={0.1:[2,7],0.3:[4,10],0.75:[5,14],1:[7,17],2:[9,20],3:[10,24],4:[11,28],5:[13,33],6:[14,40],7:[16,48],8:[17,55],9:[19,65],10:[21,75],11:[23,85]};
 const WR_C=[2,85],WR_A=[25,200];
 function wList(lo,hi){const o=[];for(let x=lo;x<=hi;x+=x<10?0.5:x<150?1:5)o.push(x);return o}
-function fillAge(){const s=$('age'),k=s.value,L=pt==='vuxen'?AGES_A:AGES_C;
- s.innerHTML=`<option value="">${t('pick_age')}</option>`+L.map(([v,l,u])=>`<option value="${v}">${l} ${t(u==='m'?'mon':u==='u'?'yr_up':'yr')}</option>`).join('');
+// Munvård: barn väljer bara de åldersgrupper som spelar roll för produkten
+const TK_B=[[1,'under 2 år','under 2 years'],[4,'2–6 år','2–6 years'],[9,'över 6 år','over 6 years']];
+const AGEB={fl_tk:TK_B,zendium:TK_B,naf:[[3,'under 6 år','under 6 years'],[9,'6–11 år','6–11 years']],fl_tab:[[1,'under 3 år','under 3 years'],[4,'3–6 år','3–6 years'],[9,'7–11 år','7–11 years']],duraphat:[[9,'under 12 år','under 12 years']]};
+// Produkter där åldern inte påverkar texten (barn) / allt utom Duraphat (vuxna)
+const NOAGE_C=['klorhex','klorhex02','klorhex_gel','triam'],NOAGE_A=['fl_tk','zendium','naf','fl_tab','klorhex','klorhex02','klorhex_gel','triam'];
+const noAge=(id,ad)=>(ad?NOAGE_A:NOAGE_C).includes(id);
+function fillAge(){const s=$('age'),k=s.value,B=pt!=='vuxen'&&AGEB[$('antibiotic').value],L=B?B.map(b=>[b[0],b[LI()+1],'']):pt==='vuxen'?AGES_A:AGES_C;
+ s.innerHTML=`<option value="">${t('pick_age')}</option>`+L.map(([v,l,u])=>`<option value="${v}">${l}${u?' '+t(u==='m'?'mon':u==='u'?'yr_up':'yr'):''}</option>`).join('');
  if(L.some(x=>String(x[0])===k))s.value=k;fillWeight()}
 function fillWeight(){const s=$('weight'),k=s.value,ad=pt==='vuxen',a=$('age-section').style.display==='none'?'':$('age').value;
  const [lo,hi]=ad?WR_A:$('reason').value==='sedering'?[12,85]:(WR[a]||WR_C);
@@ -877,7 +892,7 @@ function mixCalc(){
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const NEEDW_AD=['para_std','la_lido','la_arti','la_artif','la_prilo','midaz'];
-const NOW_W=['fl_tk','duraphat','naf','zendium','klorhex','klorhex02','klorhex_gel','triam'];
+const NOW_W=['fl_tab','fl_tk','duraphat','naf','zendium','klorhex','klorhex02','klorhex_gel','triam'];
 const needsW=(id,ad)=>ad?NEEDW_AD.includes(id):!NOW_W.includes(id);
 function calculateDose(){
  const id=$('antibiotic').value,out=$('recommended-dose'),wm=$('warning-message'),ad=pt==='vuxen';
@@ -885,9 +900,10 @@ function calculateDose(){
  out.value='';wm.textContent='';wm.style.display='none';showInstr(null);
  const isMid=id==='midaz'||id==='midazr',isSed=isMid||$('reason').value==='sedering';
  $('weight-section').style.display=!id||needsW(id,ad)?'block':'none';
- $('age-section').style.display=isSed?'none':'block';fillWeight();
+ const nA=id&&noAge(id,ad);
+ $('age-section').style.display=isSed||nA?'none':'block';fillWeight();
  $('calc-book').style.display=isSed?'none':'block';
- const w=num($('weight').value),a=isMid?null:ageNum($('age').value);
+ const w=num($('weight').value),a=isMid?null:nA?(ad?18:6):ageNum($('age').value);
  showVgr(isSed,id,w);
  if(!id){showInter(null);$('formula-explanation').style.display='none';return}
  const fs=$('formulation'),hasForms=$('formulation-section').style.display!=='none';
@@ -920,6 +936,7 @@ SRCA.lido_pasta={p:103,b:[[35.5,46.08,34.51,2.74],[35.5,47.84,42.81,2.74],[35.5,
 SRC.la_artif={p:101,b:[[34.87,16.68,45.71,2.62],[34.87,51.66,46.4,2.62],[34.87,54.98,46.36,2.62],[34.87,84.81,30.87,2.97]]};SRCA.la_artif={p:101,b:[[34.87,16.68,45.71,2.62],[34.87,54.98,46.36,2.62],[34.87,84.81,30.87,2.97]]};
 SRC.klorhex02={p:69,b:[[9.1,14.15,35.55,2.74]],b2:[[37.78,50.34,34.63,2.8],[37.78,52.13,50.97,2.74],[37.78,53.9,53.18,2.74]]};SRCA.klorhex02={p:69,b:[[9.1,14.15,35.55,2.74]]};
 SRC.r_alveolit={p:79,b:[[8.34,49.33,69.84,2.89],[8.34,51.27,70.98,2.89],[8.34,53.22,78.19,2.89],[8.34,55.16,80.99,2.89],[8.34,57.4,75.22,2.89],[8.35,59.93,71.47,2.89],[8.35,61.88,72.24,2.89],[8.35,63.82,73.14,2.89],[8.35,65.77,80.15,2.89],[8.35,67.71,34.94,2.89]]};
+SRC.fl_tab={p:49,b:[[35.8,75.63,42.5,2.8],[35.8,79.21,43.59,2.74],[35.8,80.97,35.93,2.74],[35.8,82.75,20.78,2.74],[35.8,84.53,23.15,2.74],[35.8,86.3,35.04,2.74]]};SRCA.fl_tab={p:49,b:[[35.8,75.63,42.5,2.8],[35.8,79.21,43.59,2.74],[35.8,80.97,35.93,2.74],[35.8,86.3,35.04,2.74]]};
 SRC.napro_tmd=SRCA.napro_tmd={p:86,b:[[11.16,49.95,75.62,2.29],[11.16,51.91,72.36,2.29],[11.16,53.87,77.26,2.29],[11.16,55.83,24.42,2.29]]};
 const NPAGES=185;
 const IMG=(n,hi)=>n<1||n>NPAGES?'':`book/${hi?'h':'l'}${String(n).padStart(3,'0')}.jpg`;
