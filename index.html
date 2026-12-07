@@ -713,9 +713,9 @@ function wList(lo,hi){const o=[];for(let x=lo;x<=hi;x+=x<10?0.5:x<150?1:5)o.push
 // Munvård: barn väljer bara de åldersgrupper som spelar roll för produkten
 const TK_B=[[1,'under 2 år','under 2 years'],[4,'2–6 år','2–6 years'],[9,'över 6 år','over 6 years']];
 const AGEB={fl_tk:TK_B,zendium:TK_B,naf:[[3,'under 6 år','under 6 years'],[9,'6–11 år','6–11 years']],fl_tab:[[1,'under 3 år','under 3 years'],[4,'3–6 år','3–6 years'],[9,'7–11 år','7–11 years']],duraphat:[[9,'under 12 år','under 12 years']]};
-// Produkter där åldern inte påverkar texten (barn) / allt utom Duraphat (vuxna)
-const NOAGE_C=['klorhex','klorhex02','klorhex_gel','triam'],NOAGE_A=['fl_tk','zendium','naf','fl_tab','klorhex','klorhex02','klorhex_gel','triam'];
-const noAge=(id,ad)=>(ad?NOAGE_A:NOAGE_C).includes(id);
+// Vuxna (från 12 år): samma dos oavsett ålder – åldern behövs bara för Duraphat (från 16 år)
+const NOAGE_C=['klorhex','klorhex02','klorhex_gel','triam'];
+const noAge=(id,ad)=>ad?id!=='duraphat':NOAGE_C.includes(id);
 function fillAge(){const s=$('age'),k=s.value,B=pt!=='vuxen'&&AGEB[$('antibiotic').value],L=B?B.map(b=>[b[0],b[LI()+1],'']):pt==='vuxen'?AGES_A:AGES_C;
  s.innerHTML=`<option value="">${t('pick_age')}</option>`+L.map(([v,l,u])=>`<option value="${v}">${l}${u?' '+t(u==='m'?'mon':u==='u'?'yr_up':'yr'):''}</option>`).join('');
  if(L.some(x=>String(x[0])===k))s.value=k;fillWeight()}
