@@ -207,7 +207,6 @@
         </div>
     </details>
 
-    <p style="font-size:13px;color:#666" data-t="src"></p>
 </div>
 
 <script>
@@ -244,7 +243,7 @@ sv: {
  d_l4:'Maximal dos: Tabellen kan vara utformad för att säkerställa att dosen inte överskrider den maximala dosen på 20 mg/kg/dygn, även för barn i den övre delen av viktintervallet.',
  d_p4:'Det är viktigt att notera att tabellen ger en standardiserad dosering som kan vara lättare att följa i praktiken, medan den generella rekommendationen ger en mer exakt beräkning baserad på barnets specifika vikt.',
  d_p5:'För säker användning bör läkare och vårdgivare alltid följa de officiella riktlinjerna och använda sitt kliniska omdöme för att anpassa doseringen till den enskilda patientens behov och omständigheter.',
- book_cap:'Källa: Tandvårdens läkemedel 2024–2025, sidan {0} – klicka för att förstora', book_idle:'Tandvårdens läkemedel 2024–2025 – boken slås upp på rätt sida när en dos visas.',
+ book_cap:'Källa: Tandvårdens läkemedel 2024–2025, sidan {0} – klicka för att förstora', book_idle:'',
  pr_tab:['tablett','tabletter'], pr_cap:['kapsel','kapslar'], pr_odt:['tablett','tabletter'], pr_low:'för låg dos för tablett – välj flytande beredning', pr_dev:'avviker {0} %', pr_sach:ml=>`${ml} ml av 1 dospåse löst i 5 ml vatten (resten kasseras)`, pr_many:'Dospåsar passar inte för den här dosen – välj mixtur eller tabletter.', pr_sachw:n=>`${n} ${n>1?'dospåsar':'dospåse'}`, ai_h:'Ställ en fråga', ai_send:'Skicka', ai_ph:'T.ex. abscess, 16 kg, 4 år, PC-allergi',
  ai_hello:'Skriv tillstånd eller läkemedel, vikt och ålder, t.ex. "abscess 16 kg 4 år pc-allergi" eller "ibuprofen 12 kg 2 år". Svaret räknas fram här i sidan med samma regler som kalkylatorn – ingen AI-tjänst, ingen token.',
  ai_none:'Jag hittade inget tillstånd eller läkemedel i frågan. Prova t.ex.: abscess, perikoronit, profylax, smärta, bedövning, sedering, anafylaxi, candida, herpes, bältros – eller ett läkemedelsnamn (penicillin, klindamycin, paracetamol, ibuprofen, artikain …).',
@@ -283,7 +282,7 @@ en: {
  d_l4:'Maximum dose: the table may be designed so the dose never exceeds the maximum of 20 mg/kg/day, even for children at the top of the weight range.',
  d_p4:'Note that the table gives a standardised dose that may be easier to follow in practice, while the general recommendation gives a more exact calculation based on the child’s actual weight.',
  d_p5:'For safe use, physicians and caregivers should always follow the official guidelines and use their clinical judgement to adapt the dose to the individual patient’s needs and circumstances.',
- book_cap:'Source: Tandvårdens läkemedel 2024–2025, page {0} – click to enlarge', book_idle:'Tandvårdens läkemedel 2024–2025 – the book opens at the right page when a dose is shown.',
+ book_cap:'Source: Tandvårdens läkemedel 2024–2025, page {0} – click to enlarge', book_idle:'',
  pr_tab:['tablet','tablets'], pr_cap:['capsule','capsules'], pr_odt:['tablet','tablets'], pr_low:'dose too low for a tablet – choose a liquid formulation', pr_dev:'differs by {0} %', pr_sach:ml=>`${ml} ml of 1 sachet dissolved in 5 ml water (discard the rest)`, pr_many:'Sachets do not suit this dose – choose a suspension or tablets.', pr_sachw:n=>`${n} ${n>1?'sachets':'sachet'}`, ai_h:'Ask a question', ai_send:'Send', ai_ph:'E.g. abscess, 16 kg, 4 years, penicillin allergy',
  ai_hello:'Type a condition or drug, weight and age, e.g. "abscess 16 kg 4 years penicillin allergy" or "ibuprofen 12 kg 2 years". The answer is worked out here in the page with the same rules as the calculator – no AI service, no token.',
  ai_none:'I found no condition or drug in the question. Try e.g.: abscess, pericoronitis, prophylaxis, pain, anaesthesia, sedation, anaphylaxis, candida, herpes, shingles – or a drug name (penicillin, clindamycin, paracetamol, ibuprofen, articaine …).',
@@ -329,7 +328,7 @@ const REASONS = [
  ['karies','Fluortandkräm och fluorskölj (receptfritt)','Fluoride toothpaste and fluoride rinse (over the counter)','Fluortandkräm 2 gånger dagligen är basprevention. Fluorskölj som tillägg vid förhöjd kariesrisk.','Fluoride toothpaste twice daily is basic prevention. Fluoride rinse as an add-on with raised caries risk.',['fl_tk','naf']],
  ['karies_rx','Högdosfluor på recept (5000 ppm, från 16 år)','High-fluoride on prescription (5000 ppm, from 16 years)','Vid förhöjd kariesrisk eller hög kariesaktivitet när andra fluoridpreparat inte räckt. Receptfri, men på recept ingår den i högkostnadsskyddet.','With raised caries risk or high caries activity when other fluoride products have not been enough. Over the counter, but on prescription it is covered by the high-cost protection.',['duraphat']],
  ['gingivit','Klorhexidin (t.ex. Hexident, Corsodyl)','Chlorhexidine (e.g. Hexident, Corsodyl)','Kortvarig plackkontroll när vanlig munhygien inte räcker eller inte kan utföras. Tandkräm med natriumlaurylsulfat minskar effekten. Kan missfärga tänder och tunga.','Short-term plaque control when ordinary oral hygiene is not enough or cannot be carried out. Toothpaste with sodium lauryl sulfate reduces the effect. May stain teeth and tongue.',['klorhex','klorhex_gel']],
- ['candida','Svampinfektion (candida)','Fungal infection (candida)','Lokal behandling i första hand.','Local treatment first.',['nyst','fluko']],
+ ['candida','Svampinfektion (candida)','Fungal infection (candida)','Nystatin (lokalt) i första hand hos i övrigt friska patienter. Flukonazol (systemiskt) vid kraftigt nedsatt immunförsvar eller om lokal behandling inte hjälper. Åtgärda orsaken (proteshygien, muntorrhet).','Nystatin (local) first in otherwise healthy patients. Fluconazole (systemic) with severely reduced immune defence or if local treatment does not help. Treat the cause (denture hygiene, dry mouth).',['nyst','fluko']],
  ['herpes','Herpes / herpetisk gingivostomatit','Herpes / herpetic gingivostomatitis','Endast vid svår infektion. Smärtlindring och vätska.','Only in severe infection. Pain relief and fluids.',['acik_hsv','valac']],
  ['zoster','Herpes zoster (bältros)','Herpes zoster (shingles)','Starta inom 72 timmar. Bältros i ansiktet: remiss till läkare.','Start within 72 hours. Facial zoster: refer to a doctor.',['acik_zos']],
 ];
