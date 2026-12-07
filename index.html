@@ -17,6 +17,8 @@
         .book.closed { transform: translateX(-25%); }
         .book { transition: transform .6s ease; }
         #message, #warning-message { background-color: #fffbe6; padding: 10px; margin-bottom: 10px; display: none; }
+        #cost { font-size: 14px; color: #8a4b00; margin: 4px 0 0; }
+        #cost:empty { display: none; }
         #result { background-color: #e6ffe6; padding: 10px; display: none; }
         .hidden { display: none; }
         #recommended-dose { background-color: #e6ffe6; }
@@ -124,6 +126,7 @@
         <div>
             <label for="antibiotic" data-t="l_drug"></label>
             <select id="antibiotic"></select>
+            <div id="cost"></div>
         </div>
 
         <div id="formulation-section">
@@ -223,7 +226,7 @@ sv: {
  l_age_ad:'Ålder:', vgr_pdf:'Öppna originaldokumentet (PDF)', vgr_p1:'Visa sida 1 (bakgrund, kontraindikationer, interaktioner)', need:'Fyll i: ', need_w:'vikt', need_a:'ålder', need_f:'formulering', instr_h:'Doseringsanvisning för receptet', rx_dur:'Behandlingstid:', rx_freq:'Antal gånger per dygn:', rx_pick:'– välj –', rx_need:'Välj ovan för att få den färdiga texten.', rx_copy:'Kopiera', rx_copied:'Kopierat ✓', instr_ml:(ml,sp)=>`Ge ${ml} ml${sp?' ('+sp+')':''} med doseringsspruta`, instr_drops:ml=>`Ge ${ml} ml med pipetten/sprutan som följer med flaskan`, instr_tab:(n,u)=>`Ge ${n} ${u}`, instr_half:'Dela tabletten på mitten vid skåran (en tablettdelare finns på apoteket).', instr_whole:'Svälj hel – får inte delas.', instr_notab:'Tabletter passar inte för den här dosen – välj flytande beredning.', instr_near:'Närmaste möjliga med tabletter:', instr_syr:'Ingen doseringsspruta hemma? Be om en på apoteket när medicinen hämtas ut. Använd inte en vanlig sked – den mäter fel.', spoon:n=>`${n} måttsked à 5 ml`, vgr_h:'Sedering med midazolam – regional riktlinje (Västra Götaland, fastställd 2019)', vgr_child:'Barn över 1 år och minst 10 kg', vgr_adult:'Vuxna', vgr_oral:'Oral lösning 1 mg/ml – 0,4 mg/kg, max 10 mg (10 ml)', vgr_rect:'Rektalgel 3 mg/ml – 0,3 mg/kg, max 7,5 mg (2,5 ml)', vgr_u65:'Under 65 år: oral lösning 1 mg/ml – 0,2 mg/kg, max 18 mg (18 ml)', vgr_o65:'65 år och äldre: oral lösning 1 mg/ml – 0,1 mg/kg, max 9 mg (9 ml)', vgr_w:'Vikt (kg)', vgr_v:'Volym (ml)', vgr_and:'och över',
  l_pt:'Patient:', pt_child:'Barn (under 12 år)', pt_adult:'Vuxen (från 12 år)', l_weight_ad:'Vikt (kg):',
  in_h:'Interaktioner – kontrollera i Janusmed', in_l:'Patientens övriga läkemedel (t.ex. Waran, sertralin):', in_open:'Öppna Janusmed interaktioner i nytt fönster ↗', in_note:'Janusmed visas ovan. Fungerar inte rutan, använd länken.', in_note_claude:'I Claude-visningen kan andra webbplatser inte visas inuti sidan. Öppnad via GitHub Pages visas Janusmed direkt här – nu: använd länken ovan.', in_book:'Enligt boken', in_warn:'⚠ Möjlig interaktion enligt boken:', in_ok:'✓ Ingen av dessa nämns i boken för detta läkemedel. Kontrollera ändå i Janusmed.', in_check:'kontrollera i Janusmed',
- l_weight:'Barnets vikt (kg):', l_age:'Barnets ålder:', pick_age:'Välj ålder...', pick_w:'Välj vikt...', mon:'månader', yr:'år', yr_up:'år och äldre', l_calc:'Beräknad dos:',
+ l_weight:'Barnets vikt (kg):', cost_pay:'Ingår inte i högkostnadsskyddet – patienten betalar hela priset, även barn under 18 år.', cost_sfx:' – betalas av patienten', cost_naf_ad:'Förskriv Dentan 0,2 % 1000 ml: receptbelagd, ingår i högkostnadsskyddet. 500 ml-flaskan och 0,05 % är receptfria och ingår inte.', cost_pack:'Ingår i högkostnadsskyddet bara i receptbelagda förpackningar – kontrollera förpackningen i FASS.', l_age:'Barnets ålder:', pick_age:'Välj ålder...', pick_w:'Välj vikt...', mon:'månader', yr:'år', yr_up:'år och äldre', l_calc:'Beräknad dos:',
  pick_reason:'Välj anledning...', pick_drug:'Välj läkemedel...', pick_form:'Välj formulering...',
  dal_h:'Doseringstabell för Dalacin (klindamycin)', dal_w:'Vikt kg', dal_a:'Ålder år', dal_d:'Dygnsdos', dal_p:'Antal förpackningar per 10 dagar',
  dal_txt:'Pediatrisk population: 15 mg/kg (=1 ml/kg) och dygn uppdelat på 3 doser. Maximal dos är 20 mg/kg/dygn och vid denna dos bör dosering ske 4 gånger dagligen. Absorptionen påverkas ej av samtidigt födointag.',
@@ -262,7 +265,7 @@ en: {
  l_age_ad:'Age:', vgr_pdf:'Open the original document (PDF, Swedish)', vgr_p1:'Show page 1 (background, contraindications, interactions)', need:'Fill in: ', need_w:'weight', need_a:'age', need_f:'formulation', instr_h:'Dosage instructions for the prescription', rx_dur:'Treatment length:', rx_freq:'Times per day:', rx_pick:'– choose –', rx_need:'Choose above to get the finished text.', rx_copy:'Copy', rx_copied:'Copied ✓', instr_ml:(ml,sp)=>`Give ${ml} ml${sp?' ('+sp+')':''} with an oral syringe`, instr_drops:ml=>`Give ${ml} ml with the dropper/syringe that comes with the bottle`, instr_tab:(n,u)=>`Give ${n} ${u}`, instr_half:'Split the tablet in half along the score line (tablet splitters are sold at the pharmacy).', instr_whole:'Swallow whole – do not split.', instr_notab:'Tablets do not suit this dose – choose a liquid formulation.', instr_near:'Closest possible with tablets:', instr_syr:'No oral syringe at home? Ask for one at the pharmacy when collecting the medicine. Do not use an ordinary spoon – it measures wrongly.', spoon:n=>`${n} measuring spoon of 5 ml`, vgr_h:'Sedation with midazolam – regional guideline (Västra Götaland, adopted 2019)', vgr_child:'Children over 1 year and at least 10 kg', vgr_adult:'Adults', vgr_oral:'Oral solution 1 mg/ml – 0.4 mg/kg, max 10 mg (10 ml)', vgr_rect:'Rectal gel 3 mg/ml – 0.3 mg/kg, max 7.5 mg (2.5 ml)', vgr_u65:'Under 65 years: oral solution 1 mg/ml – 0.2 mg/kg, max 18 mg (18 ml)', vgr_o65:'65 years and older: oral solution 1 mg/ml – 0.1 mg/kg, max 9 mg (9 ml)', vgr_w:'Weight (kg)', vgr_v:'Volume (ml)', vgr_and:'and over',
  l_pt:'Patient:', pt_child:'Child (under 12 years)', pt_adult:'Adult (from 12 years)', l_weight_ad:'Weight (kg):',
  in_h:'Interactions – check in Janusmed', in_l:'Patient’s other medicines (e.g. Waran, sertraline):', in_open:'Open Janusmed interactions in a new window ↗', in_note:'Janusmed is shown above. If the box does not work, use the link.', in_note_claude:'In the Claude viewer other websites cannot be shown inside the page. Opened via GitHub Pages, Janusmed appears right here – for now, use the link above.', in_book:'According to the book', in_warn:'⚠ Possible interaction according to the book:', in_ok:'✓ None of these is mentioned in the book for this drug. Still check in Janusmed.', in_check:'check in Janusmed',
- l_weight:'Child’s weight (kg):', l_age:'Child’s age:', pick_age:'Choose age...', pick_w:'Choose weight...', mon:'months', yr:'years', yr_up:'years and older', l_calc:'Calculated dose:',
+ l_weight:'Child’s weight (kg):', cost_pay:'Not covered by the high-cost protection – the patient pays the full price, children under 18 too.', cost_sfx:' – paid by the patient', cost_naf_ad:'Prescribe Dentan 0.2 % 1000 ml: prescription-only, covered by the high-cost protection. The 500 ml bottle and 0.05 % are over the counter and not covered.', cost_pack:'Covered by the high-cost protection only in prescription-only packages – check the package in FASS.', l_age:'Child’s age:', pick_age:'Choose age...', pick_w:'Choose weight...', mon:'months', yr:'years', yr_up:'years and older', l_calc:'Calculated dose:',
  pick_reason:'Choose a reason...', pick_drug:'Choose a drug...', pick_form:'Choose a formulation...',
  dal_h:'Dosing table for Dalacin (clindamycin)', dal_w:'Weight kg', dal_a:'Age years', dal_d:'Daily dose', dal_p:'Number of packs per 10 days',
  dal_txt:'Paediatric population: 15 mg/kg (=1 ml/kg) per day divided into 3 doses. The maximum dose is 20 mg/kg/day, and at this dose it should be given 4 times daily. Absorption is not affected by food.',
@@ -327,7 +330,7 @@ const REASONS = [
  ['afte','Afte och ömmande munslemhinna','Aphthous ulcers and sore oral mucosa','Behandlingen lindrar symtomen och kortar läkningstiden. Rekommendera tandkräm utan natriumlaurylsulfat (t.ex. Zendium). Klorhexidinsköljning kan ha viss effekt.','Treatment relieves symptoms and shortens healing. Recommend a toothpaste without sodium lauryl sulfate (e.g. Zendium). Chlorhexidine rinse may have some effect.',['zendium','klorhex']],
  ['karies','Fluortandkräm och fluorskölj (receptfritt)','Fluoride toothpaste and fluoride rinse (over the counter)','Fluortandkräm 2 gånger dagligen är basprevention. Fluorskölj som tillägg vid förhöjd kariesrisk.','Fluoride toothpaste twice daily is basic prevention. Fluoride rinse as an add-on with raised caries risk.',['fl_tk','naf']],
  ['karies_rx','Högdosfluor på recept (5000 ppm, från 16 år)','High-fluoride on prescription (5000 ppm, from 16 years)','Vid förhöjd kariesrisk eller hög kariesaktivitet när andra fluoridpreparat inte räckt. Receptfri, men på recept ingår den i högkostnadsskyddet.','With raised caries risk or high caries activity when other fluoride products have not been enough. Over the counter, but on prescription it is covered by the high-cost protection.',['duraphat']],
- ['gingivit','Klorhexidin (t.ex. Hexident, Corsodyl)','Chlorhexidine (e.g. Hexident, Corsodyl)','Kortvarig plackkontroll när vanlig munhygien inte räcker eller inte kan utföras. Tandkräm med natriumlaurylsulfat minskar effekten. Kan missfärga tänder och tunga.','Short-term plaque control when ordinary oral hygiene is not enough or cannot be carried out. Toothpaste with sodium lauryl sulfate reduces the effect. May stain teeth and tongue.',['klorhex','klorhex_gel']],
+ ['gingivit','Klorhexidin (Hexident, Corsodyl)','Chlorhexidine (Hexident, Corsodyl)','Kortvarig plackkontroll när vanlig munhygien inte räcker eller inte kan utföras. Tandkräm med natriumlaurylsulfat minskar effekten. Kan missfärga tänder och tunga.','Short-term plaque control when ordinary oral hygiene is not enough or cannot be carried out. Toothpaste with sodium lauryl sulfate reduces the effect. May stain teeth and tongue.',['klorhex','klorhex02','klorhex_gel']],
  ['candida','Svampinfektion (candida)','Fungal infection (candida)','Nystatin (lokalt) i första hand hos i övrigt friska patienter. Flukonazol (systemiskt) vid kraftigt nedsatt immunförsvar eller om lokal behandling inte hjälper. Åtgärda orsaken (proteshygien, muntorrhet).','Nystatin (local) first in otherwise healthy patients. Fluconazole (systemic) with severely reduced immune defence or if local treatment does not help. Treat the cause (denture hygiene, dry mouth).',['nyst','fluko']],
  ['herpes','Herpes / herpetisk gingivostomatit','Herpes / herpetic gingivostomatitis','Endast vid svår infektion. Smärtlindring och vätska.','Only in severe infection. Pain relief and fluids.',['acik_hsv','valac']],
  ['zoster','Herpes zoster (bältros)','Herpes zoster (shingles)','Starta inom 72 timmar. Bältros i ansiktet: remiss till läkare.','Start within 72 hours. Facial zoster: refer to a doctor.',['acik_zos']],
@@ -337,11 +340,12 @@ const REASONS = [
 const DN = {
  fl_tk:['Fluortandkräm (basprevention)','Fluoride toothpaste (basic prevention)','2 gånger dagligen: över 6 år 2 cm 1450 ppm, 2–6 år lillfingernagel 1000 ppm, 0–2 år tunt utstryk 1000 ppm','twice daily: over 6 years 2 cm 1450 ppm, 2–6 years little-fingernail amount 1000 ppm, 0–2 years thin smear 1000 ppm'],
  duraphat:['Duraphat tandkräm 5 mg/g (5000 ppm F)','Duraphat toothpaste 5 mg/g (5000 ppm F)','2 cm 2 gånger dagligen i stället för vanlig tandkräm – från 16 år','2 cm twice daily instead of ordinary toothpaste – from 16 years'],
- naf:['Natriumfluorid munsköljvätska (t.ex. Dentan)','Sodium fluoride mouth rinse (e.g. Dentan)','10 ml i 1 minut 1–2 gånger dagligen: över 12 år 0,2 %, 6–12 år 0,05 %','10 ml for 1 minute 1–2 times daily: over 12 years 0.2 %, 6–12 years 0.05 %'],
+ naf:['Dentan munsköljvätska (natriumfluorid 0,2 % / 0,05 %)','Dentan mouth rinse (sodium fluoride 0.2 % / 0.05 %)','10 ml i 1 minut 1–2 gånger dagligen: över 12 år 0,2 %, 6–12 år 0,05 %','10 ml for 1 minute 1–2 times daily: over 12 years 0.2 %, 6–12 years 0.05 %'],
  zendium:['Zendium tandkräm (utan natriumlaurylsulfat)','Zendium toothpaste (no sodium lauryl sulfate)','i stället för vanlig tandkräm, 2 gånger dagligen','instead of ordinary toothpaste, twice daily'],
  lido_pasta:['Lidokain munhålepasta 5 % (APL)','Lidocaine oral paste 5 % (APL)','vid behov på såren; barn över 3 år max 0,06 g/kg/dygn, vuxna max 4 g per gång och 8 g/dygn','as needed on the ulcers; children over 3 years max 0.06 g/kg/day, adults max 4 g per use and 8 g/day'],
  klorhex_gel:['Klorhexidin munhålegel 1 % (Corsodyl)','Chlorhexidine oral gel 1 % (Corsodyl)','ca 2 cm gel 1–2 gånger dagligen som tandkräm','about 2 cm of gel 1–2 times daily as toothpaste'],
- klorhex:['Klorhexidin munsköljvätska 0,1 % (Hexident)','Chlorhexidine mouth rinse 0.1 % (Hexident)','10 ml i minst 1 minut 2 gånger dagligen, spottas ut','10 ml for at least 1 minute twice daily, spat out'],
+ klorhex:['Hexident munsköljvätska 1 mg/ml (klorhexidin 0,1 %)','Hexident mouth rinse 1 mg/ml (chlorhexidine 0.1 %)','10 ml i minst 1 minut 2 gånger dagligen, spottas ut','10 ml for at least 1 minute twice daily, spat out'],
+ klorhex02:['Corsodyl munhålelösning 2 mg/ml (klorhexidin 0,2 %)','Corsodyl oral solution 2 mg/ml (chlorhexidine 0.2 %)','10 ml i 1 minut 2 gånger dagligen, spottas ut – från 12 år','10 ml for 1 minute twice daily, spat out – from 12 years'],
  triam:['Triamcinolon munhålepasta 0,1 % (APL) – besvärliga fall','Triamcinolone oral paste 0.1 % (APL) – difficult cases','2–3 gånger dagligen i ett par veckor, sedan långsam nedtrappning','2–3 times daily for a couple of weeks, then slow tapering'],
  pcv_beh:['Penicillin V (Kåvepenin)','Penicillin V (Kåvepenin)','25 mg/kg 3 gånger/dygn, 5-7 dagar','25 mg/kg 3 times/day, 5-7 days'],
  klinda_beh:['Klindamycin (Dalacin) – vid PC-allergi','Clindamycin (Dalacin) – penicillin allergy','5 mg/kg 3 gånger/dygn, 5-7 dagar','5 mg/kg 3 times/day, 5-7 days'],
@@ -433,6 +437,7 @@ const WN = {
  naf6:['Fluorsköljning först från 6 år.','Fluoride rinse only from 6 years.'], naf_spit:['Barn i yngre skolålder bör få hjälp att spotta ut lösningen.','Younger school children should be helped to spit out the rinse.'],
  lido3:['Lidokain munhålepasta ska inte ges till barn under 3 år.','Lidocaine oral paste must not be given to children under 3 years.'],
  lido_add:['Toxiska effekter adderas med injicerad lokalbedövning samma dag.','Toxic effects add up with injected local anaesthetic on the same day.'],
+ kh02_child:['Corsodyl 0,2 % till barn under 12 år endast efter tandläkarens bedömning; Hexident 0,1 % är förstahandsval.','Corsodyl 0.2 % for children under 12 only after the dentist’s assessment; Hexident 0.1 % is first choice.'],
  kh_child:['Barnet måste kunna skölja och spotta ut.','The child must be able to rinse and spit out.'],
  triam_exp:['Kräver oralmedicinsk erfarenhet. Inte vid samtidig infektion (bakterier, virus, svamp).','Requires oral medicine experience. Not with concurrent infection (bacterial, viral, fungal).'],
  cap:['Begränsad till vuxendos ({0} mg).','Capped at the adult dose ({0} mg).'],
@@ -546,6 +551,8 @@ const R = {
   r.rx=[`Vid behov: lägg en ärtstor mängd (0,1 g) på såren, högst ${n} gånger per dygn`,`As needed: apply a pea-sized amount (0.1 g) to the ulcers, at most ${n} times daily`];return r},
  klorhex:(w,a)=>{const r={drug:'klorhex',warn:[['kh_child']],fq:'kh',fixed:['10 ml munsköljvätska 0,1 %','10 ml mouth rinse 0.1 %'],
   rx:['Skölj munnen med 10 ml i minst 1 minut 2 gånger dagligen {c}. Spotta ut. Vänta minst 30 minuter efter tandborstning med tandkräm som innehåller natriumlaurylsulfat','Rinse the mouth with 10 ml for at least 1 minute twice daily {c}. Spit out. Wait at least 30 minutes after brushing with a toothpaste containing sodium lauryl sulfate'],c:DUR('w',[1,2])};return r},
+ klorhex02:(w,a)=>({drug:'klorhex',warn:a!=null&&a<12?[['kh02_child'],['kh_child']]:[],fq:'kh',fixed:['10 ml munhålelösning 0,2 %','10 ml oral solution 0.2 %'],
+  rx:['Skölj munnen med 10 ml i 1 minut 2 gånger dagligen {c}. Spotta ut. Vänta minst 30 minuter efter tandborstning med tandkräm som innehåller natriumlaurylsulfat','Rinse the mouth with 10 ml for 1 minute twice daily {c}. Spit out. Wait at least 30 minutes after brushing with a toothpaste containing sodium lauryl sulfate'],c:DUR('w',[1,2])}),
  klorhex_gel:()=>({drug:'klorhex',warn:[],fq:'khg',fixed:['ca 2 cm munhålegel 1 %','about 2 cm of oral gel 1 %'],rx:['Borsta tänderna {c} med cirka 2 cm gel i stället för tandkräm. Spotta ut','Brush the teeth {c} with about 2 cm of gel instead of toothpaste. Spit out'],c:{l:'rx_freq',o:[['1 gång dagligen','once daily'],['2 gånger dagligen','twice daily']]}}),
  triam:()=>({drug:'triam',warn:[['triam_exp']],fq:'triam',fixed:['tunt lager munhålepasta 0,1 %','thin layer of oral paste 0.1 %'],
   rx:['Applicera ett tunt lager på såren {c} i 2 veckor, därefter allt glesare tills behandlingen avslutas. Svälj inte – spotta ut överflödig pasta','Apply a thin layer to the ulcers {c} for 2 weeks, then less and less often until treatment ends. Do not swallow – spit out excess paste'],
@@ -626,7 +633,7 @@ function setPt(v,keepDrug,keepForm){pt=v;
 for(const b of document.querySelectorAll('#pt button'))b.addEventListener('click',()=>setPt(b.dataset.p));
 function onReason(keepDrug,keepForm){
  const r=REASONS.find(x=>x[0]===$('reason').value),msg=$('message'),ab=$('antibiotic'),list=drugsFor(r,pt==='vuxen');
- ab.innerHTML=`<option value="">${t('pick_drug')}</option>`+list.map(id=>`<option value="${id}">${DN[id][LI()]}</option>`).join('');
+ ab.innerHTML=`<option value="">${t('pick_drug')}</option>`+list.map(id=>`<option value="${id}">${DN[id][LI()]}${costOf(id)==='pay'?t('cost_sfx'):''}</option>`).join('');
  if(keepDrug&&list.includes(keepDrug))ab.value=keepDrug;
  if(r&&reasonMsg(r,pt==='vuxen')){msg.textContent=reasonMsg(r,pt==='vuxen');msg.style.display='block'}else msg.style.display='none';
  $('antibiotic-section').classList.toggle('hidden',!r||!list.length);
@@ -641,8 +648,12 @@ function fillReasons(keep){
  sel.value=all.includes(keep)?keep:'';$('reason-wrap').classList.remove('hidden')}
 $('section').addEventListener('change',()=>{fillReasons();onReason()});
 
+// Kostnad för patienten (högkostnadsskyddet, FASS dec 2026)
+const PAY=['fl_tk','zendium','klorhex','klorhex02','klorhex_gel'],PACK=['para_std','para_hog','ibu'];
+const costOf=id=>PAY.includes(id)||(id==='naf'&&pt!=='vuxen')?'pay':id==='naf'?'naf_ad':PACK.includes(id)?'pack':'';
 function onDrug(keepForm){
  const id=$('antibiotic').value,fs=$('formulation'),drug=id?ruleFn(id,pt==='vuxen')(null,null).drug:null;
+ {const c=costOf(id);$('cost').textContent=c?t('cost_'+c):''}
  fs.innerHTML=`<option value="">${t('pick_form')}</option>`;
  const forms=drug&&FORMS[drug],la=drug&&LA[drug];
  if(forms)fs.innerHTML+=forms.map((f,i)=>`<option value="${i}">${fname(f)}</option>`).join('');
@@ -773,7 +784,7 @@ function showVgr(on,id,w){const el=$('vgr');if(!on){el.style.display='none';retu
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const NEEDW_AD=['para_std','la_lido','la_arti','la_prilo','midaz'];
-const NOW_W=['fl_tk','duraphat','naf','zendium','klorhex','klorhex_gel','triam'];
+const NOW_W=['fl_tk','duraphat','naf','zendium','klorhex','klorhex02','klorhex_gel','triam'];
 const needsW=(id,ad)=>ad?NEEDW_AD.includes(id):!NOW_W.includes(id);
 function calculateDose(){
  const id=$('antibiotic').value,out=$('recommended-dose'),wm=$('warning-message'),ad=pt==='vuxen';
