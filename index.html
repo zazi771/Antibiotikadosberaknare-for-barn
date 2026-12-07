@@ -34,7 +34,7 @@
         #in-res { padding: 8px; margin-top: 6px; display: none; }
         #in-res.warn { background: #ffe5e5; display: block; }
         #in-res.ok { background: #e6ffe6; display: block; }
-        #janus { width: 100%; height: 440px; border: 1px solid #ccc; background: #fff; }
+        #janus { width: 100%; height: 640px; border: 1px solid #ccc; background: #fff; }
         .small { font-size: 13px; color: #666; }
         @media (prefers-color-scheme: dark) {
             body { background: #1b1b1b; color: #e8e8e8; }
@@ -87,13 +87,6 @@
 <div class="container">
     <div class="lang"><button type="button" data-l="sv">SV</button> <button type="button" data-l="en">EN</button></div>
     <h1 data-t="title"></h1>
-
-    <table>
-        <tr><th data-t="th_prep"></th><th data-t="th_adult"></th><th data-t="th_child"></th></tr>
-        <tr><td>Penicillin V</td><td data-t="tab_pcv_a"></td><td data-t="tab_pcv_c"></td></tr>
-        <tr><td data-t="tab_metro"></td><td data-t="tab_metro_a"></td><td data-t="tab_metro_c"></td></tr>
-        <tr><td data-t="tab_klinda"></td><td data-t="tab_klinda_a"></td><td data-t="tab_klinda_c"></td></tr>
-    </table>
 
     <div>
         <label for="reason" data-t="l_reason"></label>
@@ -148,7 +141,7 @@
             <div id="in-res"></div>
             <p><a href="https://janusmed.se/interaktioner" target="_blank" rel="noopener" data-t="in_open"></a></p>
             <iframe id="janus" title="Janusmed interaktioner" loading="lazy" referrerpolicy="no-referrer"></iframe>
-            <p class="small" data-t="in_note"></p>
+            <p class="small" id="in-note"></p>
         </details>
     </div>
 
@@ -209,7 +202,7 @@ sv: {
  tab_klinda:'Klindamycin', tab_klinda_a:'150 mg 3 gånger/dygn, 5-7 dagar', tab_klinda_c:'5 mg/kg 3 gånger/dygn, 5-7 dagar',
  l_reason:'Varför vill du förskriva?', l_drug:'Läkemedel:', l_form:'Formulering:', l_rec:'Rekommenderad dos:',
  l_pt:'Patient:', pt_child:'Barn (under 12 år)', pt_adult:'Vuxen (från 12 år)', l_weight_ad:'Vikt (kg) – valfritt, används för bedövning och under 40 kg:',
- in_h:'Interaktioner – kontrollera i Janusmed', in_l:'Patientens övriga läkemedel (t.ex. Waran, sertralin):', in_open:'Öppna Janusmed interaktioner i nytt fönster ↗', in_note:'Om rutan är tom tillåter Janusmed inte att visas inuti sidan – använd länken ovan.', in_book:'Enligt boken', in_warn:'⚠ Möjlig interaktion enligt boken:', in_ok:'✓ Ingen av dessa nämns i boken för detta läkemedel. Kontrollera ändå i Janusmed.', in_check:'kontrollera i Janusmed',
+ in_h:'Interaktioner – kontrollera i Janusmed', in_l:'Patientens övriga läkemedel (t.ex. Waran, sertralin):', in_open:'Öppna Janusmed interaktioner i nytt fönster ↗', in_note:'Janusmed visas ovan. Fungerar inte rutan, använd länken.', in_note_claude:'I Claude-visningen kan andra webbplatser inte visas inuti sidan. Öppnad via GitHub Pages visas Janusmed direkt här – nu: använd länken ovan.', in_book:'Enligt boken', in_warn:'⚠ Möjlig interaktion enligt boken:', in_ok:'✓ Ingen av dessa nämns i boken för detta läkemedel. Kontrollera ändå i Janusmed.', in_check:'kontrollera i Janusmed',
  l_weight:'Barnets vikt (kg):', l_age:'Barnets ålder (år):', l_calc:'Beräknad dos:',
  pick_reason:'Välj anledning...', pick_drug:'Välj läkemedel...', pick_form:'Välj formulering...',
  dal_h:'Doseringstabell för Dalacin (klindamycin)', dal_w:'Vikt kg', dal_a:'Ålder år', dal_d:'Dygnsdos', dal_p:'Antal förpackningar per 10 dagar',
@@ -246,7 +239,7 @@ en: {
  tab_klinda:'Clindamycin', tab_klinda_a:'150 mg 3 times/day, 5-7 days', tab_klinda_c:'5 mg/kg 3 times/day, 5-7 days',
  l_reason:'Why do you want to prescribe?', l_drug:'Drug:', l_form:'Formulation:', l_rec:'Recommended dose:',
  l_pt:'Patient:', pt_child:'Child (under 12 years)', pt_adult:'Adult (from 12 years)', l_weight_ad:'Weight (kg) – optional, used for anaesthesia and under 40 kg:',
- in_h:'Interactions – check in Janusmed', in_l:'Patient’s other medicines (e.g. Waran, sertraline):', in_open:'Open Janusmed interactions in a new window ↗', in_note:'If the box is empty, Janusmed does not allow being shown inside this page – use the link above.', in_book:'According to the book', in_warn:'⚠ Possible interaction according to the book:', in_ok:'✓ None of these is mentioned in the book for this drug. Still check in Janusmed.', in_check:'check in Janusmed',
+ in_h:'Interactions – check in Janusmed', in_l:'Patient’s other medicines (e.g. Waran, sertraline):', in_open:'Open Janusmed interactions in a new window ↗', in_note:'Janusmed is shown above. If the box does not work, use the link.', in_note_claude:'In the Claude viewer other websites cannot be shown inside the page. Opened via GitHub Pages, Janusmed appears right here – for now, use the link above.', in_book:'According to the book', in_warn:'⚠ Possible interaction according to the book:', in_ok:'✓ None of these is mentioned in the book for this drug. Still check in Janusmed.', in_check:'check in Janusmed',
  l_weight:'Child’s weight (kg):', l_age:'Child’s age (years):', l_calc:'Calculated dose:',
  pick_reason:'Choose a reason...', pick_drug:'Choose a drug...', pick_form:'Choose a formulation...',
  dal_h:'Dosing table for Dalacin (clindamycin)', dal_w:'Weight kg', dal_a:'Age years', dal_d:'Daily dose', dal_p:'Number of packs per 10 days',
@@ -560,9 +553,9 @@ function onDrug(keepForm){
 $('antibiotic').addEventListener('change',()=>onDrug());
 ['weight','age'].forEach(x=>$(x).addEventListener('input',calculateDose));
 // Interaktioner
-let interDrug=null;
+let interDrug=null;const inClaude=!!window.claude||/claude/.test(location.hostname);
 function showInter(drug){interDrug=drug;const box=$('inter');box.classList.toggle('hidden',!drug);if(!drug)return;
- const fr=$('janus');if(!fr.src)fr.src='https://janusmed.se/interaktioner';
+ const fr=$('janus');if(inClaude)fr.style.display='none';else if(!fr.src)fr.src='https://janusmed.se/interaktioner';$('in-note').textContent=t(inClaude?'in_note_claude':'in_note');
  const e=INTER[drug];$('in-book').textContent=e?`${t('in_book')}: ${e[0][LI()]}`:'';checkMeds()}
 function checkMeds(){const v=$('meds').value.trim(),res=$('in-res');res.className='';res.textContent='';if(!v||!interDrug)return;
  const h=interHits(interDrug,v);if(h.length){res.className='warn';res.textContent=`${t('in_warn')} ${h.join(', ')} – ${t('in_check')}.`}else{res.className='ok';res.textContent=t('in_ok')}}
