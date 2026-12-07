@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Doskalkylatör för barn / Child dose calculator</title>
+    <title>Doskalkylatör – tandvård / Dental dose calculator</title>
     <meta name="claude:search" content="Minimal bilingual (Swedish/English) dose calculator for antibiotics and other drugs for children in dentistry, based on Tandvårdens läkemedel 2024–2025. Choose reason, drug and formulation, enter weight and age, get the dose in ml or tablets. Includes a local rule-based question helper that needs no AI service.">
     <style>
         .container { max-width: 800px; margin: 0 auto; padding: 20px; }
@@ -23,7 +23,40 @@
         details#ai { margin-top: 20px; }
         #log > div { margin: 6px 0; padding: 8px; background: #f0f0f0; white-space: pre-wrap; }
         #log > div.u { background: #e6f0ff; }
-        #formula-explanation summary, #ai summary { cursor: pointer; }
+        #formula-explanation summary, #ai summary, #inter summary { cursor: pointer; }
+        /* Färgade fält: alltid mörk text så att de går att läsa även i mörkt läge */
+        #message, #warning-message, #recommended-dose, #formula-explanation, #log > div, th, .lang button, .seg button, .bookchips button, #in-res { color: #1a1a1a; }
+        .seg { display: flex; gap: 6px; }
+        .seg button { flex: 1; padding: 6px; cursor: pointer; background: #fff; border: 1px solid #ccc; }
+        .seg button.on { background: #333; color: #fff; border-color: #333; }
+        #inter { margin-top: 14px; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        #inter summary { font-weight: bold; }
+        #in-res { padding: 8px; margin-top: 6px; display: none; }
+        #in-res.warn { background: #ffe5e5; display: block; }
+        #in-res.ok { background: #e6ffe6; display: block; }
+        #janus { width: 100%; height: 440px; border: 1px solid #ccc; background: #fff; }
+        .small { font-size: 13px; color: #666; }
+        @media (prefers-color-scheme: dark) {
+            body { background: #1b1b1b; color: #e8e8e8; }
+            th { background: #333; color: #eee; }
+            th, td { border-color: #555; }
+            select, input, textarea { background: #2a2a2a; color: #eee; border: 1px solid #555; }
+            #message, #warning-message { background: #4a4114; color: #fff3c4; }
+            #recommended-dose { background: #1f4a2b; color: #dfffe6; }
+            #formula-explanation { background: #2a2a2a; color: #e8e8e8; }
+            #formula-explanation [style*="blue"] { color: #9cc3ff !important; }
+            #formula-explanation [style*="red"] { color: #ff9d9d !important; }
+            #log > div { background: #2a2a2a; color: #eee; }
+            #log > div.u { background: #1d3352; }
+            .lang button, .seg button, .bookchips button { background: #2a2a2a; color: #eee; border-color: #555; }
+            .lang button.on, .seg button.on { background: #eee; color: #111; }
+            .bookchips button.on { background: #6b5f00; color: #fff; }
+            #in-res.warn { background: #5a2020; color: #ffdede; }
+            #in-res.ok { background: #1f4a2b; color: #dfffe6; }
+            #inter { border-color: #555; }
+            .small, .bookcap { color: #aaa; }
+            a { color: #8ab4ff; }
+        }
         /* Bok / Book */
         .book { position: relative; width: 100%; max-width: 760px; aspect-ratio: 765 / 567; margin: 12px auto 4px; perspective: 2200px; cursor: zoom-in; }
         .book div { margin: 0; }
@@ -71,6 +104,11 @@
 
     <div id="antibiotic-section" class="hidden">
         <div>
+            <label data-t="l_pt"></label>
+            <div class="seg" id="pt"><button type="button" data-p="barn" data-t="pt_child"></button><button type="button" data-p="vuxen" data-t="pt_adult"></button></div>
+        </div>
+
+        <div>
             <label for="antibiotic" data-t="l_drug"></label>
             <select id="antibiotic"></select>
         </div>
@@ -90,7 +128,7 @@
             <input type="number" id="weight" min="0" step="0.1">
         </div>
 
-        <div>
+        <div id="age-section">
             <label for="age" data-t="l_age"></label>
             <input type="number" id="age" min="0" step="0.1">
         </div>
@@ -101,6 +139,17 @@
         </div>
         <div id="warning-message"></div>
         <div id="calc-book"></div>
+
+        <details id="inter" class="hidden" open>
+            <summary data-t="in_h"></summary>
+            <p id="in-book"></p>
+            <label for="meds" data-t="in_l"></label>
+            <input type="text" id="meds" autocomplete="off">
+            <div id="in-res"></div>
+            <p><a href="https://janusmed.se/interaktioner" target="_blank" rel="noopener" data-t="in_open"></a></p>
+            <iframe id="janus" title="Janusmed interaktioner" loading="lazy" referrerpolicy="no-referrer"></iframe>
+            <p class="small" data-t="in_note"></p>
+        </details>
     </div>
 
     <div id="dalacin-table" class="hidden">
@@ -153,12 +202,14 @@
 // ===================== Texter / Texts =====================
 const TX = {
 sv: {
- title:'Doskalkylatör för antibiotika till barn',
+ title:'Doskalkylatör för läkemedel i tandvården',
  th_prep:'Preparat', th_adult:'Vuxna', th_child:'Barn',
  tab_pcv_a:'1,6 g 3 gånger/dygn, 5-7 dagar', tab_pcv_c:'25 mg/kg 3 gånger/dygn, 5-7 dagar',
  tab_metro:'Metronidazol', tab_metro_a:'400 mg 3 gånger/dygn, 5-7 dagar', tab_metro_c:'7,5 mg/kg 3 gånger/dygn, 5-7 dagar',
  tab_klinda:'Klindamycin', tab_klinda_a:'150 mg 3 gånger/dygn, 5-7 dagar', tab_klinda_c:'5 mg/kg 3 gånger/dygn, 5-7 dagar',
  l_reason:'Varför vill du förskriva?', l_drug:'Läkemedel:', l_form:'Formulering:', l_rec:'Rekommenderad dos:',
+ l_pt:'Patient:', pt_child:'Barn (under 12 år)', pt_adult:'Vuxen (från 12 år)', l_weight_ad:'Vikt (kg) – valfritt, används för bedövning och under 40 kg:',
+ in_h:'Interaktioner – kontrollera i Janusmed', in_l:'Patientens övriga läkemedel (t.ex. Waran, sertralin):', in_open:'Öppna Janusmed interaktioner i nytt fönster ↗', in_note:'Om rutan är tom tillåter Janusmed inte att visas inuti sidan – använd länken ovan.', in_book:'Enligt boken', in_warn:'⚠ Möjlig interaktion enligt boken:', in_ok:'✓ Ingen av dessa nämns i boken för detta läkemedel. Kontrollera ändå i Janusmed.', in_check:'kontrollera i Janusmed',
  l_weight:'Barnets vikt (kg):', l_age:'Barnets ålder (år):', l_calc:'Beräknad dos:',
  pick_reason:'Välj anledning...', pick_drug:'Välj läkemedel...', pick_form:'Välj formulering...',
  dal_h:'Doseringstabell för Dalacin (klindamycin)', dal_w:'Vikt kg', dal_a:'Ålder år', dal_d:'Dygnsdos', dal_p:'Antal förpackningar per 10 dagar',
@@ -185,15 +236,17 @@ sv: {
  ai_need:'Ange vikt (kg) och/eller ålder (år) för att få en dos.', ai_watch:'Tänk på:', ai_allergy:'PC-allergi: penicillin/amoxicillin borttagna.', ai_used:'Använder',
  src:'Källa: Tandvårdens läkemedel 2024–2025. Stödverktyg: kontrollera alltid mot FASS/ePed och regionala riktlinjer.',
  out_block:'Ej lämpligt – se varning', out_w:'Ange vikt', out_a:'Ange ålder', out_pickform:'välj formulering',
- out_la:(mg,ml,c)=>`Max ${mg} mg = ${ml} ml ≈ ${c} ampuller`, unit:{tab:'tabl à',odt:'tabl à',cap:'kaps à',sach:'dospulver à'}, ai_morf:'Morfin ingår inte: ges inte till barn i tandvården. Vid svår smärta trots paracetamol + ibuprofen – kontakta läkare.', carp:(c,v)=>`${c} mg/ml, ampull ${v} ml`, wt:'kg', yrs:'år',
+ out_la:(mg,ml,c)=>`Max ${mg} mg = ${ml} ml ≈ ${c} ampuller`, unit:{tab:'tabl à',odt:'tabl à',cap:'kaps à',sach:'dospulver à'}, ai_morf:'Morfin ges inte till barn i tandvården. Vid svår smärta trots paracetamol + ibuprofen – kontakta läkare.', ai_adult:'Vuxen', carp:(c,v)=>`${c} mg/ml, ampull ${v} ml`, wt:'kg', yrs:'år',
 },
 en: {
- title:'Antibiotic dose calculator for children',
+ title:'Dose calculator for medicines in dentistry',
  th_prep:'Drug', th_adult:'Adults', th_child:'Children',
  tab_pcv_a:'1.6 g 3 times/day, 5-7 days', tab_pcv_c:'25 mg/kg 3 times/day, 5-7 days',
  tab_metro:'Metronidazole', tab_metro_a:'400 mg 3 times/day, 5-7 days', tab_metro_c:'7.5 mg/kg 3 times/day, 5-7 days',
  tab_klinda:'Clindamycin', tab_klinda_a:'150 mg 3 times/day, 5-7 days', tab_klinda_c:'5 mg/kg 3 times/day, 5-7 days',
  l_reason:'Why do you want to prescribe?', l_drug:'Drug:', l_form:'Formulation:', l_rec:'Recommended dose:',
+ l_pt:'Patient:', pt_child:'Child (under 12 years)', pt_adult:'Adult (from 12 years)', l_weight_ad:'Weight (kg) – optional, used for anaesthesia and under 40 kg:',
+ in_h:'Interactions – check in Janusmed', in_l:'Patient’s other medicines (e.g. Waran, sertraline):', in_open:'Open Janusmed interactions in a new window ↗', in_note:'If the box is empty, Janusmed does not allow being shown inside this page – use the link above.', in_book:'According to the book', in_warn:'⚠ Possible interaction according to the book:', in_ok:'✓ None of these is mentioned in the book for this drug. Still check in Janusmed.', in_check:'check in Janusmed',
  l_weight:'Child’s weight (kg):', l_age:'Child’s age (years):', l_calc:'Calculated dose:',
  pick_reason:'Choose a reason...', pick_drug:'Choose a drug...', pick_form:'Choose a formulation...',
  dal_h:'Dosing table for Dalacin (clindamycin)', dal_w:'Weight kg', dal_a:'Age years', dal_d:'Daily dose', dal_p:'Number of packs per 10 days',
@@ -220,7 +273,7 @@ en: {
  ai_need:'Give weight (kg) and/or age (years) to get a dose.', ai_watch:'Watch out for:', ai_allergy:'Penicillin allergy: penicillin/amoxicillin removed.', ai_used:'Using',
  src:'Source: Tandvårdens läkemedel 2024–2025 (Swedish dental drug guide). Support tool only: always check FASS/ePed and regional guidelines.',
  out_block:'Not appropriate – see warning', out_w:'Enter weight', out_a:'Enter age', out_pickform:'choose a formulation',
- out_la:(mg,ml,c)=>`Max ${mg} mg = ${ml} ml ≈ ${c} cartridges`, unit:{tab:'tabl of',odt:'tabl of',cap:'caps of',sach:'sachets of'}, ai_morf:'Morphine is not included: not given to children in dental care. Severe pain despite paracetamol + ibuprofen – contact a doctor.', carp:(c,v)=>`${c} mg/ml, cartridge ${v} ml`, wt:'kg', yrs:'years',
+ out_la:(mg,ml,c)=>`Max ${mg} mg = ${ml} ml ≈ ${c} cartridges`, unit:{tab:'tabl of',odt:'tabl of',cap:'caps of',sach:'sachets of'}, ai_morf:'Morphine is not given to children in dental care. Severe pain despite paracetamol + ibuprofen – contact a doctor.', ai_adult:'Adult', carp:(c,v)=>`${c} mg/ml, cartridge ${v} ml`, wt:'kg', yrs:'years',
 }};
 
 // Anledningar: [nyckel, sv, en, meddelande sv, meddelande en, läkemedel]
@@ -268,13 +321,56 @@ const DN = {
  acik_hsv:['Aciklovir','Aciclovir','<2 år 100 mg x 5, >2 år 200 mg x 5','<2 yrs 100 mg x 5, >2 yrs 200 mg x 5'],
  valac:['Valaciklovir (från 12 år)','Valaciclovir (from 12 years)','500 mg 2 gånger/dygn','500 mg 2 times/day'],
  acik_zos:['Aciklovir','Aciclovir','20 mg/kg (max 800 mg) 4 gånger/dygn, 5 dagar','20 mg/kg (max 800 mg) 4 times/day, 5 days'],
+ morfin:['Morfin (endast vuxna)','Morphine (adults only)','',''],
+ oxa:['Oxazepam (Sobril)','Oxazepam (Sobril)','',''],
 };
+// Rekommenderad dos för vuxna (sv, en)
+const DNA = {
+ pcv_beh:['1,6 g (2 × 800 mg) 3 gånger/dygn, 5-7 dagar','1.6 g (2 × 800 mg) 3 times/day, 5-7 days'],
+ klinda_beh:['150 mg 3 gånger/dygn, 5-7 dagar','150 mg 3 times/day, 5-7 days'],
+ metro_beh:['400 mg 3 gånger/dygn, 5-7 dagar','400 mg 3 times/day, 5-7 days'],
+ amox_prof:['2 g, engångsdos','2 g, single dose'], klinda_prof:['600 mg, engångsdos','600 mg, single dose'],
+ para_std:['500-1000 mg 1-4 gånger/dygn, max 4 g/dygn','500-1000 mg 1-4 times/day, max 4 g/day'],
+ ibu:['200-400 mg 1-4 gånger/dygn, max 1200 mg/dygn','200-400 mg 1-4 times/day, max 1200 mg/day'],
+ napro:['250-500 mg 2 gånger/dygn, max 1000 mg/dygn','250-500 mg 2 times/day, max 1000 mg/day'],
+ morfin:['5-10 mg, kan upprepas 1-3 gånger/dygn','5-10 mg, may be repeated 1-3 times/day'],
+ la_lido:['max 200 mg (7 mg/kg)','max 200 mg (7 mg/kg)'], la_arti:['max 7 mg/kg, högst 500 mg','max 7 mg/kg, at most 500 mg'], la_prilo:['max 300 mg (6 mg/kg)','max 300 mg (6 mg/kg)'],
+ oxa:['10-15 mg minst 1 timme före','10-15 mg at least 1 hour before'],
+ adr:['300 µg i.m.','300 µg i.m.'], deslor:['10 mg','10 mg'], beta:['5 mg (10 tabl à 0,5 mg)','5 mg (10 tabl of 0.5 mg)'],
+ fluko:['100-200 mg 1 gång/dygn, 7-14 dagar','100-200 mg once daily, 7-14 days'],
+ acik_hsv:['200 mg 5 gånger/dygn, 5 dagar','200 mg 5 times/day, 5 days'], valac:['500 mg 2 gånger/dygn, 5-10 dagar','500 mg 2 times/day, 5-10 days'],
+ acik_zos:['800 mg 5 gånger/dygn, minst 7 dagar','800 mg 5 times/day, at least 7 days'],
+};
+const dnRec=(id,ad)=>(ad&&DNA[id]?DNA[id]:[DN[id][2],DN[id][3]])[LI()];
+
+// Interaktioner enligt boken: text (sv, en) och sökord
+const OPI='morfin|morphin|oxikodon|oxycodon|oxynorm|oxycontin|kodein|codein|citodon|panocod|tramadol|tradolan|fentanyl|buprenorfin|buprenorphin|metadon|methadon|ketobemidon|ketogan|hydromorfon|tapentadol|palexia|opioid';
+const COX='warfarin|waran|apixaban|eliquis|edoxaban|lixiana|dabigatran|pradaxa|rivaroxaban|xarelto|ibuprofen|ipren|brufen|naproxen|pronaxen|diklofenak|diclofenac|voltaren|ketoprofen|celecoxib|celebra|etoricoxib|arcoxia|meloxicam|\\basa\\b|acetylsalicyl|aspirin|trombyl|magnecyl|bamyl|tikagrelor|ticagrelor|brilique|klopidogrel|clopidogrel|plavix|prasugrel|efient|ssri|sertralin|zoloft|citalopram|cipramil|escitalopram|cipralex|fluoxetin|fontex|paroxetin|seroxat|fluvoxamin|betablock|metoprolol|seloken|atenolol|propranolol|bisoprolol|ciklosporin|ciclosporin|enalapril|ramipril|lisinopril|kaptopril|captopril|ace-häm|furosemid|furix|bumetanid|hydroklortiazid|bendroflumetiazid|tiazid|thiazid';
+const INTER = {
+ pcv:[['Metotrexat, (probenecid).','Methotrexate, (probenecid).'],'metotrexat|methotrexat|probenecid'],
+ metro:[['Undvik kombination med disulfiram (Antabus), fenobarbital, litium, ciklosporin och warfarin (Waran). Undvik alkohol (antabusliknande effekt).','Avoid combination with disulfiram (Antabus), phenobarbital, lithium, ciclosporin and warfarin (Waran). Avoid alcohol (disulfiram-like effect).'],'disulfiram|antabus|fenobarbital|phenobarbital|litium|lithium|ciklosporin|ciclosporin|cyclosporin|sandimmun|warfarin|waran|alkohol|alcohol'],
+ klinda:[['Undvik kombination med neuromuskulär blockad (muskelrelaxantia).','Avoid combination with neuromuscular blockers (muscle relaxants).'],'muskelrelax|muscle relax|neuromusk|neuromusc|rokuron|rocuron|suxameton|suxamethon|succinyl|vekuron|vecuron|atrakur|atracur'],
+ amox:[['Inga relevanta vid engångsdos.','None relevant for a single dose.'],''],
+ para:[['Probenecid kan kräva dosanpassning. Warfarinets effekt kan förstärkas vid cirka 2 g paracetamol/dygn eller mer i minst 3 dygn.','Probenecid may require dose adjustment. The effect of warfarin may increase with about 2 g paracetamol/day or more for at least 3 days.'],'probenecid|warfarin|waran'],
+ ibu:[['Undvik kombination med antikoagulantia (warfarin, apixaban, edoxaban, dabigatran, rivaroxaban), andra COX-hämmare, ASA, tikagrelor, klopidogrel och prasugrel. SSRI kan öka blödningsrisken. Betablockerare, ciklosporin, ACE-hämmare, loopdiuretika och tiazider kan behöva dosanpassas.','Avoid combination with anticoagulants (warfarin, apixaban, edoxaban, dabigatran, rivaroxaban), other COX inhibitors, ASA, ticagrelor, clopidogrel and prasugrel. SSRIs may increase bleeding risk. Beta blockers, ciclosporin, ACE inhibitors, loop diuretics and thiazides may need dose adjustment.'],COX],
+ lido:[['Dosanpassning kan krävas med icke-selektiva betablockerare, tricykliska antidepressiva, inhalationsanestetika och icke-selektiva MAO-hämmare.','Dose adjustment may be needed with non-selective beta blockers, tricyclic antidepressants, inhalation anaesthetics and non-selective MAO inhibitors.'],'propranolol|sotalol|timolol|labetalol|karvedilol|carvedilol|tricykl|tricycl|amitriptylin|nortriptylin|klomipramin|clomipramin|imipramin|saroten|sensaval|anafranil|sevofluran|desfluran|isofluran|mao-häm|mao inhib|fenelzin|phenelzin|tranylcypromin|isokarboxazid|isocarboxazid|nardil'],
+ prilo:[['Inga kända.','None known.'],''],
+ midaz:[['Opioider: andningsdepression och hypoxi – dosjustering nödvändig. Grapefrukt förlänger effekten. Flukonazol: undvik kombinationen. Flera interaktioner – se Janusmed.','Opioids: respiratory depression and hypoxia – dose adjustment needed. Grapefruit prolongs the effect. Fluconazole: avoid the combination. Many interactions – see Janusmed.'],OPI+'|grapefrukt|grapefruit|flukonazol|fluconazol|diflucan'],
+ oxa:[['Opioider, alkohol.','Opioids, alcohol.'],OPI+'|alkohol|alcohol'],
+ morfin:[['Undvik kombination med barbitursyrederivat. Alkohol ökar risken för andningsdepression. Lugnande medel (t.ex. midazolam, oxazepam) förstärker andningsdepressionen.','Avoid combination with barbiturates. Alcohol increases the risk of respiratory depression. Sedatives (e.g. midazolam, oxazepam) add to respiratory depression.'],'barbit|fenobarbital|phenobarbital|pentobarbital|alkohol|alcohol|midazolam|dormicum|buccolam|oxazepam|sobril|oxascand|diazepam|stesolid'],
+ fluko:[['Stort antal betydelsefulla interaktioner – kontrollera alltid i Janusmed. Kombination med warfarin och midazolam ska undvikas. Dosanpassning krävs vid flera kombinationer.','Many important interactions – always check in Janusmed. Avoid combination with warfarin and midazolam. Dose adjustment needed for several combinations.'],'warfarin|waran|midazolam|dormicum|buccolam'],
+ acik:[['Teofyllin.','Theophylline.'],'teofyllin|theophyllin|theo-dur'],
+ valac:[['Nefrotoxiska läkemedel med försiktighet, särskilt vid nedsatt njurfunktion.','Nephrotoxic drugs with caution, especially in reduced kidney function.'],'ciklosporin|ciclosporin|takrolimus|tacrolimus|gentamicin|tobramycin|vankomycin|vancomycin|amfotericin|amphotericin|nefrotox|nephrotox'],
+ adr:[['Inga angivna i boken.','None given in the book.'],''], deslor:[['Inga angivna i boken.','None given in the book.'],''], beta:[['Inga angivna i boken.','None given in the book.'],''], nyst:[['Inga kända.','None known.'],''],
+};
+INTER.napro=INTER.ibu; INTER.arti=INTER.lido; INTER.midazr=INTER.midaz;
+function interHits(drug,text){const e=INTER[drug];if(!e||!e[1]||!text)return [];const re=new RegExp(e[1],'gi');return [...new Set((text.toLowerCase().match(re)||[]).map(s=>s.trim()))]}
 
 // Doseringsintervall och varningar
 const FQ = {
  x3:['3 gånger/dygn, 5-7 dagar','3 times/day, 5-7 days'], once:['engångsdos 1 timme före ingreppet','single dose 1 hour before the procedure'],
- para:['var 4-6 timme, max 4 gånger/dygn','every 4-6 hours, max 4 times/day'], para_ad:['1-4 gånger/dygn, max 4 g/dygn','1-4 times/day, max 4 g/day'],
- para_hi:['4 gånger/dygn, max 2 dygn','4 times/day, max 2 days'], ibu:['3-4 gånger/dygn','3-4 times/day'], ibu3:['3 gånger/dygn','3 times/day'], x2:['2 gånger/dygn','2 times/day'],
+ para:['var 4-6 timme, max 4 gånger/dygn','every 4-6 hours, max 4 times/day'], para_ad:['1-4 gånger/dygn, max 4 g/dygn (äldre 3 g)','1-4 times/day, max 4 g/day (elderly 3 g)'],
+ para_hi:['4 gånger/dygn, max 2 dygn','4 times/day, max 2 days'], ibu_ad:['1-4 gånger/dygn, max 1200 mg/dygn','1-4 times/day, max 1200 mg/day'], napro_ad:['2 gånger/dygn, max 1000 mg/dygn','2 times/day, max 1000 mg/day'], morf:['kan upprepas 1-3 gånger/dygn','may be repeated 1-3 times/day'], oxa:['minst 1 timme före behandlingen','at least 1 hour before treatment'], ibu:['3-4 gånger/dygn','3-4 times/day'], ibu3:['3 gånger/dygn','3 times/day'], x2:['2 gånger/dygn','2 times/day'],
  midaz:['engångsdos peroralt, 15-20 min före','single oral dose, 15-20 min before'], midazr:['engångsdos rektalt, effekt efter 10-15 min','single rectal dose, effect after 10-15 min'],
  im:['i.m. i låret, kan upprepas efter 5-10 min','i.m. in the thigh, may be repeated after 5-10 min'], one:['engångsdos','single dose'],
  nyst:['4 gånger/dygn i 4-6 veckor','4 times/day for 4-6 weeks'], fluko:['1 gång/dygn, 7-14 dagar','once daily, 7-14 days'],
@@ -294,7 +390,7 @@ const WN = {
  adr20:['Vikten nära gränsen 20 kg.','Weight close to the 20 kg limit.'],
  valac_age:['Valaciklovir först från 12 år: använd aciklovir.','Valaciclovir only from 12 years: use aciclovir.'],
  acik_3m:['Under 3 månader: kontakta läkare.','Under 3 months: contact a doctor.'], zos_2y:['Under 2 år: kontakta läkare.','Under 2 years: contact a doctor.'],
- zos800:['Max 800 mg per dos.','Max 800 mg per dose.'],
+ zos800:['Max 800 mg per dos.','Max 800 mg per dose.'], morf18:['Endast vuxna från 18 år – inte till barn och ungdomar.','Adults from 18 years only – not for children and adolescents.'], para40:['Under 40 kg: viktbaserad dos.','Under 40 kg: weight-based dose.'], la_now:['Ange vikt för maxdos per kg.','Enter weight for the per-kg maximum.'],
 };
 
 // Vad man ska tänka på (per läkemedel)
@@ -315,6 +411,8 @@ const WATCH = {
  fluko:['Många interaktioner – kontrollera i FASS/Janusmed.','Many interactions – check FASS/Janusmed.'],
  acik:['Bäst effekt om behandlingen startar tidigt. Vätska och smärtlindring viktigast.','Works best if started early. Fluids and pain relief matter most.'],
  valac:['Endast från 12 år.','Only from 12 years.'],
+ morfin:['Beroendeframkallande – kortast möjliga tid. Risk för andningsdepression. Äldre: börja med 2,5-5 mg.','Addictive – shortest possible time. Risk of respiratory depression. Elderly: start with 2.5-5 mg.'],
+ oxa:['Dåsighet och yrsel. Försiktighet hos äldre och vid nedsatt lever-/njurfunktion.','Drowsiness and dizziness. Caution in the elderly and in reduced liver/kidney function.'],
 };
 WATCH.arti=WATCH.prilo=WATCH.lido; WATCH.midazr=WATCH.midaz;
 
@@ -325,7 +423,7 @@ const FORMS = {
  klinda:[L('sol',15),S('cap',150),S('cap',300)], metro:[L('susp',40),S('tab',400)],
  amox:[L('susp',50),L('susp',100),S('sach',125),S('tab',375),S('tab',500),S('tab',750),S('tab',1000)],
  para:[L('sol',24),S('odt',250),S('tab',500),S('tab',1000)], ibu:[L('susp',20),L('susp',40),S('tab',200),S('tab',400)],
- napro:[S('tab',250),S('tab',500)], midaz:[L('sol',1)], midazr:[L('rect',3)],
+ napro:[S('tab',250),S('tab',500)], morfin:[S('tab',5),S('tab',10)], oxa:[S('tab',5),S('tab',10),S('tab',15),S('tab',25)], midaz:[L('sol',1)], midazr:[L('rect',3)],
  fluko:[L('susp',10),L('susp',40),S('cap',50),S('cap',100),S('cap',150),S('cap',200)],
  acik:[L('susp',40),L('susp',80),S('tab',200),S('tab',400),S('tab',800)], valac:[S('tab',250),S('tab',500)],
 };
@@ -385,7 +483,29 @@ for(const k of Object.keys(LA))R['la_'+k]=(w,a)=>{
  let mg=d.mgkg*w;if(mg>d.abs){mg=d.abs;r.warn.push(['la_abs',d.abs])}
  r.max=mg;r.ml=mg/d.conc;r.carps=r.ml/d.carp;return r};
 
+// Vuxna (från 12 år) enligt boken
+const fx=(drug,mg,fq,hi)=>()=>({drug,mg,mgHi:hi||null,fq,warn:[]});
+const RA = {
+ pcv_beh:fx('pcv',1600,'x3'), klinda_beh:fx('klinda',150,'x3'), metro_beh:fx('metro',400,'x3'),
+ amox_prof:fx('amox',2000,'once'), klinda_prof:fx('klinda',600,'once'),
+ para_std:w=>{if(w&&w<40){const r=R.para_std(w,null);r.warn.push(['para40']);return r}return {drug:'para',mg:500,mgHi:1000,fq:'para_ad',warn:[]}},
+ ibu:fx('ibu',200,'ibu_ad',400), napro:fx('napro',250,'napro_ad',500), morfin:()=>({drug:'morfin',mg:5,mgHi:10,fq:'morf',warn:[['morf18']]}), oxa:fx('oxa',10,'oxa',15),
+ adr:()=>({drug:'adr',warn:[],fq:'im',fixed:['300 mikrogram (0,3 mg)','300 micrograms (0.3 mg)']}),
+ deslor:()=>R.deslor(null,12), beta:()=>R.beta(null,12), nyst:()=>R.nyst(),
+ fluko:fx('fluko',100,'fluko',200), acik_hsv:()=>R.acik_hsv(null,12), valac:fx('valac',500,'valac'), acik_zos:()=>R.acik_zos(null,12),
+};
+for(const k of Object.keys(LA))RA['la_'+k]=w=>{if(w)return R['la_'+k](w,18);const d=LA[k];return {drug:k,warn:[['la_now']],la:true,max:d.abs,ml:d.abs/d.conc,carps:d.abs/d.conc/d.carp}};
+const RMA={sedering:['Vuxna: oxazepam enligt boken. Följ även regionens rekommendationer.','Adults: oxazepam according to the book. Also follow regional recommendations.']};
+const reasonMsg=(r,ad)=>ad&&RMA[r[0]]?RMA[r[0]][LI()]:r[LI()+3];
+const ruleFn=(id,ad)=>ad?(RA[id]||R[id]):R[id];
+const srcOf=(id,ad)=>ad?(SRCA[id]||SRC[id]):SRC[id];
+// Läkemedel per anledning för barn resp. vuxna
+function drugsFor(r,ad){if(!r)return [];let l=r[5].slice();
+ if(ad){l=l.filter(x=>x!=='para_hog').flatMap(x=>x==='midaz'?['oxa']:x==='midazr'?[]:[x]);if(r[0]==='smarta')l.push('morfin')}
+ return l}
+
 // ===================== Gränssnitt / UI =====================
+let pt='barn';
 let lang='sv';try{lang=localStorage.getItem('dosk_lang2')||'sv'}catch(e){}
 if(!TX[lang])lang='sv';
 const LI=()=>lang==='sv'?0:1;
@@ -405,22 +525,28 @@ function applyLang(){
  for(const b of document.querySelectorAll('.lang button'))b.classList.toggle('on',b.dataset.l===lang);
  $('q').placeholder=t('ai_ph');
  const rv=$('reason').value,dv=$('antibiotic').value,fv=$('formulation').value;
- $('reason').innerHTML=`<option value="">${t('pick_reason')}</option>`+REASONS.map(r=>`<option value="${r[0]}">${r[LI()+1]}</option>`).join('');
- $('reason').value=rv;onReason(dv,fv);
+ $('reason').innerHTML=`<option value="">${t('pick_reason')}</option>`+REASONS.filter(r=>r[0]!=='fistel').map(r=>`<option value="${r[0]}">${r[LI()+1]}</option>`).join('');
+ $('reason').value=rv;setPt(pt,dv,fv);
  if(log.children.length===1&&log.firstChild.dataset.hello)log.firstChild.textContent=t('ai_hello')}
 for(const b of document.querySelectorAll('.lang button'))b.addEventListener('click',()=>{lang=b.dataset.l;try{localStorage.setItem('dosk_lang2',lang)}catch(e){}applyLang()});
 
+function setPt(v,keepDrug,keepForm){pt=v;
+ for(const b of document.querySelectorAll('#pt button'))b.classList.toggle('on',b.dataset.p===pt);
+ $('age-section').style.display=pt==='barn'?'block':'none';
+ document.querySelector('label[for=weight]').textContent=t(pt==='barn'?'l_weight':'l_weight_ad');
+ onReason(keepDrug??$('antibiotic').value,keepForm??$('formulation').value)}
+for(const b of document.querySelectorAll('#pt button'))b.addEventListener('click',()=>setPt(b.dataset.p));
 function onReason(keepDrug,keepForm){
- const r=REASONS.find(x=>x[0]===$('reason').value),msg=$('message'),ab=$('antibiotic');
- ab.innerHTML=`<option value="">${t('pick_drug')}</option>`+(r?r[5]:[]).map(id=>`<option value="${id}">${DN[id][LI()]}</option>`).join('');
- if(keepDrug&&r&&r[5].includes(keepDrug))ab.value=keepDrug;
- if(r){msg.textContent=r[LI()+3];msg.style.display='block'}else msg.style.display='none';
- $('antibiotic-section').classList.toggle('hidden',!r||!r[5].length);
+ const r=REASONS.find(x=>x[0]===$('reason').value),msg=$('message'),ab=$('antibiotic'),list=drugsFor(r,pt==='vuxen');
+ ab.innerHTML=`<option value="">${t('pick_drug')}</option>`+list.map(id=>`<option value="${id}">${DN[id][LI()]}</option>`).join('');
+ if(keepDrug&&list.includes(keepDrug))ab.value=keepDrug;
+ if(r){msg.textContent=reasonMsg(r,pt==='vuxen');msg.style.display='block'}else msg.style.display='none';
+ $('antibiotic-section').classList.toggle('hidden',!r||!list.length);
  onDrug(keepForm)}
 $('reason').addEventListener('change',()=>onReason());
 
 function onDrug(keepForm){
- const id=$('antibiotic').value,fs=$('formulation'),drug=id?R[id](null,null).drug:null;
+ const id=$('antibiotic').value,fs=$('formulation'),drug=id?ruleFn(id,pt==='vuxen')(null,null).drug:null;
  fs.innerHTML=`<option value="">${t('pick_form')}</option>`;
  const forms=drug&&FORMS[drug],la=drug&&LA[drug];
  if(forms)fs.innerHTML+=forms.map((f,i)=>`<option value="${i}">${fname(f)}</option>`).join('');
@@ -429,10 +555,18 @@ function onDrug(keepForm){
  if(keepForm!=null&&[...fs.options].some(o=>o.value===keepForm))fs.value=keepForm;
  $('formulation-section').style.display=forms||la?'block':'none';
  $('dalacin-table').style.display=id==='klinda_beh'?'block':'none';
- $('recommended-dose-mg-kg').value=id?DN[id][LI()+2]:'';
+ $('recommended-dose-mg-kg').value=id?dnRec(id,pt==='vuxen'):'';
  calculateDose()}
 $('antibiotic').addEventListener('change',()=>onDrug());
 ['weight','age'].forEach(x=>$(x).addEventListener('input',calculateDose));
+// Interaktioner
+let interDrug=null;
+function showInter(drug){interDrug=drug;const box=$('inter');box.classList.toggle('hidden',!drug);if(!drug)return;
+ const fr=$('janus');if(!fr.src)fr.src='https://janusmed.se/interaktioner';
+ const e=INTER[drug];$('in-book').textContent=e?`${t('in_book')}: ${e[0][LI()]}`:'';checkMeds()}
+function checkMeds(){const v=$('meds').value.trim(),res=$('in-res');res.className='';res.textContent='';if(!v||!interDrug)return;
+ const h=interHits(interDrug,v);if(h.length){res.className='warn';res.textContent=`${t('in_warn')} ${h.join(', ')} – ${t('in_check')}.`}else{res.className='ok';res.textContent=t('in_ok')}}
+$('meds').addEventListener('input',checkMeds);
 $('formulation').addEventListener('change',calculateDose);
 
 // Dostext för ett resultat; f = vald formulering (eller null)
@@ -447,9 +581,9 @@ function doseText(o,f){
 
 function calculateDose(){
  const id=$('antibiotic').value,out=$('recommended-dose'),wm=$('warning-message');
- out.value='';wm.textContent='';wm.style.display='none';if(!id){showCalcBook(null);return}
- const o=R[id](num($('weight').value),ageNum($('age').value));
- showCalcBook(o.need?null:id);
+ out.value='';wm.textContent='';wm.style.display='none';if(!id){showCalcBook(null);showInter(null);return}
+ const ad=pt==='vuxen',o=ruleFn(id,ad)(num($('weight').value),ad?null:ageNum($('age').value));
+ showCalcBook(o.need?null:id);showInter(o.need?null:o.drug);
  if(o.warn.length){wm.textContent=o.warn.map(wtxt).join(' ');wm.style.display='block'}
  if(o.block){out.value=t('out_block');return}
  if(o.need){out.value=t(o.need==='a'?'out_a':'out_w');return}
@@ -460,9 +594,10 @@ function calculateDose(){
 // ===================== Boken / Book =====================
 // Källsida och markeringar (x, y, bredd, höjd i % av sidan) per regel
 const SRC={"pcv_beh":{"p":28,"b":[[42.72,49.45,26.2,2.14],[42.72,51.21,25.26,2.14],[42.72,52.98,40.26,2.14]]},"metro_beh":{"p":29,"b":[[36.3,53.54,28.5,2.14],[36.3,55.3,40.57,2.14]]},"klinda_beh":{"p":30,"b":[[41.8,61.87,28.5,2.14],[41.8,63.63,28.02,2.14]]},"amox_prof":{"p":38,"b":[[37.78,44.42,50.24,2.14]]},"klinda_prof":{"p":38,"b":[[38.22,86.04,50.06,2.14],[38.22,87.81,50.76,2.14]]},"para_std":{"p":150,"b":[[11.11,28.41,74.88,2.29],[11.11,30.37,75.44,2.29],[11.11,32.33,47.8,2.29]]},"para_hog":{"p":150,"b":[[11.11,36.25,78.98,2.29],[11.11,38.21,75.3,2.29]]},"ibu":{"p":150,"b":[[11.11,71.52,47.14,2.29],[11.11,73.81,75.93,2.29],[11.11,75.76,75.72,2.29],[11.11,77.71,25.48,2.29]]},"napro":{"p":151,"b":[[8.93,7.08,42.73,2.29],[8.93,9.03,51.65,2.29]]},"la_lido":{"p":100,"b":[[37.22,59.9,40.63,2.14],[37.22,68.72,33.9,2.14]]},"la_arti":{"p":101,"b":[[35.37,51.96,44.81,2.02],[35.37,53.62,31.9,2.02],[35.37,58.61,48.14,2.02]]},"la_prilo":{"p":99,"b":[[36.11,53.1,36.6,2.14],[36.11,60.15,33.58,2.14]]},"midaz":{"p":74,"b":[[38.52,69.96,36.3,2.14],[38.52,71.72,33.21,2.14],[38.52,77.01,46.31,2.14]]},"midazr":{"p":75,"b":[[36.15,15.96,49.36,2.14],[36.15,17.73,31.23,2.14],[36.15,23.02,49.4,2.14]]},"adr":{"p":20,"b":[[37.47,42.82,38.76,2.14],[37.47,44.74,48.32,2.14]]},"deslor":{"p":21,"b":[[33.7,30.44,45.34,2.14],[33.7,32.29,19.65,2.14],[33.7,34.14,19.28,2.14]]},"beta":{"p":21,"b":[[33.89,76.26,39.5,2.14],[33.89,78.17,28.45,2.14]]},"nyst":{"p":107,"b":[[35.37,33.59,25.69,2.05],[35.37,35.15,51.64,2.07]]},"fluko":{"p":108,"b":[[38.63,81.38,40.44,2.14]]},"acik_hsv":{"p":118,"b":[[38.52,63.45,34.94,2.14],[38.52,65.21,45.02,2.14]]},"valac":{"p":117,"b":[[36.44,65.46,49.45,2.14]]},"acik_zos":{"p":118,"b":[[38.52,68.74,41.81,2.14],[38.52,70.5,49.32,2.14]]}};
+const SRCA={"pcv_beh":{"p":28,"b":[[42.72,49.45,26.2,2.14],[42.72,51.21,25.26,2.14]]},"metro_beh":{"p":29,"b":[[36.3,53.54,28.5,2.14]]},"klinda_beh":{"p":30,"b":[[41.8,61.87,28.5,2.14]]},"amox_prof":{"p":38,"b":[[44.85,42.66,38.67,2.14]]},"klinda_prof":{"p":38,"b":[[38.22,86.04,50.06,2.14]]},"para_std":{"p":92,"b":[[38.37,68.38,34.75,2.11],[38.37,70.12,46.45,2.14]]},"ibu":{"p":93,"b":[[35.41,73.55,49.73,2.14]]},"napro":{"p":94,"b":[[38.67,32.96,33.14,2.14],[38.67,34.73,23.58,2.14]]},"morfin":{"p":95,"b":[[35.11,55.7,48.95,2.14],[35.11,57.46,33.18,2.14],[35.11,59.23,35.65,2.14]]},"la_lido":{"p":100,"b":[[37.22,59.9,40.63,2.14]]},"la_arti":{"p":101,"b":[[35.37,55.28,44.77,2.02],[35.37,58.61,48.14,2.02]]},"la_prilo":{"p":99,"b":[[36.11,53.1,36.6,2.14]]},"oxa":{"p":75,"b":[[36.24,85.66,52.51,2.14]]},"adr":{"p":20,"b":[[37.47,44.74,48.32,2.14]]},"deslor":{"p":21,"b":[[33.7,30.44,45.34,2.14]]},"beta":{"p":21,"b":[[33.89,76.26,39.5,2.14]]},"nyst":{"p":107,"b":[[35.37,33.59,25.69,2.05],[35.37,35.15,51.64,2.07]]},"fluko":{"p":108,"b":[[38.63,76.09,50.12,2.14]]},"acik_hsv":{"p":118,"b":[[38.52,63.45,34.94,2.14]]},"valac":{"p":117,"b":[[36.44,65.46,49.45,2.14]]},"acik_zos":{"p":118,"b":[[38.52,68.74,41.81,2.14]]}};
 const NPAGES=185;
 const IMG=(n,hi)=>n<1||n>NPAGES?'':`book/${hi?'h':'l'}${String(n).padStart(3,'0')}.jpg`;
-const HI=new Set(Object.values(SRC).map(s=>s.p));
+const HI=new Set([...Object.values(SRC),...Object.values(SRCA)].map(s=>s.p));
 const loaded={};
 function preload(url){if(!url)return Promise.resolve();return loaded[url]||(loaded[url]=new Promise(res=>{const i=new Image();i.onload=i.onerror=()=>res();i.src=url}))}
 const leftOf=n=>n%2?n-1:n; // vänstersida i uppslaget (jämn sida)
@@ -481,7 +616,7 @@ class Book{
   this.el.addEventListener('click',()=>this.zoom());
  }
  set(div,n){const hi=HI.has(n)&&n===this.target;const u=IMG(n,hi||HI.has(n));div.style.backgroundImage=u?`url(${u})`:'none';div.classList.toggle('empty',!u);div.dataset.n=n}
- show(rule){const s=SRC[rule];if(!s)return;this.want=s;if(!this.busy)this.run()}
+ show(s){if(!s)return;this.want=s;if(!this.busy)this.run()}
  async run(){
   this.busy=true;
   while(this.want){
@@ -528,9 +663,9 @@ class Book{
 let calcBook=null,calcTimer=null;
 function showCalcBook(id){
  clearTimeout(calcTimer);
- if(!id||!SRC[id]){$('calc-book').style.display='none';return}
+ const s=id&&srcOf(id,pt==='vuxen');if(!s){$('calc-book').style.display='none';return}
  $('calc-book').style.display='block';
- calcTimer=setTimeout(()=>{if(!calcBook)calcBook=new Book($('calc-book'));calcBook.show(id)},350)}
+ calcTimer=setTimeout(()=>{if(!calcBook)calcBook=new Book($('calc-book'));calcBook.show(s)},350)}
 
 // ===================== Frågehjälp (lokal, utan AI-tjänst) =====================
 const RKEY = [
@@ -551,7 +686,7 @@ const DKEY = [
  ['la_arti',/artika|artica|septocain/], ['la_prilo',/priloka|priloca|citanest/], ['la_lido',/lidoka|lidoca|xylocain/],
  ['midazr',/midazolam\W*(rekt|rect)|rekt\w* midazolam|rectal midazolam/], ['midaz',/midazolam|dormicum|buccolam/],
  ['adr',/adrenalin|epinephrin|epipen|jext/], ['deslor',/deslorat|aerius|antihistamin/], ['beta',/betamet|betapred|kortison|cortison|steroid/],
- ['nyst',/nystatin|mycostatin/], ['fluko',/flukona|flucona|diflucan/], ['valac',/valacik|valacic|valtrex/], ['acik',/acikl|acicl|acycl|zovirax/],
+ ['nyst',/nystatin|mycostatin/], ['morfin',/morfin|morphin/], ['oxa',/oxazepam|sobril|oxascand/], ['fluko',/flukona|flucona|diflucan/], ['valac',/valacik|valacic|valtrex/], ['acik',/acikl|acicl|acycl|zovirax/],
 ];
 const ALLERGY=/(pc|penicillin)[- ]?allerg|allerg\w* (mot |to )?(pc|penicillin)/;
 
@@ -570,25 +705,29 @@ function ruleFor(d,reason){
  if(d==='pcv')return 'pcv_beh'; if(d==='amox')return 'amox_prof';
  if(d==='klinda')return prof?'klinda_prof':'klinda_beh'; if(d==='metro')return 'metro_beh';
  if(d==='acik')return reason==='zoster'?'acik_zos':'acik_hsv';
- return R[d]?d:null}
+ return R[d]||RA[d]?d:null}
 
 function answer(q){
- const p=parseQ(q),out=[];
- if(p.w==null)p.w=num($('weight').value); if(p.a==null)p.a=ageNum($('age').value);
- if(/morfin|morphin|opioid|oxykodon|oxycodon|kodein|codein|tramadol/.test(q.toLowerCase()))return [t('ai_morf'),[]];
+ const p=parseQ(q),out=[],ql=q.toLowerCase();
+ const adKw=/vuxen|vuxna|adult|\bvux/.test(ql),chKw=/barn|child|kid/.test(ql);
+ if(!adKw&&!chKw){if(p.w==null)p.w=num($('weight').value);if(p.a==null&&pt==='barn')p.a=ageNum($('age').value)}
+ const ad=adKw||(!chKw&&(p.a!=null?p.a>=12:pt==='vuxen'));
+ if((!ad||(p.a!=null&&p.a<18))&&/morfin|morphin|opioid|oxykodon|oxycodon|kodein|codein|tramadol/.test(ql))return [t('ai_morf'),[]];
  if(!p.reason&&!p.drugs.length)return [t('ai_none'),[]];
  const R0=REASONS.find(r=>r[0]===p.reason);
- if(R0)out.push(R0[LI()+1]+': '+R0[LI()+3]);
- let rules=(p.drugs.length?p.drugs.map(d=>ruleFor(d,p.reason)).filter(Boolean):(R0?R0[5].slice():[]));
+ if(R0)out.push(R0[LI()+1]+': '+reasonMsg(R0,ad));
+ let rules=(p.drugs.length?p.drugs.map(d=>ruleFor(d,p.reason)).filter(Boolean):drugsFor(R0,ad));
+ if(ad)rules=rules.map(r=>r==='midaz'||r==='midazr'?'oxa':r).filter((r,i,a)=>r!=='para_hog'&&a.indexOf(r)===i);
  if(p.allergy){rules=rules.filter(r=>!/^(pcv|amox)/.test(r));
-  const k=R0&&R0[5].find(r=>r.startsWith('klinda'));if(k&&!rules.includes(k))rules.unshift(k);
+  const k=R0&&drugsFor(R0,ad).find(r=>r.startsWith('klinda'));if(k&&!rules.includes(k))rules.unshift(k);
   out.push(t('ai_allergy'))}
- else if(R0&&!p.drugs.length&&R0[5].some(r=>/^(pcv|amox)/.test(r)))rules=rules.filter(r=>!r.startsWith('klinda'));
- const parts=[];if(p.w)parts.push(fmt(p.w)+' '+t('wt'));if(p.a!=null)parts.push(fmt(r1(p.a))+' '+t('yrs'));
+ else if(R0&&!p.drugs.length&&rules.some(r=>/^(pcv|amox)/.test(r)))rules=rules.filter(r=>!r.startsWith('klinda'));
+ const parts=[];if(ad)parts.push(t('ai_adult'));if(p.w)parts.push(fmt(p.w)+' '+t('wt'));if(p.a!=null)parts.push(fmt(r1(p.a))+' '+t('yrs'));
  if(rules.length&&parts.length)out.push(t('ai_used')+': '+parts.join(', '));
  const seen=new Set(),needRules=[];let needMsg=false;
  for(const id of rules){
-  const o=R[id](p.w,p.a);out.push('');out.push(DN[id][LI()]+' — '+DN[id][LI()+2]);
+  const o=ruleFn(id,ad)(p.w,ad?null:p.a);out.push('');out.push(DN[id][LI()]+' — '+dnRec(id,ad));
+  const ih=interHits(o.drug,ql);if(ih.length)out.push(t('in_warn')+' '+ih.join(', ')+' – '+INTER[o.drug][0][LI()]);
   if(o.warn.length)out.push('⚠ '+o.warn.map(wtxt).join(' '));
   if(o.block)out.push('→ '+t('out_block'));
   else if(o.need){needMsg=true;needRules.push(id)}
@@ -598,16 +737,16 @@ function answer(q){
    for(const f of fs.filter(ok))out.push('   '+fname(f)+': '+doseText(o,f).split(' (')[0])}
   const wk=WATCH[o.drug];if(wk&&!seen.has(o.drug)){seen.add(o.drug);out.push(t('ai_watch')+' '+wk[LI()])}}
  if(needMsg)out.push('',t('ai_need'));
- return [out.join('\n').trim(),rules.filter(r=>SRC[r]&&!(needRules.includes(r)))]}
+ return [out.join('\n').trim(),rules.filter(r=>srcOf(r,ad)&&!(needRules.includes(r))).map(r=>[r,srcOf(r,ad)])]}
 
 function addMsg(cls,text){const el=document.createElement('div');el.className=cls;el.textContent=text;log.appendChild(el);return el}
 function ask(){const q=$('q').value.trim();if(!q)return;addMsg('u',q);$('q').value='';
  const [text,rules]=answer(q),el=addMsg('a',text);
  if(rules.length){const host=document.createElement('div');host.style.background='none';host.style.padding='0';log.appendChild(host);
-  let bk=null;const go=r=>{bk=bk||new Book(host);bk.show(r);chips.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.r===r))};
+  let bk=null;const go=r=>{bk=bk||new Book(host);bk.show(rules.find(x=>x[0]===r)[1]);chips.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.r===r))};
   const chips=document.createElement('div');chips.className='bookchips';chips.style.background='none';chips.style.padding='0';
-  if(rules.length>1)for(const r of rules){const b=document.createElement('button');b.type='button';b.dataset.r=r;b.textContent=DN[r][LI()].split(' – ')[0].split(' (')[0]+' · '+(SRC[r].p-1);b.onclick=()=>go(r);chips.append(b)}
-  host.append(chips);go(rules[0]);host.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  if(rules.length>1)for(const [r,s] of rules){const b=document.createElement('button');b.type='button';b.dataset.r=r;b.textContent=DN[r][LI()].split(' – ')[0].split(' (')[0]+' · '+(s.p-1);b.onclick=()=>go(r);chips.append(b)}
+  host.append(chips);go(rules[0][0]);host.scrollIntoView({block:'nearest',behavior:'smooth'})}
  else el.scrollIntoView({block:'nearest'})}
 $('send').addEventListener('click',ask);
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}});
