@@ -320,7 +320,7 @@ const REASONS = [
  ['replantation','Vid replantation av exartikulerad tand','Replantation of an avulsed tooth','','',['pcv_beh','klinda_beh']],
  ['osteomyelit','Osteomyelit, osteoradionekros och läkemedelsrelaterad osteonekros (MRONJ)','Osteomyelitis, osteoradionecrosis and medication-related osteonecrosis (MRONJ)','Speciella tillstånd som bör behandlas av eller i samråd med specialisttandvård.','Special conditions to be treated by, or in consultation with, specialist dental care.',[]],
  ['ng','Nekrotiserande gingivit','Necrotising gingivitis','Mekanisk rengöring. Metronidazol vid påverkat allmäntillstånd.','Mechanical cleaning. Metronidazole if the general condition is affected.',['metro_beh']],
- ['alveolit','Alveolit (torrt alveol)','Alveolitis (dry socket)','Ingen antibiotika. Spola alveolen och ge smärtlindring.','No antibiotics. Irrigate the socket and give pain relief.',['para_std','ibu']],
+ ['alveolit','Alveolit (torrt alveol)','Alveolitis (dry socket)','Spola ur alveolen med fysiologisk koksaltlösning under lokalbedövning och sug rent. Smärtlindring enligt analgetikatrappan. Tamponad med topikalt bedövningsmedel kan övervägas. Tamponad med antibiotika ska inte användas (risk för resistensutveckling). Systemisk antibiotika endast vid tecken på postoperativ infektion med påverkat allmäntillstånd eller spridning.','Irrigate the socket with saline under local anaesthesia and suction clean. Pain relief according to the analgesic ladder. A dressing with a topical anaesthetic may be considered. Dressings with antibiotics must not be used (risk of resistance). Systemic antibiotics only with signs of postoperative infection with affected general condition or spreading.',['para_std','ibu']],
  ['profylax','Antibiotikaprofylax före ingrepp','Antibiotic prophylaxis before a procedure','Rekommenderas inte rutinmässigt (nationellt kunskapsstöd, godkänt 2026-08-13). Rekommenderas vid: defekt granulocytfunktion, neutropeni < 1,0 × 10⁹/L, antiresorptiv behandling vid cancer (benskadande ingrepp), strålat käkben > 30 Gy, sammanlagd riskviktning ≥ 4; kan övervägas vid riskviktning 3 (t.ex. organ-/benmärgstransplanterad, immunsuppression, svår reumatisk sjukdom). Endokardit: endast efter bedömning av patientens hjärtläkare vid hög risk (t.ex. allvarligt medfött hjärtfel, aortaklaffprotes/TAVI). Inte vid implantat, visdomstandskirurgi, ledprotes, pacemaker m.fl. Engångsdos 60 minuter före ingreppet.','Not recommended routinely (national guideline approved 2026-08-13). Recommended for: defective granulocyte function, neutropenia < 1.0 × 10⁹/L, antiresorptive treatment for cancer (bone-damaging procedures), irradiated jaw bone > 30 Gy, total risk weighting ≥ 4; may be considered at risk weighting 3 (e.g. organ/bone-marrow transplant, immunosuppression, severe rheumatic disease). Endocarditis: only after assessment by the patient’s cardiologist at high risk (e.g. severe congenital heart disease, aortic valve prosthesis/TAVI). Not for implants, wisdom tooth surgery, joint prostheses, pacemakers etc. Single dose 60 minutes before the procedure.',['amox_prof','klinda_prof']],
  ['smarta','Smärta','Pain','Paracetamol i första hand. Ibuprofen vid inflammation; kan kombineras.','Paracetamol first. Ibuprofen if there is inflammation; they can be combined.',['para_std','para_hog','ibu','napro']],
  ['la','Lokalanestesi – maxdos','Local anaesthesia – maximum dose','Maxdos. Doser av flera anestetika adderas.','Maximum dose. Doses of several anaesthetics add up.',['la_lido','la_arti','la_artif','la_prilo']],
@@ -638,7 +638,8 @@ function onReason(keepDrug,keepForm){
  if(keepDrug&&list.includes(keepDrug))ab.value=keepDrug;
  if(r&&reasonMsg(r,pt==='vuxen')){msg.textContent=reasonMsg(r,pt==='vuxen');msg.style.display='block'}else msg.style.display='none';
  $('antibiotic-section').classList.toggle('hidden',!r||!list.length);
- onDrug(keepForm)}
+ onDrug(keepForm);
+ if(r&&!ab.value&&SRC['r_'+r[0]])showCalcBook('r_'+r[0])}
 $('reason').addEventListener('change',()=>onReason());
 function fillReasons(keep){
  const s=SECTIONS.find(x=>x[0]===$('section').value),sel=$('reason');
@@ -843,6 +844,7 @@ Object.assign(SRC,{duraphat:{p:49,b:[[35.8,43.82,47.85,2.8],[35.8,45.61,25.66,2.
 SRCA.lido_pasta={p:103,b:[[35.5,46.08,34.51,2.74],[35.5,47.84,42.81,2.74],[35.5,49.6,44.66,2.74],[35.5,51.37,35.61,2.74]]};
 SRC.la_artif={p:101,b:[[34.87,16.68,45.71,2.62],[34.87,51.66,46.4,2.62],[34.87,54.98,46.36,2.62],[34.87,84.81,30.87,2.97]]};SRCA.la_artif={p:101,b:[[34.87,16.68,45.71,2.62],[34.87,54.98,46.36,2.62],[34.87,84.81,30.87,2.97]]};
 SRC.klorhex02={p:69,b:[[9.1,14.15,35.55,2.74]],b2:[[37.78,50.34,34.63,2.8],[37.78,52.13,50.97,2.74],[37.78,53.9,53.18,2.74]]};SRCA.klorhex02={p:69,b:[[9.1,14.15,35.55,2.74]]};
+SRC.r_alveolit={p:79,b:[[8.34,49.33,69.84,2.89],[8.34,51.27,70.98,2.89],[8.34,53.22,78.19,2.89],[8.34,55.16,80.99,2.89],[8.34,57.4,75.22,2.89],[8.35,59.93,71.47,2.89],[8.35,61.88,72.24,2.89],[8.35,63.82,73.14,2.89],[8.35,65.77,80.15,2.89],[8.35,67.71,34.94,2.89]]};
 SRC.napro_tmd=SRCA.napro_tmd={p:86,b:[[11.16,49.95,75.62,2.29],[11.16,51.91,72.36,2.29],[11.16,53.87,77.26,2.29],[11.16,55.83,24.42,2.29]]};
 const NPAGES=185;
 const IMG=(n,hi)=>n<1||n>NPAGES?'':`book/${hi?'h':'l'}${String(n).padStart(3,'0')}.jpg`;
