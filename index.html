@@ -505,7 +505,7 @@ const RA = {
  amox_prof:fx('amox',2000,'once'), klinda_prof:fx('klinda',600,'once'),
  para_std:w=>{if(w&&w<40){const r=R.para_std(w,null);r.warn.push(['para40']);return r}return {drug:'para',mg:500,mgHi:1000,fq:'para_ad',warn:[]}},
  ibu:fx('ibu',200,'ibu_ad',400), napro:fx('napro',250,'napro_ad',500), morfin:()=>({drug:'morfin',mg:5,mgHi:10,fq:'morf',warn:[['morf18']]}), oxa:fx('oxa',10,'oxa',15), napro_tmd:fx('napro',250,'napro_tmd',500),
- midaz:(w,a)=>{if(!w)return {drug:'midaz',warn:[],need:'w'};const o65=a!=null&&a>=65;return {drug:'midaz',warn:o65?[['midaz65']]:[],fq:'midaz_ad',mg:Math.min((o65?0.1:0.2)*w,o65?9:18)}},
+ midaz:w=>{if(!w)return {drug:'midaz',warn:[],need:'w'};const u=Math.min(0.2*w,18),o=Math.min(0.1*w,9),f=x=>fmt(Math.round(x*10)/10);return {drug:'midaz',warn:[],fq:'midaz_ad',fixed:[`under 65 år: ${f(u)} ml (${f(u)} mg) – 65 år och äldre: ${f(o)} ml (${f(o)} mg)`,`under 65: ${f(u)} ml (${f(u)} mg) – 65 and older: ${f(o)} ml (${f(o)} mg)`]}},
  adr:()=>({drug:'adr',warn:[],fq:'im',fixed:['300 mikrogram (0,3 mg)','300 micrograms (0.3 mg)']}),
  deslor:()=>R.deslor(null,12), beta:()=>R.beta(null,12), nyst:()=>R.nyst(),
  fluko:fx('fluko',100,'fluko',200), acik_hsv:()=>R.acik_hsv(null,12), valac:fx('valac',500,'valac'), acik_zos:()=>R.acik_zos(null,12),
@@ -647,14 +647,14 @@ function showInstr(i){const el=$('instr');if(!i){el.style.display='none';return}
  el.innerHTML='';const h=document.createElement('b');h.textContent=t('instr_h');const m=document.createElement('div');m.textContent=i.main;el.append(h,m);
  if(i.tip){const tp=document.createElement('div');tp.className='tip';tp.textContent=i.tip;el.append(tp)}el.style.display='block'}
 // VGR-tabellen för midazolam
-function showVgr(id,w,a){const el=$('vgr');if(!(id==='midaz'||id==='midazr')){el.style.display='none';return false}
- const ad=pt==='vuxen',o65=ad&&a!=null&&a>=65,rows=[];
+function showVgr(id,w){const el=$('vgr');if(!(id==='midaz'||id==='midazr')){el.style.display='none';return false}
+ const ad=pt==='vuxen';
  const tbl=(title,ws,vol,last,hitCol)=>{const r=Math.floor(w||0);let h=`<h4>${esc(title)}</h4><table><tr><th>${t('vgr_w')}</th><th>${t('vgr_v')}</th></tr>`;
   for(const x of ws){const isLast=x===ws[ws.length-1],hit=hitCol&&w&&(isLast?r>=x:(r>=x&&r<x+(ws[1]-ws[0])));h+=`<tr class="${hit?'hit':''}"><td>${x}${isLast?' '+t('vgr_and'):''}</td><td>${vol(x).toLocaleString(lang==='sv'?'sv-SE':'en-GB',{minimumFractionDigits:1,maximumFractionDigits:1})}</td></tr>`}return h+'</table>'};
  const kids=[...Array(16)].map((_,i)=>10+i),grown=[50,55,60,65,70,75,80,85,90];
  let h=`<h3>${esc(t('vgr_h'))}</h3>`;
  if(!ad){h+=`<p>${esc(t('vgr_child'))}</p><div style="display:flex;gap:16px;flex-wrap:wrap"><div style="flex:1;min-width:220px">`+tbl(t('vgr_oral'),kids,x=>Math.min(0.4*x,10),0,id==='midaz')+`</div><div style="flex:1;min-width:220px">`+tbl(t('vgr_rect'),kids,x=>Math.min(0.3*x,7.5)/3,0,id==='midazr')+'</div></div>'}
- else h+=`<p>${esc(t('vgr_adult'))}</p><div style="display:flex;gap:16px;flex-wrap:wrap"><div style="flex:1;min-width:220px">`+tbl(t('vgr_u65'),grown,x=>Math.min(0.2*x,18),0,!o65)+`</div><div style="flex:1;min-width:220px">`+tbl(t('vgr_o65'),grown,x=>Math.min(0.1*x,9),0,o65)+'</div></div>';
+ else h+=`<p>${esc(t('vgr_adult'))}</p><div style="display:flex;gap:16px;flex-wrap:wrap"><div style="flex:1;min-width:220px">`+tbl(t('vgr_u65'),grown,x=>Math.min(0.2*x,18),0,true)+`</div><div style="flex:1;min-width:220px">`+tbl(t('vgr_o65'),grown,x=>Math.min(0.1*x,9),0,true)+'</div></div>';
  el.innerHTML=h;el.style.display='block';return true}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -663,13 +663,18 @@ const needsW=(id,ad)=>!ad||NEEDW_AD.includes(id);
 function calculateDose(){
  const id=$('antibiotic').value,out=$('recommended-dose'),wm=$('warning-message'),ad=pt==='vuxen';
  out.value='';wm.textContent='';wm.style.display='none';showInstr(null);
+ const isMid=id==='midaz'||id==='midazr';
  $('weight-section').style.display=!id||needsW(id,ad)?'block':'none';
- if(!id){showVgr(null);showInter(null);$('formula-explanation').style.display='none';return}
- const w=num($('weight').value),a=ageNum($('age').value),fs=$('formulation'),hasForms=$('formulation-section').style.display!=='none';
- const miss=[];if(needsW(id,ad)&&!w)miss.push(t('need_w'));if(a==null)miss.push(t('need_a'));if(hasForms&&!fs.value)miss.push(t('need_f'));
- if(miss.length){out.value=t('need')+miss.join(', ');showVgr(null);showInter(null);$('formula-explanation').style.display='none';return}
- const o=ruleFn(id,ad)(w,ad&&id!=='midaz'?null:a);
- if(showVgr(id,w,a))$('calc-book').style.display='none';else{$('calc-book').style.display='block';showCalcBook(o.need?null:id)}
+ $('age-section').style.display=isMid?'none':'block';
+ $('calc-book').style.display=isMid?'none':'block';
+ const w=num($('weight').value),a=isMid?null:ageNum($('age').value);
+ showVgr(id,w);
+ if(!id){showInter(null);$('formula-explanation').style.display='none';return}
+ const fs=$('formulation'),hasForms=$('formulation-section').style.display!=='none';
+ const miss=[];if(needsW(id,ad)&&!w)miss.push(t('need_w'));if(!isMid&&a==null)miss.push(t('need_a'));if(hasForms&&!fs.value)miss.push(t('need_f'));
+ if(miss.length){out.value=t('need')+miss.join(', ');showInter(null);$('formula-explanation').style.display='none';return}
+ const o=ruleFn(id,ad)(w,ad?null:a);
+ if(!isMid)showCalcBook(o.need?null:id);
  showInter(o.need?null:o.drug);
  $('formula-explanation').style.display=!ad&&ABX_CHILD.includes(o.drug)?'block':'none';
  if(o.warn.length){wm.textContent=o.warn.map(wtxt).join(' ');wm.style.display='block'}
