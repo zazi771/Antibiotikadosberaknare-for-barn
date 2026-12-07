@@ -677,7 +677,7 @@ function fillAge(){const s=$('age'),k=s.value,L=pt==='vuxen'?AGES_A:AGES_C;
  s.innerHTML=`<option value="">${t('pick_age')}</option>`+L.map(([v,l,u])=>`<option value="${v}">${l} ${t(u==='m'?'mon':u==='u'?'yr_up':'yr')}</option>`).join('');
  if(L.some(x=>String(x[0])===k))s.value=k;fillWeight()}
 function fillWeight(){const s=$('weight'),k=s.value,ad=pt==='vuxen',a=$('age-section').style.display==='none'?'':$('age').value;
- const [lo,hi]=ad?WR_A:(WR[a]||WR_C);
+ const [lo,hi]=ad?WR_A:$('reason').value==='sedering'?[12,85]:(WR[a]||WR_C);
  s.innerHTML=`<option value="">${t('pick_w')}</option>`+wList(lo,hi).map(x=>`<option value="${x}">${fmt(x)} kg</option>`).join('');
  if(k&&+k>=lo&&+k<=hi)s.value=k}
 $('age').addEventListener('change',()=>{fillWeight();calculateDose()});
@@ -782,23 +782,19 @@ function showVgr(on,id,w){const el=$('vgr');if(!on){el.style.display='none';retu
    if(r>=10){const k=Math.min(r,25)-10;hl.push(P(L?29:213,178.6+k*11.67,L?198:383,190.3+k*11.67))}}
   else{hl.push(P(140,421.3,383,445.5));
    if(r>=50){const i=Math.min(Math.floor((r-50)/5),8);hl.push(P(29,512+i*11.67,198,523.7+i*11.67),P(213,512+i*11.67,383,523.7+i*11.67))}}}
- el.innerHTML=`<h3>${esc(t('vgr_h'))}</h3><p class="small"><a href="book/vgr.pdf" target="_blank" rel="noopener">${esc(t('vgr_pdf'))}</a></p><div class="vdoc"><img src="book/vgr2.jpg" alt="VGR – Sedering med midazolam, sida 2">${hl.map(b=>`<div class="hl on" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%"></div>`).join('')}</div><details><summary>${esc(t('vgr_p1'))}</summary><div class="vdoc"><img src="book/vgr1.jpg" alt="VGR – Sedering med midazolam, sida 1" loading="lazy"></div></details>`;
+ el.innerHTML=`<h3>${esc(t('vgr_h'))}</h3><p class="small"><a href="book/vgr.pdf" target="_blank" rel="noopener">${esc(t('vgr_pdf'))}</a></p><div class="vdoc"><img src="book/vgr2.jpg" alt="VGR – Sedering med midazolam, sida 2">${hl.map(b=>`<div class="hl on" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%"></div>`).join('')}</div>`;
  el.style.display='block';const h=el.querySelector('.hl');if(h&&!slow)setTimeout(()=>h.scrollIntoView({block:'center',behavior:'smooth'}),100)}
 // Region Dalarna (barn): sida 4 = doseringstabell, sida 3 = dosering, tillslag, beredning, övervakning
 function showDal(el,id,w){
  const Q=(H)=>(x0,y0,x1,y1)=>[x0/5.9525-0.3,y0/H*100-0.4,(x1-x0)/5.9525+0.6,(y1-y0)/H*100+0.8];
- const P4=Q(418),P3=Q(650),h4=[],h3=[],mid=id==='midaz'||id==='midazr';
+ const P4=Q(418),h4=[],mid=id==='midaz'||id==='midazr';
  if(mid){const fv=$('formulation').value,col=id==='midaz'?[220.9,313.2]:fv==='1'?[327.3,419]:[433.6,525.9];
   h4.push(P4(59.5,149.5,219.6,161.7),P4(col[0],177.2,col[1],199.9));
-  h3.push(P3(59.5,225.7,497,236.9));
-  if(id==='midaz')h3.push(P3(59.5,271.8,347.6,282.9),P3(59.5,375.3,568.7,386.4));else h3.push(P3(59.5,260.2,423.1,271.4),P3(59.5,340.8,557.4,351.9));
-  h3.push(P3(59.5,455.8,552.4,466.9),P3(59.5,467.3,451.5,478.4));
   if(w){const R=[12,13,14,15,16,17,18,19,20,21,22,23,24,25,30,35,40,45];
-   if(w<12)h3.push(P3(59.5,133.7,474.2,144.9),P3(59.5,145.2,166.8,156.4));
-   else{const i=R.reduce((k,v,j)=>v<=w?j:k,0),y=200.9+12*i;
-    h4.push(P4(65.3,y,79.2,y+11.1),P4(128.8,y,162.2,y+11.1),P4(col[0],y,col[0]+30,y+11.1))}}}
+   const i=R.reduce((k,v,j)=>v<=w?j:k,0),y=200.9+12*i;
+   h4.push(P4(65.3,y,79.2,y+11.1),P4(128.8,y,162.2,y+11.1),P4(col[0],y,col[0]+30,y+11.1))}}
  const box=(src,alt,hl)=>`<div class="vdoc"><img src="${src}" alt="${alt}">${hl.map(b=>`<div class="hl on" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%"></div>`).join('')}</div>`;
- el.innerHTML=`<h3>${esc(t('dal_h'))}</h3><p class="small"><a href="book/dalarna.pdf" target="_blank" rel="noopener">${esc(t('vgr_pdf'))}</a></p>`+box('book/dal4.jpg','Region Dalarna – doseringstabell midazolam',h4)+box('book/dal3.jpg','Region Dalarna – dosering, tillslag, beredning, övervakning',h3);
+ el.innerHTML=`<h3>${esc(t('dal_h'))}</h3><p class="small"><a href="book/dalarna.pdf" target="_blank" rel="noopener">${esc(t('vgr_pdf'))}</a></p>`+box('book/dal4.jpg','Region Dalarna – doseringstabell midazolam',h4);
  el.style.display='block';const h=el.querySelector('.hl');if(h&&!slow)setTimeout(()=>h.scrollIntoView({block:'center',behavior:'smooth'}),100)}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
