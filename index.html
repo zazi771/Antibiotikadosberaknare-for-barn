@@ -243,7 +243,7 @@ sv: {
  d_p4:'Det är viktigt att notera att tabellen ger en standardiserad dosering som kan vara lättare att följa i praktiken, medan den generella rekommendationen ger en mer exakt beräkning baserad på barnets specifika vikt.',
  d_p5:'För säker användning bör läkare och vårdgivare alltid följa de officiella riktlinjerna och använda sitt kliniska omdöme för att anpassa doseringen till den enskilda patientens behov och omständigheter.',
  book_cap:'Källa: Tandvårdens läkemedel 2024–2025, sidan {0} – klicka för att förstora', book_idle:'Tandvårdens läkemedel 2024–2025 – boken slås upp på rätt sida när en dos visas.',
- pr_tab:['tablett','tabletter'], pr_cap:['kapsel','kapslar'], pr_odt:['tablett','tabletter'], pr_low:'för låg dos för tablett – välj flytande beredning', pr_dev:'avviker {0} %', pr_sach:(w,ml)=>`${w?w+(w>1?' dospåsar':' dospåse')+' + ':''}${ml} ml av 1 dospåse löst i 5 ml vatten (resten kasseras)`, pr_sachw:n=>`${n} ${n>1?'dospåsar':'dospåse'}`, ai_h:'Ställ en fråga', ai_send:'Skicka', ai_ph:'T.ex. abscess, 16 kg, 4 år, PC-allergi',
+ pr_tab:['tablett','tabletter'], pr_cap:['kapsel','kapslar'], pr_odt:['tablett','tabletter'], pr_low:'för låg dos för tablett – välj flytande beredning', pr_dev:'avviker {0} %', pr_sach:ml=>`${ml} ml av 1 dospåse löst i 5 ml vatten (resten kasseras)`, pr_many:'Dospåsar passar inte för den här dosen – välj mixtur eller tabletter.', pr_sachw:n=>`${n} ${n>1?'dospåsar':'dospåse'}`, ai_h:'Ställ en fråga', ai_send:'Skicka', ai_ph:'T.ex. abscess, 16 kg, 4 år, PC-allergi',
  ai_hello:'Skriv tillstånd eller läkemedel, vikt och ålder, t.ex. "abscess 16 kg 4 år pc-allergi" eller "ibuprofen 12 kg 2 år". Svaret räknas fram här i sidan med samma regler som kalkylatorn – ingen AI-tjänst, ingen token.',
  ai_none:'Jag hittade inget tillstånd eller läkemedel i frågan. Prova t.ex.: abscess, perikoronit, profylax, smärta, bedövning, sedering, anafylaxi, candida, herpes, bältros – eller ett läkemedelsnamn (penicillin, klindamycin, paracetamol, ibuprofen, artikain …).',
  ai_need:'Ange vikt (kg) och/eller ålder (år) för att få en dos.', ai_watch:'Tänk på:', ai_allergy:'PC-allergi: penicillin/amoxicillin borttagna.', ai_used:'Använder',
@@ -282,7 +282,7 @@ en: {
  d_p4:'Note that the table gives a standardised dose that may be easier to follow in practice, while the general recommendation gives a more exact calculation based on the child’s actual weight.',
  d_p5:'For safe use, physicians and caregivers should always follow the official guidelines and use their clinical judgement to adapt the dose to the individual patient’s needs and circumstances.',
  book_cap:'Source: Tandvårdens läkemedel 2024–2025, page {0} – click to enlarge', book_idle:'Tandvårdens läkemedel 2024–2025 – the book opens at the right page when a dose is shown.',
- pr_tab:['tablet','tablets'], pr_cap:['capsule','capsules'], pr_odt:['tablet','tablets'], pr_low:'dose too low for a tablet – choose a liquid formulation', pr_dev:'differs by {0} %', pr_sach:(w,ml)=>`${w?w+(w>1?' sachets':' sachet')+' + ':''}${ml} ml of 1 sachet dissolved in 5 ml water (discard the rest)`, pr_sachw:n=>`${n} ${n>1?'sachets':'sachet'}`, ai_h:'Ask a question', ai_send:'Send', ai_ph:'E.g. abscess, 16 kg, 4 years, penicillin allergy',
+ pr_tab:['tablet','tablets'], pr_cap:['capsule','capsules'], pr_odt:['tablet','tablets'], pr_low:'dose too low for a tablet – choose a liquid formulation', pr_dev:'differs by {0} %', pr_sach:ml=>`${ml} ml of 1 sachet dissolved in 5 ml water (discard the rest)`, pr_many:'Sachets do not suit this dose – choose a suspension or tablets.', pr_sachw:n=>`${n} ${n>1?'sachets':'sachet'}`, ai_h:'Ask a question', ai_send:'Send', ai_ph:'E.g. abscess, 16 kg, 4 years, penicillin allergy',
  ai_hello:'Type a condition or drug, weight and age, e.g. "abscess 16 kg 4 years penicillin allergy" or "ibuprofen 12 kg 2 years". The answer is worked out here in the page with the same rules as the calculator – no AI service, no token.',
  ai_none:'I found no condition or drug in the question. Try e.g.: abscess, pericoronitis, prophylaxis, pain, anaesthesia, sedation, anaphylaxis, candida, herpes, shingles – or a drug name (penicillin, clindamycin, paracetamol, ibuprofen, articaine …).',
  ai_need:'Give weight (kg) and/or age (years) to get a dose.', ai_watch:'Watch out for:', ai_allergy:'Penicillin allergy: penicillin/amoxicillin removed.', ai_used:'Using',
@@ -597,7 +597,7 @@ function doseText(o,f){
  const mg=o.mgHi?`${fmt(r1(o.mg))}-${fmt(r1(o.mgHi))} mg`:`${fmt(r1(o.mg))} mg`;
  if(!f)return `${mg}, ${fq}`;
  const amt=x=>f.liq?fmt(Math.round(x/f.c*100)/100):fmt(Math.round(x/f.s*10)/10);
- const hiA=(o.mgHi||o.mg)/f.s;
+ const hiA=Math.round((o.mgHi||o.mg)/f.s*10)/10;
  return `${o.mgHi?amt(o.mg)+'-'+amt(o.mgHi):amt(o.mg)} ${f.liq?'ml':t('unit')[f.t][hiA>1?1:0]+' '+t('of')+' '+f.s+' mg'} (${mg}), ${fq}`}
 
 // Praktisk mängd: tabletter i halvor, kapslar/munsönderfallande hela, dospåsar lösta i 5 ml vatten
@@ -605,9 +605,11 @@ const frac=n=>{const w=Math.floor(n),h=n-w>0.25;return (w?String(w):'')+(h?'½':
 function practical(o,f){
  if(!f||f.liq||o.mg==null)return '';
  const lo=o.mg,hi=o.mgHi||o.mg,mid=(lo+hi)/2;
- if(f.t==='sach'){const pieces=lo/f.s,piecesHi=hi/f.s,whole=Math.round(mid/f.s);
-  if(whole>=1&&whole>=pieces-0.05&&whole<=piecesHi+0.05)return '≈ '+t('pr_sachw')(whole);
-  const w=Math.floor(mid/f.s),ml=Math.round((mid-w*f.s)/(f.s/5)*2)/2;return '≈ '+t('pr_sach')(w,fmt(ml))}
+ if(f.t==='sach'){const whole=Math.round(mid/f.s);
+  if(whole>4)return '– '+t('pr_many');
+  if(whole>=1&&whole*f.s>=lo*0.9-1e-9&&whole*f.s<=hi*1.1+1e-9)return '≈ '+t('pr_sachw')(whole);
+  if(mid<f.s){const ml=Math.round(mid/(f.s/5)*2)/2;return '≈ '+t('pr_sach')(fmt(ml))}
+  return '– '+t('pr_many')}
  const st=f.t==='tab'?0.5:1;let best=null;
  for(let n=st;n<=hi/f.s+st;n+=st){const mg=n*f.s,inR=mg>=lo-1e-9&&mg<=hi+1e-9,d=inR?Math.abs(mg-mid):Math.min(Math.abs(mg-lo),Math.abs(mg-hi))/(mg<lo?lo:hi);const whole=n%1===0;if(!best||(inR&&!best.inR)||(inR&&best.inR&&whole&&!best.whole)||(inR===best.inR&&whole===best.whole&&d<best.d)||(!inR&&!best.inR&&d<best.d))best={n,mg,inR,d,whole}}
  if(!best||best.mg>hi*1.25)return '– '+t('pr_low');
@@ -618,23 +620,23 @@ const ABX_CHILD=['pcv','klinda','metro','amox'];
 // Patientinstruktion: en tydlig mening per tillfälle
 // Doseringsanvisning för receptet: {c} ersätts med valet (behandlingstid/antal gånger)
 const DUR=(u,ns)=>({l:'rx_dur',o:ns.map(n=>u==='w'?[`i ${n} veckor`,`for ${n} weeks`]:[`i ${n} dagar`,`for ${n} days`])});
-const IQ={x3:{f:['3 gånger dagligen {c}','3 times daily {c}'],c:DUR('d',[5,6,7])},
- once:{f:['som engångsdos 1 timme före tandbehandlingen','as a single dose 1 hour before the dental treatment']},
+const IQ={x3:{f:['3 gånger dagligen (var 8:e timme) {c}','3 times daily (every 8 hours) {c}'],c:DUR('d',[5,6,7])},
+ once:{pre:['Engångsdos 1 timme före tandbehandlingen:','Single dose 1 hour before the dental treatment:'],f:['– tas en enda gång','– taken once only']},
  para:{f:['vid behov, högst 4 gånger per dygn, minst 4 timmar mellan doserna','as needed, at most 4 times daily, at least 4 hours between doses']},
  para_ad:{f:['vid behov, högst 4 gånger per dygn, minst 4 timmar mellan doserna','as needed, at most 4 times daily, at least 4 hours between doses']},
  para_hi:{f:['4 gånger dagligen (var 6:e timme) i högst 2 dygn','4 times daily (every 6 hours) for at most 2 days']},
- ibu:{f:['{c} i samband med måltid','{c} with a meal'],c:{l:'rx_freq',o:[['3 gånger dagligen','3 times daily'],['4 gånger dagligen','4 times daily']]}},
- ibu3:{f:['3 gånger dagligen i samband med måltid','3 times daily with a meal']},
- ibu_ad:{f:mg=>{const n=Math.max(1,Math.min(4,Math.floor(1200/mg+1e-9)));return [`vid behov, högst ${n} ${n>1?'gånger':'gång'} per dygn, i samband med måltid`,`as needed, at most ${n} ${n>1?'times':'time'} daily, with a meal`]}},
- x2:{f:['2 gånger dagligen','2 times daily']}, napro_ad:{f:['2 gånger dagligen','2 times daily']},
- napro_tmd:{f:['2 gånger dagligen {c}','2 times daily {c}'],c:DUR('w',[2,3,4])},
- morf:{f:['vid svår smärta, högst 3 gånger per dygn','for severe pain, at most 3 times daily']},
- fluko:{f:['1 gång dagligen {c}','once daily {c}'],c:DUR('d',[7,10,14])},
+ ibu:{f:['{c} i samband med måltid','{c} with a meal'],c:{l:'rx_freq',o:[['3 gånger dagligen (var 8:e timme)','3 times daily (every 8 hours)'],['4 gånger dagligen (var 6:e timme)','4 times daily (every 6 hours)']]}},
+ ibu3:{f:['3 gånger dagligen (var 8:e timme) i samband med måltid','3 times daily (every 8 hours) with a meal']},
+ ibu_ad:{f:mg=>{const n=Math.max(1,Math.min(4,Math.floor(1200/mg+1e-9)));return [`vid behov, högst ${n} ${n>1?'gånger':'gång'} per dygn, minst 6 timmar mellan doserna, i samband med måltid`,`as needed, at most ${n} ${n>1?'times':'time'} daily, at least 6 hours between doses, with a meal`]}},
+ x2:{f:['2 gånger dagligen (var 12:e timme)','2 times daily (every 12 hours)']}, napro_ad:{f:['2 gånger dagligen (var 12:e timme)','2 times daily (every 12 hours)']},
+ napro_tmd:{f:['2 gånger dagligen (var 12:e timme) {c}','2 times daily (every 12 hours) {c}'],c:DUR('w',[2,3,4])},
+ morf:{f:['vid svår smärta, högst 3 gånger per dygn, minst 4 timmar mellan doserna','for severe pain, at most 3 times daily, at least 4 hours between doses']},
+ fluko:{f:['1 gång dagligen (var 24:e timme) {c}','once daily (every 24 hours) {c}'],c:DUR('d',[7,10,14])},
  nyst:{f:['4 gånger dagligen efter måltid {c}. Skölj runt i munnen och svälj','4 times daily after meals {c}. Rinse around the mouth and swallow'],c:DUR('w',[4,5,6])},
  ac_s:{f:['5 gånger dagligen (var 4:e timme under vaken tid) {c}','5 times daily (every 4 hours while awake) {c}'],c:DUR('d',[5,7,10])},
  ac_b:{f:['5 gånger dagligen (var 4:e timme under vaken tid) i 5 dagar','5 times daily (every 4 hours while awake) for 5 days']},
- valac:{f:['2 gånger dagligen {c}','2 times daily {c}'],c:DUR('d',[5,7,10])}, zos:{f:['4 gånger dagligen i 5 dagar','4 times daily for 5 days']},
- zos_ad:{f:['5 gånger dagligen {c}','5 times daily {c}'],c:DUR('d',[7,10,14])}};
+ valac:{f:['2 gånger dagligen (var 12:e timme) {c}','2 times daily (every 12 hours) {c}'],c:DUR('d',[5,7,10])}, zos:{f:['4 gånger dagligen (var 6:e timme) i 5 dagar','4 times daily (every 6 hours) for 5 days']},
+ zos_ad:{f:['5 gånger dagligen (var 4:e timme under vaken tid) {c}','5 times daily (every 4 hours while awake) {c}'],c:DUR('d',[7,10,14])}};
 const rxSel={};
 // Välj en mängd inom dosintervallet som går att mäta: steg efter sprutans gradering
 function pickMl(lo,hi){const st=hi<5?0.1:0.5,mid=(lo+hi)/2;let v=Math.round(mid/st)*st;
@@ -644,12 +646,12 @@ function instruction(o,f){
  let amt,mgDose;
  if(f.liq){const ml=pickMl(o.mg/f.c,(o.mgHi||o.mg)/f.c);amt=`${fmt(ml)} ml`;mgDose=ml*f.c}
  else{const pr=practical(o,f);
-  if(f.t==='sach'){amt=pr.slice(2);mgDose=(o.mg+(o.mgHi||o.mg))/2}
+  if(f.t==='sach'){if(!pr.startsWith('≈'))return {err:pr.slice(2)};amt=pr.slice(2);mgDose=(o.mg+(o.mgHi||o.mg))/2}
   else{if(!pr.startsWith('≈')||/avviker|differs/.test(pr))return {err:t('instr_notab')};
    const m=pr.match(/^≈ (\S+) (\S+) \((\S+) mg\)/);amt=`${m[1]} ${m[2]}`;mgDose=parseFloat(m[3].replace(',','.'))}}
  const ft=(typeof iq.f==='function'?iq.f(mgDose):iq.f)[LI()];
- return {amt,ft,c:iq.c,key:o.fq}}
-function rxText(i){let s=`${i.amt} ${i.ft}`;if(i.c){const k=rxSel[i.key];s=s.replace('{c}',k==null?'…':i.c.o[k][LI()])}
+ return {amt,ft,pre:iq.pre&&iq.pre[LI()],c:iq.c,key:o.fq}}
+function rxText(i){let s=i.pre?`${i.pre} ${i.amt} ${i.ft}`:`${i.amt} ${i.ft}`;if(i.c){const k=rxSel[i.key];s=s.replace('{c}',k==null?'…':i.c.o[k][LI()])}
  s=s.replace(/\s+/g,' ').trim();return s.charAt(0).toUpperCase()+s.slice(1)+'.'}
 function showInstr(i){const el=$('instr');if(!i){el.style.display='none';return}
  el.innerHTML='';const h=document.createElement('b');h.textContent=t('instr_h');el.append(h);
