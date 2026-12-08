@@ -1830,14 +1830,18 @@ function dropPills(){const st=$('pill').querySelector('.pstage');if(!st||!pill)r
   const o={duration:RM.matches?1:900,delay:RM.matches?0:i*170,fill:'both',easing:'linear'};
   im.animate([{transform:`translate(${dx}px,${dy}px) rotate(${rot}deg) scale(.9)`,offset:0},{transform:`translate(${dx*0.45}px,${dy-0.06*H}px) rotate(${rot*0.5}deg)`,offset:0.35},{transform:`translate(0,0) rotate(0)`,offset:0.72,easing:'ease-out'},{transform:`translate(${-0.006*W}px,${-0.03*H}px) rotate(-8deg)`,offset:0.85},{transform:'translate(0,0) rotate(0)',offset:1}],o);
   sh.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.4)'},{opacity:0,offset:0.4},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:0.72},{opacity:1,transform:'translate(-50%,-50%) scale(1)'}],o)})}
-function seqFx(){const vh=innerHeight,bottom=innerHeight+scrollY>=document.documentElement.scrollHeight-4;
- for(const [st,seq,pre,N] of [[pill,'pill','book/pill/b',()=>BOT3D.n],[sach,'pill','book/sach/s',()=>SACH3D.n],[mix,'prep','book/mix/m',()=>MIX3D.n]]){if(!st)continue;
+// Bildsekvenser (tabletter, dospåse, mixtur): startar av sig själv när rutan syns, tryck för att spela igen
+let seqRaf=0;
+function seqFx(){const vh=innerHeight,now=performance.now();let more=false;
+ for(const [st,seq,pre,N,dur] of [[pill,'pill','book/pill/b',()=>BOT3D.n,2600],[sach,'pill','book/sach/s',()=>SACH3D.n,3200],[mix,'prep','book/mix/m',()=>MIX3D.n,4200]]){if(!st)continue;
   const box=$(seq).querySelector('.seq');if(!box)continue;const r=box.getBoundingClientRect();
-  let q=RM.matches?1:clamp01((vh*0.92-r.top)/(vh*0.5));
-  if(!RM.matches&&bottom&&q<1&&r.top<vh*0.9){if(!st.t0)st.t0=performance.now();q=Math.max(q,clamp01((performance.now()-st.t0)/2400));if(q<1)requestAnimationFrame(seqFx)}
+  if(!box.dataset.rp){box.dataset.rp=1;box.style.cursor='pointer';box.addEventListener('click',()=>{if(st.t0){st.t0=performance.now();seqFx()}})}
+  if(!st.t0&&r.height&&r.top<vh*0.85&&r.bottom>vh*0.12)st.t0=now;
+  const q=RM.matches?1:st.t0?clamp01((now-st.t0)/dur):0;if(st.t0&&q<1)more=true;
   const e=q*q*(3-2*q),n=N(),i=Math.round(e*(n-1));
   if(i!==st.i){st.i=i;box.querySelector('img').src=`${pre}${String(i).padStart(2,'0')}.webp`}
-  if(st===pill){if(i>=n-1&&!pill.dropped)dropPills();if(i<n*0.6&&pill.dropped){pill.dropped=false;box.querySelectorAll('.pl').forEach(x=>x.remove())}}}}
+  if(st===pill){if(i>=n-1&&!pill.dropped)dropPills();if(i<n*0.6&&pill.dropped){pill.dropped=false;box.querySelectorAll('.pl').forEach(x=>x.remove())}}}
+ if(more&&!seqRaf)seqRaf=requestAnimationFrame(()=>{seqRaf=0;seqFx()})}
 let fxq=false;
 function scrollFx(){if(fxq)return;fxq=true;requestAnimationFrame(()=>{fxq=false;syrFx();seqFx()})}
 addEventListener('scroll',scrollFx,{passive:true});addEventListener('resize',scrollFx);
