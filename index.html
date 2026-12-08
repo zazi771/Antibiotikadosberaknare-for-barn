@@ -34,7 +34,13 @@
         .bgrp { flex-basis: 100%; font-weight: bold; margin-top: 4px; }
         .bchip { width: auto; padding: 6px 10px; border: 1px solid #bbb; border-radius: 16px; background: #fff; color: #1a1a1a; cursor: pointer; font: inherit; font-size: 14px; }
         .bchip.on { background: #333; color: #fff; border-color: #333; }
-        #bl-inr input { width: 5em; padding: 4px; }
+        .btabs { display: flex; gap: 6px; margin-bottom: 8px; }
+        .btab { width: auto; flex: 1; padding: 8px; border: 1px solid #333; border-radius: 5px; background: #fff; color: #333; cursor: pointer; font: inherit; }
+        .btab.on { background: #333; color: #fff; }
+        #bl-txt { width: 100%; box-sizing: border-box; padding: 8px; font: inherit; font-size: 16px; border: 1px solid #bbb; border-radius: 5px; }
+        .brec { font-size: 14px; margin: 6px 0; } .bfix { color: #666; } .bunk { color: #a00; }
+        .bleed .bl { margin-top: 10px; }
+        #bl-inr { display: block; margin-top: 10px; font-weight: bold; } #bl-inr.hidden { display: none; } #bl-inr select { width: auto; padding: 6px; font: inherit; margin-left: 6px; }
         .emerg { white-space: normal; margin-top: 10px; border-top: 1px solid #e6d98a; padding-top: 6px; }
         .em { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px dashed #e6d98a; }
         .em-img { flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px; background: #fff; border-radius: 6px; padding: 4px; }
@@ -75,6 +81,10 @@
         #vgr details { margin-top: 10px; }
         .seg button { flex: 1; padding: 6px; cursor: pointer; background: #fff; border: 1px solid #ccc; }
         .seg button.on { background: #333; color: #fff; border-color: #333; }
+        #pt button { display: flex; align-items: center; justify-content: center; gap: 8px; }
+        #pt button::before { content: ""; width: 30px; height: 30px; flex: none; border-radius: 50%; background: #fff center / 24px no-repeat; }
+        #pt button[data-p=barn]::before { background-image: url(book/ic_barn.png); }
+        #pt button[data-p=vuxen]::before { background-image: url(book/ic_vuxen.png); }
         #inter { margin-top: 14px; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
         #inter summary { font-weight: bold; }
         #in-res { padding: 8px; margin-top: 6px; display: none; }
@@ -722,51 +732,75 @@ const PREG={
 PREG.midazr=PREG.midaz;
 
 // Blödningsrisk: röd = remiss/kontakt, gul = allmäntandvård med lokal hemostas (1177 2025-11-07, RMR VGR juni 2026)
-// Riskkalkylator: m = antitrombotiskt läkemedel (två eller fler → hög risk), w = warfarin (INR), x = sjukdom/anamnes (hög risk), s = liten tilläggsrisk, big = större ingrepp
+// Riskkalkylator: a = antikoagulantia, p = trombocythämmare, s = liten tilläggsrisk, x = sjukdom (hög risk)
+// Regler: sjukdom → rött; antikoagulantia + trombocythämmare, eller två trombocythämmare/antikoagulantia → rött; ett läkemedel → gult; endast SSRI → grönt
 const BITEMS=[
  ['g',['Antikoagulantia','Anticoagulants']],
- ['warf','w',['Waran (warfarin)','Waran (warfarin)']],
- ['apix','m',['Eliquis (apixaban)','Eliquis (apixaban)']],
- ['riva','m',['Xarelto (rivaroxaban)','Xarelto (rivaroxaban)']],
- ['edox','m',['Lixiana (edoxaban)','Lixiana (edoxaban)']],
- ['dabi','m',['Pradaxa (dabigatran)','Pradaxa (dabigatran)']],
- ['lmh','m',['Fragmin/Klexane/Innohep (heparin-sprutor)','Fragmin/Klexane/Innohep (heparin injections)']],
+ ['warf','a',['Waran (warfarin)','Waran (warfarin)'],['waran','warfarin']],
+ ['apix','a',['Eliquis (apixaban)','Eliquis (apixaban)'],['eliquis','apixaban']],
+ ['riva','a',['Xarelto (rivaroxaban)','Xarelto (rivaroxaban)'],['xarelto','rivaroxaban']],
+ ['edox','a',['Lixiana (edoxaban)','Lixiana (edoxaban)'],['lixiana','edoxaban']],
+ ['dabi','a',['Pradaxa (dabigatran)','Pradaxa (dabigatran)'],['pradaxa','dabigatran']],
+ ['lmh','a',['Fragmin/Klexane/Innohep (heparin-sprutor)','Fragmin/Klexane/Innohep (heparin injections)'],['fragmin','dalteparin','klexane','enoxaparin','innohep','tinzaparin','heparin','lmh']],
  ['g',['Trombocythämmare','Antiplatelet drugs']],
- ['asa','m',['Trombyl (ASA lågdos)','Trombyl (low-dose aspirin)']],
- ['klop','m',['Plavix (klopidogrel)','Plavix (clopidogrel)']],
- ['tika','m',['Brilique (tikagrelor)','Brilique (ticagrelor)']],
- ['pras','m',['Efient (prasugrel)','Efient (prasugrel)']],
- ['dipy','m',['Persantin (dipyridamol)','Persantin (dipyridamole)']],
- ['nsaid','m',['NSAID eller ASA i smärtstillande dos','NSAID or aspirin at analgesic dose']],
- ['g',['Övrigt','Other']],
- ['ssri','s',['SSRI','SSRI']],
- ['nat','s',['Omega-3, ginkgo, vitlök, johannesört','Omega-3, ginkgo, garlic, St John’s wort']],
- ['lever','x',['Grav lever- eller njursvikt','Severe liver or kidney failure']],
- ['blod','x',['Blödarsjuka (hemofili, von Willebrand)','Bleeding disorder (haemophilia, von Willebrand)']],
- ['trc','x',['Lågt trombocytantal / högdos cytostatika','Low platelet count / high-dose cytostatics']],
- ['prev','x',['Tidigare blödning efter tandvård','Previous bleeding after dental treatment']],
- ['big','big',['Större ingrepp: visdomstand, flera extraktioner, implantat','Larger surgery: wisdom tooth, multiple extractions, implants']]];
-const bsel=new Set();let binr='';
-function bleedEval(){const L=LI(),it=BITEMS.filter(x=>x[0]!=='g'&&bsel.has(x[0])),nm=x=>x[2][L].replace(/ \(.*$/,''),why=[];
- const anti=it.filter(x=>x[1]==='m'||x[1]==='w'),sev=it.filter(x=>x[1]==='x'),big=bsel.has('big'),warf=bsel.has('warf'),inr=parseFloat(String(binr).replace(',','.'));
+ ['asa','p',['Trombyl (ASA lågdos)','Trombyl (low-dose aspirin)'],['trombyl','asa','acetylsalicylsyra','aspirin','magnecyl']],
+ ['klop','p',['Plavix (klopidogrel)','Plavix (clopidogrel)'],['plavix','klopidogrel','clopidogrel']],
+ ['tika','p',['Brilique (tikagrelor)','Brilique (ticagrelor)'],['brilique','tikagrelor','ticagrelor']],
+ ['pras','p',['Efient (prasugrel)','Efient (prasugrel)'],['efient','prasugrel']],
+ ['dipy','p',['Persantin (dipyridamol)','Persantin (dipyridamole)'],['persantin','dipyridamol','dipyridamole']],
+ ['g',['Övriga läkemedel','Other medicines']],
+ ['ssri','s',['SSRI (t.ex. sertralin, citalopram)','SSRI (e.g. sertraline, citalopram)'],['ssri','sertralin','sertraline','zoloft','citalopram','cipramil','escitalopram','cipralex','fluoxetin','fluoxetine','fontex','paroxetin','paroxetine','seroxat','fluvoxamin']],
+ ['g',['Sjukdomar','Diseases']],
+ ['lever','x',['Grav leversvikt / levercirros','Severe liver failure / cirrhosis'],['leversvikt','levercirros','cirros','cirrhosis','leversjukdom']],
+ ['njur','x',['Grav njursvikt / dialys','Severe kidney failure / dialysis'],['njursvikt','dialys','dialysis','njursjukdom']],
+ ['blod','x',['Blödarsjuka (hemofili, von Willebrand)','Bleeding disorder (haemophilia, von Willebrand)'],['blödarsjuka','hemofili','haemophilia','hemophilia','willebrand','blödningssjukdom']],
+ ['trc','x',['Lågt trombocytantal / cytostatikabehandling','Low platelet count / chemotherapy'],['trombocytopeni','thrombocytopenia','cytostatika','cellgifter','cellgift','cytostatikabehandling','kemoterapi','cytostatic']]];
+const bsel=new Set();let bmode='sel',btxt='',binr='';
+// Rättstavning: närmaste namn med Levenshtein-avstånd
+function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;
+ for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+const BSTOP=['dagligen','gånger','gang','tablett','tabletter','morgon','morgonen','kvällen','kväll','behov','vid','samt','patienten','patient','äter','dygnet','daily','times','tablets','morning','evening','needed','takes','sedan','tidigare','också']
+function bleedParse(txt){const found=new Map(),unk=[],words=txt.toLowerCase().split(/[^a-zåäöéü0-9-]+/).filter(Boolean);
+ for(const w of words){if(w.length<3||/\d/.test(w))continue;let best=null,bd=99,bn='';
+  for(const x of BITEMS){if(x[0]==='g')continue;for(const n of x[3]){const dd=lev(w,n);if(dd<bd){bd=dd;best=x;bn=n}}}
+  const tol=w.length<=4?0:w.length<=6?1:2;
+  if(best&&bd<=tol){if(!found.has(best[0]))found.set(best[0],{w,n:bn,d:bd})}else if(w.length>=5&&!BSTOP.includes(w))unk.push(w)}
+ return {found,unk}}
+function bleedEval(){const L=LI(),parsed=bmode==='txt'?bleedParse(btxt):null,keys=parsed?new Set(parsed.found.keys()):bsel;
+ const it=BITEMS.filter(x=>x[0]!=='g'&&keys.has(x[0])),nm=x=>x[2][L].replace(/ \(.*$/,''),why=[];
+ const ac=it.filter(x=>x[1]==='a'),ap=it.filter(x=>x[1]==='p'),anti=ac.concat(ap),sev=it.filter(x=>x[1]==='x');
  let lvl='';
- if(sev.length){lvl='r';why.push(sev.map(x=>x[2][L]).join(', '))}
+ if(sev.length){lvl='r';why.push(sev.map(nm).join(', '))}
  if(anti.length>=2){lvl='r';why.push((L?'Combination: ':'Kombination: ')+anti.map(nm).join(' + '))}
- if(warf&&inr>3){lvl='r';why.push(L?`INR ${fmt(inr)} – above 3`:`INR ${fmt(inr)} – över 3`)}
- if(anti.length&&big){lvl='r';why.push(L?'Anticoagulant/antiplatelet before larger surgery':'Blodförtunnande inför större ingrepp')}
+ const warf=keys.has('warf');
+ if(!warf&&binr){binr='';$('bl-inr-v').value=''}
+ if(warf&&binr==='hi'){lvl='r';why.push(L?'Warfarin with INR above 3':'Warfarin med INR över 3')}
+ if(!lvl&&warf&&!binr){$('bl-inr').classList.remove('hidden');$('bl-rec').innerHTML=rec0();$('bl-res').className='bl n';$('bl-res').textContent=L?'Waran: choose the INR value above.':'Waran: välj INR-värde ovan.';return}
  if(!lvl&&anti.length){lvl='y';why.push(anti.map(nm).join(''))}
- if(!lvl&&it.some(x=>x[1]==='s')){lvl='g';why.push(L?'Small additional risk only':'Endast liten tilläggsrisk')}
+ if(!lvl&&it.some(x=>x[1]==='s')){lvl='g';why.push(L?'SSRI alone: slightly increased bleeding tendency':'Endast SSRI: lätt ökad blödningsbenägenhet')}
  const todo=[];
- if(warf)todo.push(isNaN(inr)?(L?'Warfarin: INR from the last 24 hours needed – must be ≤ 3.':'Warfarin: INR-prov högst 1 dygn gammalt behövs – ska vara ≤ 3.'):inr<=3?(L?'INR ≤ 3 – OK if no more than 24 hours old.':'INR ≤ 3 – OK om provet är högst 1 dygn gammalt.'):'');
  if(lvl==='r')todo.push(L?'Refer to specialist dental care or contact the treating doctor before the procedure. In an emergency: minimal intervention, local haemostasis, consult by phone.':'Remiss till specialisttandvård eller kontakt med behandlande läkare före ingreppet. Vid akut fall: minsta möjliga ingrepp, lokal hemostas och telefonkonsultation.');
  if(lvl==='y')todo.push(L?'Can be treated in general dental practice with local haemostasis (sutures, haemostatic agent, tranexamic acid gauze).':'Kan behandlas i allmäntandvården med lokal hemostas (sutur, hemostatikum, kompress med tranexamsyra).');
- if(anti.some(x=>x[0]==='apix'||x[0]==='riva'||x[0]==='edox'||x[0]==='dabi'))todo.push(L?'DOAC: no blood test needed.':'DOAK: ingen provtagning behövs.');
+ if(warf)todo.push(L?'Warfarin: the INR test must be no more than 24 hours old.':'Warfarin: INR-provet ska vara högst 1 dygn gammalt.');
+ if(ac.some(x=>x[0]!=='warf'&&x[0]!=='lmh'))todo.push(L?'DOAC: no blood test needed.':'DOAK: ingen provtagning behövs.');
+ if(anti.length||sev.length)todo.push(L?'Pain relief: paracetamol – avoid NSAIDs.':'Smärtlindring: paracetamol – undvik NSAID.');
  const head={r:L?'High risk':'Hög risk',y:L?'Increased risk':'Ökad risk',g:L?'Low risk':'Låg risk'}[lvl];
- $('bl-res').className='bl '+(lvl||'n');$('bl-res').innerHTML=lvl?`<b>${head}</b>${why.length?`<div>${esc(why.join(' · '))}</div>`:''}<ul>${todo.filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:esc(L?'Select the patient’s medicines and conditions above.':'Välj patientens läkemedel och tillstånd ovan.');
- $('bl-inr').classList.toggle('hidden',!warf)}
-function bleedBox(){const L=LI();return `<div class="bleed"><div class="bchips">${BITEMS.map(x=>x[0]==='g'?`<div class="bgrp">${esc(x[1][L])}</div>`:`<button type="button" class="bchip${bsel.has(x[0])?' on':''}" data-k="${x[0]}">${esc(x[2][L])}</button>`).join('')}</div><label id="bl-inr" class="hidden">INR: <input type="text" inputmode="decimal" id="bl-inr-v" value="${esc(binr)}" size="5"></label><div id="bl-res" class="bl n"></div></div>`}
+ $('bl-inr').classList.toggle('hidden',!warf);
+ $('bl-rec').innerHTML=rec0();
+ function rec0(){let rec='';
+ if(parsed&&btxt.trim()){const f=[...parsed.found.entries()].map(([k,v])=>{const x=BITEMS.find(y=>y[0]===k);return esc(x[2][L])+(v.d?` <span class="bfix">(${esc(v.w)} → ${esc(v.n)})</span>`:'')});
+  rec=`<div class="brec">${f.length?(L?'Recognised: ':'Tolkat som: ')+f.join(', '):''}${parsed.unk.length?`<div class="bunk">${L?'Not recognised: ':'Känns inte igen: '}${esc(parsed.unk.join(', '))}</div>`:''}</div>`}return rec}
+ $('bl-res').className='bl '+(lvl||'n');
+ $('bl-res').innerHTML=lvl?`<b>${head}</b>${why.length?`<div>${esc(why.join(' · '))}</div>`:''}<ul>${todo.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:esc(bmode==='txt'?(btxt.trim()?(L?'No known bleeding risk among the recognised words – check the words that were not recognised.':'Ingen känd blödningsrisk bland igenkända ord – kontrollera de ord som inte känns igen.'):(L?'Type the patient’s medicines and diseases above.':'Skriv patientens läkemedel och sjukdomar ovan.')):(L?'Select the patient’s medicines and diseases above.':'Välj patientens läkemedel och sjukdomar ovan.'))}
+function bleedBox(){const L=LI();
+ const tabs=`<div class="btabs"><button type="button" class="btab${bmode==='sel'?' on':''}" data-m="sel">${L?'Select from list':'Välj i listan'}</button><button type="button" class="btab${bmode==='txt'?' on':''}" data-m="txt">${L?'Type freely':'Skriv fritt'}</button></div>`;
+ const chips=`<div class="bchips${bmode==='sel'?'':' hidden'}">${BITEMS.map(x=>x[0]==='g'?`<div class="bgrp">${esc(x[1][L])}</div>`:`<button type="button" class="bchip${bsel.has(x[0])?' on':''}" data-k="${x[0]}">${esc(x[2][L])}</button>`).join('')}</div>`;
+ const txt=`<div class="btxt${bmode==='txt'?'':' hidden'}"><textarea id="bl-txt" rows="3" placeholder="${L?'e.g. Waran, Plavix, kidney failure':'t.ex. Waran, Plavix, njursvikt'}">${esc(btxt)}</textarea><div id="bl-rec"></div></div>`;
+ return `<div class="bleed">${tabs}${chips}${txt}<label id="bl-inr" class="hidden">Waran – INR: <select id="bl-inr-v"><option value="">${L?'– choose –':'– välj –'}</option><option value="lo"${binr==='lo'?' selected':''}>INR ≤ 3</option><option value="hi"${binr==='hi'?' selected':''}>${L?'INR above 3':'INR över 3'}</option></select></label><div id="bl-res" class="bl n"></div></div>`}
 function bleedInit(){for(const b of document.querySelectorAll('.bchip'))b.addEventListener('click',()=>{const k=b.dataset.k;bsel.has(k)?bsel.delete(k):bsel.add(k);b.classList.toggle('on',bsel.has(k));bleedEval()});
- const v=$('bl-inr-v');if(v)v.addEventListener('input',()=>{binr=v.value;bleedEval()});bleedEval()}
+ for(const b of document.querySelectorAll('.btab'))b.addEventListener('click',()=>{bmode=b.dataset.m;for(const o of document.querySelectorAll('.btab'))o.classList.toggle('on',o===b);
+  document.querySelector('.bchips').classList.toggle('hidden',bmode!=='sel');document.querySelector('.btxt').classList.toggle('hidden',bmode!=='txt');if(bmode==='txt')$('bl-txt').focus();bleedEval()});
+ const iv=$('bl-inr-v');iv.addEventListener('change',()=>{binr=iv.value;bleedEval()});const v=$('bl-txt');v.addEventListener('input',()=>{btxt=v.value;bleedEval()});bleedEval()}
 const reasonMsg=(r,ad)=>ad&&RMA[r[0]]?RMA[r[0]][LI()]:r[LI()+3];
 const ruleFn=(id,ad)=>ad?(RA[id]||R[id]):R[id];
 const srcOf=(id,ad)=>ad?(SRCA[id]||SRC[id]):SRC[id];
