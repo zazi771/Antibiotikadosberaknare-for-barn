@@ -755,6 +755,8 @@ const BITEMS=[
  ['njur','x',['Grav njursvikt / dialys','Severe kidney failure / dialysis'],['njursvikt','dialys','dialysis','njursjukdom']],
  ['blod','x',['Blödarsjuka (hemofili, von Willebrand)','Bleeding disorder (haemophilia, von Willebrand)'],['blödarsjuka','hemofili','haemophilia','hemophilia','willebrand','blödningssjukdom']],
  ['trc','x',['Lågt trombocytantal / cytostatikabehandling','Low platelet count / chemotherapy'],['trombocytopeni','thrombocytopenia','cytostatika','cellgifter','cellgift','cytostatikabehandling','kemoterapi','cytostatic']]];
+let bkey='',bready=false;
+function bleedBook(){bready=true;$('calc-book').style.display=bkey?'block':'none';if(bkey)showCalcBook(bkey);else clearTimeout(calcTimer)}
 const bsel=new Set();let bmode='sel',btxt='',binr='';
 // Rättstavning: närmaste namn med Levenshtein-avstånd
 function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;
@@ -773,6 +775,7 @@ function bleedEval(){const L=LI(),parsed=bmode==='txt'?bleedParse(btxt):null,key
  if(sev.length){lvl='r';why.push(sev.map(nm).join(', '))}
  if(anti.length>=2){lvl='r';why.push((L?'Combination: ':'Kombination: ')+anti.map(nm).join(' + '))}
  const warf=keys.has('warf');
+ bkey=sev.length?'b_sjuk':anti.length>=2?'b_dapt':warf?'b_warf':ac.length?'b_noak':ap.length?'b_trc':it.length?'b_ssri':'';if(bready)bleedBook();
  if(!warf&&binr){binr='';$('bl-inr-v').value=''}
  if(warf&&binr==='hi'){lvl='r';why.push(L?'Warfarin with INR above 3':'Warfarin med INR över 3')}
  if(!lvl&&warf&&!binr){$('bl-inr').classList.remove('hidden');$('bl-rec').innerHTML=rec0();$('bl-res').className='bl n';$('bl-res').textContent=L?'Waran: choose the INR value above.':'Waran: välj INR-värde ovan.';return}
@@ -849,7 +852,7 @@ function onReason(keepDrug,keepForm){
  if(r&&r[0]==='blodning'){msg.innerHTML=bleedBox();bleedInit();msg.style.display='block'}else if(r&&reasonMsg(r,pt==='vuxen')){msg.textContent=reasonMsg(r,pt==='vuxen');if(r[0]==='anafylaxi')msg.insertAdjacentHTML('beforeend',emergBox());msg.style.display='block'}else msg.style.display='none';
  $('antibiotic-section').classList.toggle('hidden',!r||!list.length);
  fillAge();onDrug(keepForm);
- if(r&&!ab.value&&SRC['r_'+r[0]])showCalcBook('r_'+r[0])}
+ if(r&&r[0]==='blodning')bleedBook();else if(r&&!ab.value&&SRC['r_'+r[0]])showCalcBook('r_'+r[0])}
 $('reason').addEventListener('change',()=>onReason());
 function fillReasons(keep){
  const s=SECTIONS.find(x=>x[0]===$('section').value),sel=$('reason');
@@ -1114,7 +1117,7 @@ Object.assign(SRC,{duraphat:{p:49,b:[[35.8,43.82,47.85,2.8],[35.8,45.61,25.66,2.
 SRCA.lido_pasta={p:103,b:[[35.5,46.08,34.51,2.74],[35.5,47.84,42.81,2.74],[35.5,49.6,44.66,2.74],[35.5,51.37,35.61,2.74]]};
 SRC.la_artif={p:101,b:[[34.87,16.68,45.71,2.62],[34.87,51.66,46.4,2.62],[34.87,54.98,46.36,2.62],[34.87,84.81,30.87,2.97]]};SRCA.la_artif={p:101,b:[[34.87,16.68,45.71,2.62],[34.87,54.98,46.36,2.62],[34.87,84.81,30.87,2.97]]};
 SRC.klorhex02={p:69,b:[[9.1,14.15,35.55,2.74]],b2:[[37.78,50.34,34.63,2.8],[37.78,52.13,50.97,2.74],[37.78,53.9,53.18,2.74]]};SRCA.klorhex02={p:69,b:[[9.1,14.15,35.55,2.74]]};
-SRC.syrgas=SRCA.syrgas={p:22,b:[[35.3,39.48,52.88,2.74],[35.3,43.22,28.84,2.74]]};SRC.r_blodning={p:41,b:[[8.39,59.04,75.93,2.89],[8.39,73.9,80.38,2.89]]};SRC.tranex=SRCA.tranex={p:44,b:[[37.72,36.75,53.59,2.74],[37.72,38.52,46.72,2.74],[37.72,40.28,49.34,2.74],[37.72,42.04,40.84,2.74]]};SRC.r_allergi={p:18,b:[[15.73,14.34,74.72,2.89],[15.73,16.28,71.96,2.89]]};SRC.druvs=SRCA.druvs=SRC.r_hypoglykemi={p:19,b:[[8.37,10.88,80.7,2.98],[8.37,12.82,54.34,2.98]]};SRC.r_anafylaxi={p:18,b:[[15.73,12.4,74.39,2.89],[11.02,24.05,73.46,2.89],[11.02,25.99,60.07,2.89],[15.73,29.87,14.57,2.89],[15.73,31.81,74.06,2.89],[15.73,35.69,64.5,2.89]]};SRC.r_sinus=SRC.amox_sin=SRC.klinda_sin=SRCA.amox_sin=SRCA.klinda_sin={p:26,b:[[10.86,34.06,73.57,2.89],[10.86,36.0,71.05,2.89],[10.86,37.95,77.34,2.89],[10.86,39.89,9.49,2.89]]};SRC.r_alveolit={p:79,b:[[8.34,49.33,69.84,2.89],[8.34,51.27,70.98,2.89],[8.34,53.22,78.19,2.89],[8.34,55.16,80.99,2.89],[8.34,57.4,75.22,2.89],[8.35,59.93,71.47,2.89],[8.35,61.88,72.24,2.89],[8.35,63.82,73.14,2.89],[8.35,65.77,80.15,2.89],[8.35,67.71,34.94,2.89]]};
+SRC.syrgas=SRCA.syrgas={p:22,b:[[35.3,39.48,52.88,2.74],[35.3,43.22,28.84,2.74]]};SRC.b_dapt={p:40,b:[[10.61,64.5,74.49,2.89],[10.61,66.58,73.76,2.89],[10.61,68.66,79.8,2.89],[10.61,70.75,78.61,2.89]]};SRC.b_trc={p:40,b:[[10.61,58.26,73.34,2.89],[10.61,64.5,74.49,2.89]]};SRC.b_ssri={p:40,b:[[10.61,14.43,77.76,2.89],[10.61,16.39,79.45,2.89]]};SRC.b_sjuk={p:40,b:[[10.61,50.3,79.44,2.89],[10.61,52.26,80.29,2.89]]};SRC.b_noak={p:41,b:[[8.39,80.37,80.93,2.89],[8.39,82.31,76.09,2.89]]};SRC.b_warf={p:41,b:[[8.39,59.04,75.93,2.89],[8.39,73.9,80.38,2.89]]};SRC.tranex=SRCA.tranex={p:44,b:[[37.72,36.75,53.59,2.74],[37.72,38.52,46.72,2.74],[37.72,40.28,49.34,2.74],[37.72,42.04,40.84,2.74]]};SRC.r_allergi={p:18,b:[[15.73,14.34,74.72,2.89],[15.73,16.28,71.96,2.89]]};SRC.druvs=SRCA.druvs=SRC.r_hypoglykemi={p:19,b:[[8.37,10.88,80.7,2.98],[8.37,12.82,54.34,2.98]]};SRC.r_anafylaxi={p:18,b:[[15.73,12.4,74.39,2.89],[11.02,24.05,73.46,2.89],[11.02,25.99,60.07,2.89],[15.73,29.87,14.57,2.89],[15.73,31.81,74.06,2.89],[15.73,35.69,64.5,2.89]]};SRC.r_sinus=SRC.amox_sin=SRC.klinda_sin=SRCA.amox_sin=SRCA.klinda_sin={p:26,b:[[10.86,34.06,73.57,2.89],[10.86,36.0,71.05,2.89],[10.86,37.95,77.34,2.89],[10.86,39.89,9.49,2.89]]};SRC.r_alveolit={p:79,b:[[8.34,49.33,69.84,2.89],[8.34,51.27,70.98,2.89],[8.34,53.22,78.19,2.89],[8.34,55.16,80.99,2.89],[8.34,57.4,75.22,2.89],[8.35,59.93,71.47,2.89],[8.35,61.88,72.24,2.89],[8.35,63.82,73.14,2.89],[8.35,65.77,80.15,2.89],[8.35,67.71,34.94,2.89]]};
 SRC.fl_tab={p:49,b:[[35.8,75.63,42.5,2.8],[35.8,79.21,43.59,2.74],[35.8,80.97,35.93,2.74],[35.8,82.75,20.78,2.74],[35.8,84.53,23.15,2.74],[35.8,86.3,35.04,2.74]]};SRCA.fl_tab={p:49,b:[[35.8,75.63,42.5,2.8],[35.8,79.21,43.59,2.74],[35.8,80.97,35.93,2.74],[35.8,86.3,35.04,2.74]]};
 SRC.napro_tmd=SRCA.napro_tmd={p:86,b:[[11.16,49.95,75.62,2.29],[11.16,51.91,72.36,2.29],[11.16,53.87,77.26,2.29],[11.16,55.83,24.42,2.29]]};
 const NPAGES=185;
