@@ -34,6 +34,8 @@
         #log > div { margin: 6px 0; padding: 8px; background: #f0f0f0; white-space: pre-wrap; }
         #log > div.u { background: #e6f0ff; }
         #formula-explanation summary, #ai summary, #inter summary { cursor: pointer; }
+        #klinda-disc { margin-top: 10px; padding: 8px 12px; border: 1px solid #c8d4f0; border-radius: 5px; color: #1a3a8a; font-size: .95em; }
+        #klinda-disc summary { cursor: pointer; font-weight: bold; }
         /* Färgade fält: alltid mörk text så att de går att läsa även i mörkt läge */
         #message, #warning-message, #recommended-dose, #formula-explanation, #log > div, th, .lang button, .seg button, .bookchips button, #in-res { color: #1a1a1a; }
         .seg { display: flex; gap: 6px; }
@@ -71,6 +73,7 @@
         #janus { width: 100%; height: 640px; border: 1px solid #ccc; background: #fff; }
         .small { font-size: 13px; color: #666; }
         @media (prefers-color-scheme: dark) {
+            #klinda-disc { color: #9cc3ff; border-color: #445; }
             body { background: #1b1b1b; color: #e8e8e8; }
             th { background: #333; color: #eee; }
             th, td { border-color: #555; }
@@ -175,6 +178,16 @@
         </div>
         <div id="warning-message"></div>
         <div id="instr"></div>
+        <details id="klinda-disc" style="display:none">
+            <summary data-t="d_h"></summary>
+            <p style="color: red;" data-t="fx_obs"></p>
+            <p data-t="d_p1"></p>
+            <p data-t="d_p2"></p>
+            <p data-t="d_p3"></p>
+            <ul><li data-t="d_l1"></li><li data-t="d_l2"></li><li data-t="d_l3"></li><li data-t="d_l4"></li></ul>
+            <p data-t="d_p4"></p>
+            <p data-t="d_p5"></p>
+        </details>
         <div id="mix" class="hidden">
             <h3 data-t="mix_h"></h3>
             <p class="small" data-t="mix_help"></p>
@@ -226,16 +239,6 @@
             <li><strong data-t="fx_klinda"></strong> <span data-t="fx_klinda2"></span></li>
         </ul>
         <p data-t="fx_round"></p>
-        <p style="color: red;" data-t="fx_obs"></p>
-        <div style="color: blue;">
-            <h3 data-t="d_h"></h3>
-            <p data-t="d_p1"></p>
-            <p data-t="d_p2"></p>
-            <p data-t="d_p3"></p>
-            <ul><li data-t="d_l1"></li><li data-t="d_l2"></li><li data-t="d_l3"></li><li data-t="d_l4"></li></ul>
-            <p data-t="d_p4"></p>
-            <p data-t="d_p5"></p>
-        </div>
     </details>
 
 </div>
@@ -915,14 +918,15 @@ function calculateDose(){
  $('calc-book').style.display=isSed?'none':'block';
  const w=num($('weight').value),a=isMid?null:nA?(ad?18:6):ageNum($('age').value);
  showVgr(isSed,id,w);
- if(!id){showInter(null);$('formula-explanation').style.display='none';return}
+ if(!id){showInter(null);$('formula-explanation').style.display='none';$('klinda-disc').style.display='none';return}
  const fs=$('formulation'),hasForms=$('formulation-section').style.display!=='none';
  const miss=[];if(needsW(id,ad)&&!w)miss.push(t('need_w'));if(!isMid&&a==null)miss.push(t('need_a'));if(hasForms&&!fs.value)miss.push(t('need_f'));
- if(miss.length){out.value=t('need')+miss.join(', ');showInter(null);$('formula-explanation').style.display='none';return}
+ if(miss.length){out.value=t('need')+miss.join(', ');showInter(null);$('formula-explanation').style.display='none';$('klinda-disc').style.display='none';return}
  const o=ruleFn(id,ad)(w,a);
  if(!isMid)showCalcBook(o.need?null:id);
  showInter(o.need?null:o.drug);
  $('formula-explanation').style.display=!ad&&ABX_CHILD.includes(o.drug)?'block':'none';
+ $('klinda-disc').style.display=!ad&&o.drug==='klinda'?'block':'none';
  if(o.warn.length){wm.textContent=o.warn.map(wtxt).join(' ');wm.style.display='block'}
  if(o.block){out.value=t('out_block');return}
  if(o.need){out.value=t(o.need==='a'?'out_a':'out_w');return}
