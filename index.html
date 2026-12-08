@@ -18,6 +18,12 @@
         .book { transition: transform .6s ease; }
         #message, #warning-message { background-color: #fffbe6; padding: 10px; margin-bottom: 10px; display: none; }
         #message { white-space: pre-line; }
+        #akut-diff { margin: 6px 0 12px; }
+        .ak { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+        .akc { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 8px; border: 1px solid #ccc; border-radius: 8px; background: #fff; color: #1a1a1a; cursor: pointer; font: inherit; width: auto; }
+        .akc.on { border: 2px solid #333; background: #fffbe6; }
+        .akc span { font-size: .9em; } .akc em { font-style: normal; font-weight: bold; color: #b00; }
+        @media (max-width: 600px) { .ak { grid-template-columns: 1fr; } }
         .emerg { white-space: normal; margin-top: 10px; border-top: 1px solid #e6d98a; padding-top: 6px; }
         .em { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px dashed #e6d98a; }
         .em-img { flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px; background: #fff; border-radius: 6px; padding: 4px; }
@@ -142,6 +148,8 @@
         <label for="reason" data-t="l_reason"></label>
         <select id="reason"></select>
     </div>
+
+    <div id="akut-diff" class="hidden"></div>
 
     <div id="message"></div>
 
@@ -341,8 +349,8 @@ const SECTIONS = [
   ['Antibiotika','Antibiotics',['abscess','ng','profylax','sinus','replantation']],
   ['Smärtlindring','Pain relief',['smarta','alveolit']],
   ['Svampmedel','Antifungals',['candida']],
-  ['Virusmedel','Antivirals',['herpes','zoster']],
-  ['Akutläkemedel','Emergency drugs',['anafylaxi']]]],
+  ['Virusmedel','Antivirals',['herpes','zoster']]]],
+ ['akut','Akuta tillstånd','Emergencies',[[null,null,['allergi','anafylaxi','hypoglykemi']]]],
  ['la','Lokalanestesi','Local anaesthesia',[[null,null,['la']]]],
  ['mun','Munvård – tandkräm, munskölj och gel','Oral care – toothpaste, mouth rinse and gel',[
   ['Kariesprevention (fluor)','Caries prevention (fluoride)',['karies','karies_rx']],
@@ -364,7 +372,9 @@ const REASONS = [
  ['la','Lokalanestesi – maxdos','Local anaesthesia – maximum dose','Maxdos. Doser av flera anestetika adderas.','Maximum dose. Doses of several anaesthetics add up.',['la_lido','la_arti','la_artif','la_prilo']],
  ['sedering','Sedering (midazolam)','Sedation (midazolam)','Ingen grapefrukt eller grapefruktjuice 72 timmar före: grapefrukt hämmar nedbrytningen av midazolam (CYP3A4), vilket kan ge kraftigare och längre sedering med risk för andningspåverkan.','No grapefruit or grapefruit juice for 72 hours before: grapefruit inhibits the breakdown of midazolam (CYP3A4), which can give deeper and longer sedation with a risk of breathing problems.',['midaz','midazr']],
  ['kakled','Käkledsbesvär (bettfysiologi)','Jaw joint pain (TMD)','','',['napro_tmd']],
- ['anafylaxi','Allergisk reaktion / anafylaxi','Allergic reaction / anaphylaxis','Begränsad allergisk reaktion (t.ex. enbart urtikaria, läppsvullnad, klåda i mun och svalg, rinokonjunktivit): avbryt behandlingen, lämna inte patienten ensam, ge antihistamin och utvärdera efter 1 timme. Inget adrenalin.\nAnafylaxi (andnings- eller cirkulationspåverkan):\n1. Ring 112. Lägg patienten ner med höjd fotända (sänk inte huvudändan vid andnöd). Res inte patienten hastigt – risk för livshotande blodtrycksfall.\n2. Adrenalin i.m. i lårets utsida. Upprepa efter 5–10 minuter om effekt uteblir.\n3. Följ andningsfrekvens, saturation, puls och blodtryck.\n4. Antihistamin och betametason peroralt om patienten kan svälja säkert (effekt efter 30–60 minuter respektive 2–3 timmar).\n5. Syrgas vid saturation under 95 %.\nPatienten ska alltid observeras inom sjukvården efter anafylaxi, även om symtomen gått över.','Limited allergic reaction (e.g. urticaria alone, lip swelling, itching in mouth and throat, rhinoconjunctivitis): stop treatment, do not leave the patient alone, give an antihistamine and re-assess after 1 hour. No adrenaline.\nAnaphylaxis (respiratory or circulatory involvement):\n1. Call 112. Lay the patient down with the legs raised (do not lower the head with breathing difficulty). Do not sit the patient up quickly – risk of life-threatening drop in blood pressure.\n2. Adrenaline i.m. into the outer thigh. Repeat after 5–10 minutes if there is no effect.\n3. Monitor respiratory rate, saturation, pulse and blood pressure.\n4. Antihistamine and betamethasone by mouth if the patient can swallow safely (effect after 30–60 minutes and 2–3 hours).\n5. Oxygen if saturation is below 95 %.\nThe patient must always be observed in hospital after anaphylaxis, even if the symptoms have resolved.',['adr','deslor','beta','syrgas']],
+ ['anafylaxi','Anafylaxi – påverkan på andning eller cirkulation','Anaphylaxis – breathing or circulation affected','Avbryt behandlingen och lämna inte patienten ensam.\n1. Ring 112. Lägg patienten ner med höjd fotända (sänk inte huvudändan vid andnöd). Res inte patienten hastigt – risk för livshotande blodtrycksfall.\n2. Adrenalin i.m. i lårets utsida. Upprepa efter 5–10 minuter om effekt uteblir.\n3. Följ andningsfrekvens, saturation, puls och blodtryck.\n4. Antihistamin och betametason peroralt om patienten kan svälja säkert (effekt efter 30–60 minuter respektive 2–3 timmar).\n5. Syrgas vid saturation under 95 %.\nPatienten ska alltid observeras inom sjukvården efter anafylaxi, även om symtomen gått över.','Stop treatment and do not leave the patient alone.\n1. Call 112. Lay the patient down with the legs raised (do not lower the head with breathing difficulty). Do not sit the patient up quickly – risk of life-threatening drop in blood pressure.\n2. Adrenaline i.m. into the outer thigh. Repeat after 5–10 minutes if there is no effect.\n3. Monitor respiratory rate, saturation, pulse and blood pressure.\n4. Antihistamine and betamethasone by mouth if the patient can swallow safely (effect after 30–60 minutes and 2–3 hours).\n5. Oxygen if saturation is below 95 %.\nThe patient must always be observed in hospital after anaphylaxis, even if the symptoms have resolved.',['adr','deslor','beta','syrgas']],
+ ['allergi','Lindrig allergisk reaktion – utan påverkan på andning eller cirkulation','Mild allergic reaction – breathing and circulation not affected','Till exempel enbart nässelutslag, klåda, svullna läppar, stickningar i munnen eller rinnande näsa/ögon.\n1. Avbryt behandlingen och lämna inte patienten ensam.\n2. Ge antihistamin (desloratadin). Inget adrenalin och ingen kortison behövs.\n3. Observera patienten och utvärdera efter 1 timme.\nFörsämring – heshet, svullen tunga eller svalg, andnöd, väsande andning, yrsel, blekhet eller blodtrycksfall – är anafylaxi: ring 112 och ge adrenalin direkt.','For example urticaria alone, itching, swollen lips, tingling in the mouth or runny nose/eyes.\n1. Stop treatment and do not leave the patient alone.\n2. Give an antihistamine (desloratadine). No adrenaline and no corticosteroid needed.\n3. Observe the patient and re-assess after 1 hour.\nDeterioration – hoarseness, swollen tongue or throat, breathlessness, wheezing, dizziness, pallor or a drop in blood pressure – is anaphylaxis: call 112 and give adrenaline at once.',['deslor']],
+ ['hypoglykemi','Hypoglykemi (lågt blodsocker) vid diabetes','Hypoglycaemia (low blood sugar) in diabetes','Vaken patient som kan svälja:\n1. Avbryt behandlingen. Ge druvsocker med lite vatten (dos nedan).\n2. Vänta 15 minuter. Kvarstår symtomen – ge samma dos igen.\n3. När patienten mår bättre: ge något att äta (t.ex. smörgås). Patienten ska inte köra bil direkt.\nMedvetslös eller kan inte svälja: ge ingenting i munnen. Ring 112 och lägg patienten i stabilt sidoläge.\nOsäker på om det är hypoglykemi? Druvsocker skadar inte – ge det.','Awake patient who can swallow:\n1. Stop treatment. Give glucose with a little water (dose below).\n2. Wait 15 minutes. If symptoms persist, give the same dose again.\n3. When the patient feels better: give something to eat (e.g. a sandwich). The patient should not drive straight away.\nUnconscious or unable to swallow: give nothing by mouth. Call 112 and place the patient in the recovery position.\nNot sure it is hypoglycaemia? Glucose does no harm – give it.',['druvs']],
  ['afte','Afte och ömmande munslemhinna','Aphthous ulcers and sore oral mucosa','Behandlingen lindrar symtomen och kortar läkningstiden. Rekommendera tandkräm utan natriumlaurylsulfat (t.ex. Zendium). Klorhexidinsköljning kan ha viss effekt.','Treatment relieves symptoms and shortens healing. Recommend a toothpaste without sodium lauryl sulfate (e.g. Zendium). Chlorhexidine rinse may have some effect.',['zendium','klorhex']],
  ['karies','Fluortandkräm och fluorskölj (receptfritt)','Fluoride toothpaste and fluoride rinse (over the counter)','Fluortandkräm 2 gånger dagligen är basprevention. Fluorskölj som tillägg vid förhöjd kariesrisk.','Fluoride toothpaste twice daily is basic prevention. Fluoride rinse as an add-on with raised caries risk.',['fl_tk','naf','fl_tab']],
  ['karies_rx','Högdosfluor på recept (5000 ppm, från 16 år)','High-fluoride on prescription (5000 ppm, from 16 years)','Vid förhöjd kariesrisk eller hög kariesaktivitet när andra fluoridpreparat inte räckt. Receptfri, men på recept ingår den i högkostnadsskyddet.','With raised caries risk or high caries activity when other fluoride products have not been enough. Over the counter, but on prescription it is covered by the high-cost protection.',['duraphat']],
@@ -407,6 +417,7 @@ const DN = {
  adr:['Adrenalin (EpiPen/Jext)','Adrenaline (EpiPen/Jext)','<20 kg 150 µg, >20 kg 300 µg i.m.','<20 kg 150 µg, >20 kg 300 µg i.m.'],
  deslor:['Desloratadin','Desloratadine','<6 år 2,5 mg, 6-12 år 5 mg, ≥12 år 10 mg','<6 yrs 2.5 mg, 6-12 yrs 5 mg, ≥12 yrs 10 mg'],
  beta:['Betametason (Betapred)','Betamethasone (Betapred)','<6 år 3 mg, ≥6 år 5 mg','<6 yrs 3 mg, ≥6 yrs 5 mg'],
+ druvs:['Druvsocker (tabletter à 3 g)','Glucose (tablets of 3 g)','1 tablett per 10 kg kroppsvikt (0,3 g/kg)','1 tablet per 10 kg body weight (0.3 g/kg)'],
  syrgas:['Syrgas (oxygen)','Oxygen','10 l/min på mask eller 5 l/min på näsgrimma vid saturation < 95 %','10 L/min by mask or 5 L/min by nasal cannula if saturation < 95 %'],
  nyst:['Nystatin','Nystatin','1-4 ml 4 gånger/dygn, 4-6 veckor','1-4 ml 4 times/day, 4-6 weeks'],
  fluko:['Flukonazol','Fluconazole','3 mg/kg 1 gång/dygn, 7-14 dagar','3 mg/kg once daily, 7-14 days'],
@@ -428,7 +439,7 @@ const DNA = {
  morfin:['5-10 mg, kan upprepas 1-3 gånger/dygn','5-10 mg, may be repeated 1-3 times/day'],
  la_lido:['max 200 mg (7 mg/kg)','max 200 mg (7 mg/kg)'], la_arti:['max 7 mg/kg, högst 500 mg','max 7 mg/kg, at most 500 mg'], la_artif:['max 7 mg/kg, högst 500 mg','max 7 mg/kg, at most 500 mg'], la_prilo:['max 300 mg (6 mg/kg)','max 300 mg (6 mg/kg)'],
  oxa:['10-15 mg minst 1 timme före','10-15 mg at least 1 hour before'],
- adr:['300 µg i.m.','300 µg i.m.'], deslor:['10 mg','10 mg'], beta:['5 mg (10 tabletter på 0,5 mg)','5 mg (10 tabl of 0.5 mg)'], syrgas:['10 l/min på mask eller 5 l/min på näsgrimma vid saturation < 95 %','10 L/min by mask or 5 L/min by nasal cannula if saturation < 95 %'],
+ adr:['300 µg i.m.','300 µg i.m.'], druvs:['3–4 tabletter (9–12 g)','3–4 tablets (9–12 g)'], deslor:['10 mg','10 mg'], beta:['5 mg (10 tabletter på 0,5 mg)','5 mg (10 tabl of 0.5 mg)'], syrgas:['10 l/min på mask eller 5 l/min på näsgrimma vid saturation < 95 %','10 L/min by mask or 5 L/min by nasal cannula if saturation < 95 %'],
  fluko:['100-200 mg 1 gång/dygn, 7-14 dagar','100-200 mg once daily, 7-14 days'],
  acik_hsv:['200 mg 5 gånger/dygn, 5 dagar','200 mg 5 times/day, 5 days'], valac:['500 mg 2 gånger/dygn, 5-10 dagar','500 mg 2 times/day, 5-10 days'],
  acik_zos:['800 mg 5 gånger/dygn, minst 7 dagar','800 mg 5 times/day, at least 7 days'],
@@ -453,7 +464,7 @@ const INTER = {
  fluko:[['Stort antal betydelsefulla interaktioner – kontrollera alltid i Janusmed. Kombination med warfarin och midazolam ska undvikas. Dosanpassning krävs vid flera kombinationer.','Many important interactions – always check in Janusmed. Avoid combination with warfarin and midazolam. Dose adjustment needed for several combinations.'],'warfarin|waran|midazolam|dormicum|buccolam'],
  acik:[['Teofyllin.','Theophylline.'],'teofyllin|theophyllin|theo-dur'],
  valac:[['Nefrotoxiska läkemedel med försiktighet, särskilt vid nedsatt njurfunktion.','Nephrotoxic drugs with caution, especially in reduced kidney function.'],'ciklosporin|ciclosporin|takrolimus|tacrolimus|gentamicin|tobramycin|vankomycin|vancomycin|amfotericin|amphotericin|nefrotox|nephrotox'],
- adr:[['Inga angivna i boken.','None given in the book.'],''], deslor:[['Inga angivna i boken.','None given in the book.'],''], beta:[['Inga angivna i boken.','None given in the book.'],''], syrgas:[['Inga kända.','None known.'],''], nyst:[['Inga kända.','None known.'],''],
+ adr:[['Inga angivna i boken.','None given in the book.'],''], deslor:[['Inga angivna i boken.','None given in the book.'],''], beta:[['Inga angivna i boken.','None given in the book.'],''], syrgas:[['Inga kända.','None known.'],''], druvs:[['Inga kända.','None known.'],''], nyst:[['Inga kända.','None known.'],''],
 };
 INTER.klorhex=[['Tandkräm med natriumlaurylsulfat minskar effekten – vänta minst 30 minuter.','Toothpaste with sodium lauryl sulfate reduces the effect – wait at least 30 minutes.'],'natriumlaurylsulfat|sodium lauryl'];
 INTER.lido_pasta=[['Toxiska effekter adderas med injicerad lokalbedövning.','Toxic effects add up with injected local anaesthetic.'],'lidoka|lidoca|xylocain|artika|artica|septocain|priloka|priloca|citanest|mepivaka|carbocain'];
@@ -469,7 +480,7 @@ const FQ = {
  para:['var 4-6 timme, max 4 gånger/dygn','every 4-6 hours, max 4 times/day'], para_ad:['1-4 gånger/dygn, max 4 g/dygn (äldre 3 g)','1-4 times/day, max 4 g/day (elderly 3 g)'],
  para_hi:['4 gånger/dygn, max 2 dygn','4 times/day, max 2 days'], ibu_ad:['1-4 gånger/dygn, max 1200 mg/dygn','1-4 times/day, max 1200 mg/day'], napro_tmd:['2 gånger/dygn, ofta i 2 veckor (ibland 3-4)','2 times/day, often for 2 weeks (sometimes 3-4)'], midaz_ad:['engångsdos peroralt, effekt efter 20-30 min','single oral dose, effect after 20-30 min'], napro_ad:['2 gånger/dygn, max 1000 mg/dygn','2 times/day, max 1000 mg/day'], morf:['kan upprepas 1-3 gånger/dygn','may be repeated 1-3 times/day'], oxa:['minst 1 timme före behandlingen','at least 1 hour before treatment'], ibu:['3-4 gånger/dygn','3-4 times/day'], ibu3:['3-4 gånger/dygn, max 30 mg/kg/dygn','3-4 times/day, max 30 mg/kg/day'], x2:['2 gånger/dygn','2 times/day'],
  midaz:['engångsdos peroralt, effekt efter 15-25 min','single oral dose, effect after 15-25 min'], midazr:['engångsdos rektalt, effekt efter 7-15 min','single rectal dose, effect after 7-15 min'],
- im:['i.m. i låret, kan upprepas efter 5-10 min','i.m. in the thigh, may be repeated after 5-10 min'], one:['engångsdos','single dose'], o2:['vid saturation under 95 %. Risk för koldioxidretention vid KOL','if saturation is below 95 %. Risk of CO₂ retention in COPD'],
+ glu:['med lite vatten, upprepa efter 15 min om symtomen kvarstår','with a little water, repeat after 15 min if symptoms persist'], im:['i.m. i låret, kan upprepas efter 5-10 min','i.m. in the thigh, may be repeated after 5-10 min'], one:['engångsdos','single dose'], o2:['vid saturation under 95 %. Risk för koldioxidretention vid KOL','if saturation is below 95 %. Risk of CO₂ retention in COPD'],
  nyst:['4 gånger/dygn i 4-6 veckor','4 times/day for 4-6 weeks'], fluko:['1 gång/dygn, 7-14 dagar','once daily, 7-14 days'],
  ac_s:['5 gånger/dygn, 5-10 dagar','5 times/day, 5-10 days'], ac_b:['5 gånger/dygn, 5 dagar','5 times/day, 5 days'], valac:['2 gånger/dygn, 5-10 dagar','2 times/day, 5-10 days'],
  zos:['4 gånger/dygn, 5 dagar','4 times/day, 5 days'], zos_ad:['5 gånger/dygn, minst 7 dagar','5 times/day, at least 7 days'],
@@ -569,6 +580,7 @@ const R = {
  napro_tmd:(w,a)=>{const r=R.napro(w,a);r.fq='napro_tmd';return r},
  adr:(w,a)=>{const r={drug:'adr',warn:[],fq:'im'};if(!w){r.need='w';return r}
   r.fixed=w<20?['150 mikrogram (0,15 mg)','150 micrograms (0.15 mg)']:['300 mikrogram (0,3 mg)','300 micrograms (0.3 mg)'];if(w>=19&&w<=21)r.warn.push(['adr20']);return r},
+ druvs:(w,a)=>{const r={drug:'druvs',warn:[],fq:'glu'};if(!w){r.need='w';return r}const n=Math.max(1,Math.min(4,Math.round(w/10)));r.fixed=[`${n} ${n>1?'tabletter':'tablett'} à 3 g (${n*3} g)`,`${n} ${n>1?'tablets':'tablet'} of 3 g (${n*3} g)`];return r},
  syrgas:()=>({drug:'syrgas',warn:[],fq:'o2',fixed:['10 liter/minut på mask eller 5 liter/minut på näsgrimma','10 litres/minute by mask or 5 litres/minute by nasal cannula']}),
  deslor:(w,a)=>{const r={drug:'deslor',warn:[],fq:'one'};if(a==null){r.need='a';return r}
   r.fixed=a<6?['2,5 mg','2.5 mg']:a<12?['5 mg','5 mg']:['10 mg (2 × 5 mg)','10 mg (2 × 5 mg)'];return r},
@@ -641,7 +653,7 @@ const RA = {
  ibu:fx('ibu',200,'ibu_ad',400), napro:fx('napro',250,'napro_ad',500), morfin:()=>({drug:'morfin',mg:5,mgHi:10,fq:'morf',warn:[['morf18']]}), oxa:fx('oxa',10,'oxa',15), napro_tmd:fx('napro',250,'napro_tmd',500),
  midaz:w=>{if(!w)return {drug:'midaz',warn:[],need:'w'};const u=Math.min(0.2*w,18),o=Math.min(0.1*w,9),f=x=>fmt(Math.round(x*10)/10);return {drug:'midaz',warn:[],fq:'midaz_ad',fixed:[`under 65 år: ${f(u)} ml (${f(u)} mg) – 65 år och äldre: ${f(o)} ml (${f(o)} mg)`,`under 65: ${f(u)} ml (${f(u)} mg) – 65 and older: ${f(o)} ml (${f(o)} mg)`]}},
  adr:()=>({drug:'adr',warn:[],fq:'im',fixed:['300 mikrogram (0,3 mg)','300 micrograms (0.3 mg)']}),
- deslor:()=>R.deslor(null,12), beta:()=>R.beta(null,12), syrgas:()=>R.syrgas(), nyst:()=>R.nyst(),
+ deslor:()=>R.deslor(null,12), beta:()=>R.beta(null,12), syrgas:()=>R.syrgas(), druvs:()=>({drug:'druvs',warn:[],fq:'glu',fixed:['3–4 tabletter à 3 g (9–12 g)','3–4 tablets of 3 g (9–12 g)']}), nyst:()=>R.nyst(),
  fl_tk:()=>R.fl_tk(null,18), duraphat:(w,a)=>R.duraphat(null,a??18), naf:()=>{const r=R.naf(null,18);return r}, zendium:()=>R.zendium(null,18), klorhex:()=>{const r=R.klorhex();r.warn=[];return r}, triam:()=>R.triam(), klorhex_gel:()=>R.klorhex_gel(),
  lido_pasta:()=>({drug:'lido_pasta',warn:[['lido_add']],fq:'vb',fixed:['högst 4 g munhålepasta per gång och 8 g per dygn','at most 4 g oral paste per use and 8 g per day'],rx:['Vid behov: lägg en ärtstor mängd (0,1 g) på såren. Högst 4 g per gång och 8 g per dygn','As needed: apply a pea-sized amount (0.1 g) to the ulcers. At most 4 g per use and 8 g per day']}),
  fluko:fx('fluko',100,'fluko',200), acik_hsv:()=>R.acik_hsv(null,12), valac:fx('valac',500,'valac'), acik_zos:()=>R.acik_zos(null,12),
@@ -659,7 +671,32 @@ const EMERG=[
  {st:'4',img:BLI(10,'10 × 0,5 mg',7),h:['Betametason 0,5 mg tabletter, lösta i lite vatten','Betamethasone 0.5 mg tablets, dissolved in a little water'],d:['< 6 år 6 tabletter (3 mg) · ≥ 6 år och vuxna 10 tabletter (5 mg).','< 6 years 6 tablets (3 mg) · ≥ 6 years and adults 10 tablets (5 mg).'],q:[['Betapred','Betapred']]},
  {st:'4',img:BLI(4,'smälttablett',9),h:['Desloratadin, munsönderfallande tablett','Desloratadine, orodispersible tablet'],d:['< 6 år 2,5 mg · 6–11 år 5 mg · ≥ 12 år och vuxna 10 mg (2 × 5 mg).','< 6 years 2.5 mg · 6–11 years 5 mg · ≥ 12 years and adults 10 mg (2 × 5 mg).'],q:[['Desloratadin','Desloratadine']]},
  {st:'5',img:O2,h:['Syrgas vid saturation < 95 %','Oxygen if saturation < 95 %'],d:['10 l/min på mask eller 5 l/min på näsgrimma. Försiktighet vid KOL.','10 L/min by mask or 5 L/min by nasal cannula. Caution in COPD.'],q:[['Syrgas','Oxygen']]}];
-function emergBox(){const L=LI();return `<div class="emerg">${EMERG.map(e=>`<div class="em"><div class="em-img">${e.img}</div><div><b>${L?'Step':'Steg'} ${e.st}: ${esc(e.h[L])}</b><div>${esc(e.d[L])}</div><div class="small">${e.q.map(q=>`<a href="${FASS(q[0])}" target="_blank" rel="noopener">${L?'Pictures on FASS':'Bilder på FASS'}: ${esc(q[L])} ↗</a>`).join(' · ')}</div></div></div>`).join('')}<p class="small">${L?'Schematic drawings – the look varies between brands. Practise with the pen your clinic has.':'Schematiska bilder – utseendet varierar mellan fabrikat. Träna på den penna kliniken har.'}</p></div>`}
+function emergBox(){const L=LI();return `<div class="emerg">${EMERG.map(e=>`<div class="em"><div class="em-img">${e.img}</div><div><b>${L?'Step':'Steg'} ${e.st}: ${esc(e.h[L])}</b><div>${esc(e.d[L])}</div></div></div>`).join('')}<p class="small">${L?'Schematic drawings – the look varies between brands. Practise with the pen your clinic has.':'Schematiska bilder – utseendet varierar mellan fabrikat. Träna på den penna kliniken har.'}</p></div>`}
+
+// Akuta tillstånd: hur man skiljer dem åt (schematiska bilder av typiska tecken)
+function FACE(o){const skin=o.pale?'#f1eee6':'#f6d2b4';let x=`<circle cx="60" cy="52" r="34" fill="${skin}" stroke="#a07a5a" stroke-width="2"/><circle cx="48" cy="45" r="3.5" fill="#333"/><circle cx="72" cy="45" r="3.5" fill="#333"/>`;
+ x+=o.lips?`<ellipse cx="60" cy="68" rx="15" ry="8" fill="#e0546a" stroke="#b03048"/><line x1="47" y1="68" x2="73" y2="68" stroke="#8a2030"/>`:`<path d="M50 67 q10 6 20 0" fill="none" stroke="#7a4a3a" stroke-width="2.5"/>`;
+ if(o.hives)for(const [a,b] of [[36,58],[84,58],[40,30],[80,32],[30,44],[90,46]])x+=`<circle cx="${a}" cy="${b}" r="4.5" fill="#f28a8a" opacity=".85"/>`;
+ if(o.sweat)for(const [a,b] of [[30,40],[92,36],[86,62]])x+=`<path d="M${a} ${b} q-4 7 0 9 q4 -2 0 -9z" fill="#6fb6e8"/>`;
+ if(o.breath)x+=`<path d="M78 74 q10 4 18 0 q8 -4 16 0" fill="none" stroke="#d33" stroke-width="2.5"/><path d="M80 82 q10 4 18 0 q8 -4 16 0" fill="none" stroke="#d33" stroke-width="2.5"/>`;
+ if(o.dizzy)x+=`<text x="96" y="22" font-size="20" font-family="Arial" font-weight="bold" fill="#c77">?</text>`;
+ if(o.shake)x+=`<path d="M8 96 l6 -6 l6 6 l6 -6 l6 6" fill="none" stroke="#999" stroke-width="2"/><path d="M88 96 l6 -6 l6 6 l6 -6 l6 6" fill="none" stroke="#999" stroke-width="2"/>`;
+ if(o.bp)x+=`<g transform="translate(4,6)"><rect width="30" height="18" rx="3" fill="#fff" stroke="#d33"/><text x="15" y="13" font-size="9" text-anchor="middle" font-family="Arial" fill="#d33">BT↓</text></g>`;
+ if(o.glu)x+=`<g transform="translate(4,6)"><rect width="30" height="18" rx="3" fill="#fff" stroke="#2a6fdb"/><text x="15" y="13" font-size="9" text-anchor="middle" font-family="Arial" fill="#2a6fdb">&lt;4</text></g>`;
+ return `<svg viewBox="0 0 120 104" width="150" height="130" aria-hidden="true">${x}</svg>`}
+const AKUT=[
+ {k:'allergi',img:FACE({lips:1,hives:1}),h:['Lindrig allergisk reaktion','Mild allergic reaction'],
+  s:['Nässelutslag, klåda, svullna läppar. Andas normalt, opåverkad.','Hives, itching, swollen lips. Breathing normal, not unwell.'],
+  a:['→ Antihistamin','→ Antihistamine']},
+ {k:'anafylaxi',img:FACE({lips:1,hives:1,breath:1,bp:1,pale:1}),h:['Anafylaxi','Anaphylaxis'],
+  s:['Snabbt efter läkemedel/latex. Hud- eller slemhinnesymtom + andnöd, väsande andning, heshet eller yrsel/blodtrycksfall.','Quickly after a drug/latex. Skin or mucosal symptoms + breathlessness, wheezing, hoarseness or dizziness/low blood pressure.'],
+  a:['→ 112 + adrenalin direkt','→ 112 + adrenaline at once']},
+ {k:'hypoglykemi',img:FACE({sweat:1,shake:1,dizzy:1,pale:1,glu:1}),h:['Hypoglykemi','Hypoglycaemia'],
+  s:['Diabetiker (insulin/tabletter), ofta fastande. Svettig, blek, darrig, hungrig, förvirrad eller irriterad. Inga utslag, ingen svullnad, ingen väsande andning.','Diabetic (insulin/tablets), often fasting. Sweaty, pale, shaky, hungry, confused or irritable. No rash, no swelling, no wheezing.'],
+  a:['→ Druvsocker','→ Glucose']}];
+function akutDiff(){const el=$('akut-diff'),on=$('section').value==='akut';el.classList.toggle('hidden',!on);if(!on)return;const L=LI(),cur=$('reason').value;
+ el.innerHTML=`<b>${L?'How to tell them apart':'Hur skiljer man dem åt?'}</b><div class="ak">${AKUT.map(c=>`<button type="button" class="akc${c.k===cur?' on':''}" data-k="${c.k}">${c.img}<b>${esc(c.h[L])}</b><span>${esc(c.s[L])}</span><em>${esc(c.a[L])}</em></button>`).join('')}</div><p class="small">${L?'Fainting (vasovagal reaction) is the most common: pale and sweaty but recovers within a minute lying down with the legs raised.':'Vanligast är svimning (vasovagal reaktion): blek och svettig men återhämtar sig inom någon minut liggande med höjda ben.'}</p>`;
+ for(const b of el.querySelectorAll('.akc'))b.addEventListener('click',()=>{$('reason').value=b.dataset.k;onReason()})}
 const reasonMsg=(r,ad)=>ad&&RMA[r[0]]?RMA[r[0]][LI()]:r[LI()+3];
 const ruleFn=(id,ad)=>ad?(RA[id]||R[id]):R[id];
 const srcOf=(id,ad)=>ad?(SRCA[id]||SRC[id]):SRC[id];
@@ -701,6 +738,7 @@ function setPt(v,keepDrug,keepForm){pt=v;
  onReason(keepDrug??$('antibiotic').value,keepForm??$('formulation').value)}
 for(const b of document.querySelectorAll('#pt button'))b.addEventListener('click',()=>setPt(b.dataset.p));
 function onReason(keepDrug,keepForm){
+ akutDiff();
  const r=REASONS.find(x=>x[0]===$('reason').value),msg=$('message'),ab=$('antibiotic'),list=drugsFor(r,pt==='vuxen');
  ab.innerHTML=`<option value="">${t('pick_drug')}</option>`+list.map(id=>`<option value="${id}">${DN[id][LI()]}${costOf(id)==='pay'?t('cost_sfx'):''}</option>`).join('');
  if(keepDrug&&list.includes(keepDrug))ab.value=keepDrug;
@@ -748,7 +786,7 @@ function wList(lo,hi){const o=[];for(let x=lo;x<=hi;x+=x<10?0.5:x<150?1:5)o.push
 const TK_B=[[1,'under 2 år','under 2 years'],[4,'2–6 år','2–6 years'],[9,'över 6 år','over 6 years']];
 const AGEB={fl_tk:TK_B,zendium:TK_B,naf:[[3,'under 6 år','under 6 years'],[9,'6–11 år','6–11 years']],fl_tab:[[1,'under 3 år','under 3 years'],[4,'3–6 år','3–6 years'],[9,'7–11 år','7–11 years']],duraphat:[[9,'under 12 år','under 12 years']]};
 // Vuxna (från 12 år): samma dos oavsett ålder – åldern behövs bara för Duraphat (från 16 år)
-const NOAGE_C=['syrgas','klorhex','klorhex02','klorhex_gel','triam'];
+const NOAGE_C=['druvs','syrgas','klorhex','klorhex02','klorhex_gel','triam'];
 const noAge=(id,ad)=>ad?id!=='duraphat':NOAGE_C.includes(id);
 function fillAge(){const s=$('age'),k=s.value,B=pt!=='vuxen'&&AGEB[$('antibiotic').value],L=B?B.map(b=>[b[0],b[LI()+1],'']):pt==='vuxen'?AGES_A:AGES_C;
  s.innerHTML=`<option value="">${t('pick_age')}</option>`+L.map(([v,l,u])=>`<option value="${v}">${l}${u?' '+t(u==='m'?'mon':u==='u'?'yr_up':'yr'):''}</option>`).join('');
@@ -971,7 +1009,7 @@ Object.assign(SRC,{duraphat:{p:49,b:[[35.8,43.82,47.85,2.8],[35.8,45.61,25.66,2.
 SRCA.lido_pasta={p:103,b:[[35.5,46.08,34.51,2.74],[35.5,47.84,42.81,2.74],[35.5,49.6,44.66,2.74],[35.5,51.37,35.61,2.74]]};
 SRC.la_artif={p:101,b:[[34.87,16.68,45.71,2.62],[34.87,51.66,46.4,2.62],[34.87,54.98,46.36,2.62],[34.87,84.81,30.87,2.97]]};SRCA.la_artif={p:101,b:[[34.87,16.68,45.71,2.62],[34.87,54.98,46.36,2.62],[34.87,84.81,30.87,2.97]]};
 SRC.klorhex02={p:69,b:[[9.1,14.15,35.55,2.74]],b2:[[37.78,50.34,34.63,2.8],[37.78,52.13,50.97,2.74],[37.78,53.9,53.18,2.74]]};SRCA.klorhex02={p:69,b:[[9.1,14.15,35.55,2.74]]};
-SRC.syrgas=SRCA.syrgas={p:22,b:[[35.3,39.48,52.88,2.74],[35.3,43.22,28.84,2.74]]};SRC.r_anafylaxi={p:18,b:[[15.73,12.4,74.39,2.89],[15.73,14.34,74.72,2.89],[15.73,16.28,71.96,2.89],[11.02,24.05,73.46,2.89],[11.02,25.99,60.07,2.89],[15.73,29.87,14.57,2.89],[15.73,31.81,74.06,2.89],[15.73,35.69,64.5,2.89]]};SRC.r_sinus=SRC.amox_sin=SRC.klinda_sin=SRCA.amox_sin=SRCA.klinda_sin={p:26,b:[[10.86,34.06,73.57,2.89],[10.86,36.0,71.05,2.89],[10.86,37.95,77.34,2.89],[10.86,39.89,9.49,2.89]]};SRC.r_alveolit={p:79,b:[[8.34,49.33,69.84,2.89],[8.34,51.27,70.98,2.89],[8.34,53.22,78.19,2.89],[8.34,55.16,80.99,2.89],[8.34,57.4,75.22,2.89],[8.35,59.93,71.47,2.89],[8.35,61.88,72.24,2.89],[8.35,63.82,73.14,2.89],[8.35,65.77,80.15,2.89],[8.35,67.71,34.94,2.89]]};
+SRC.syrgas=SRCA.syrgas={p:22,b:[[35.3,39.48,52.88,2.74],[35.3,43.22,28.84,2.74]]};SRC.r_allergi={p:18,b:[[15.73,14.34,74.72,2.89],[15.73,16.28,71.96,2.89]]};SRC.druvs=SRCA.druvs=SRC.r_hypoglykemi={p:19,b:[[8.37,10.88,80.7,2.98],[8.37,12.82,54.34,2.98]]};SRC.r_anafylaxi={p:18,b:[[15.73,12.4,74.39,2.89],[11.02,24.05,73.46,2.89],[11.02,25.99,60.07,2.89],[15.73,29.87,14.57,2.89],[15.73,31.81,74.06,2.89],[15.73,35.69,64.5,2.89]]};SRC.r_sinus=SRC.amox_sin=SRC.klinda_sin=SRCA.amox_sin=SRCA.klinda_sin={p:26,b:[[10.86,34.06,73.57,2.89],[10.86,36.0,71.05,2.89],[10.86,37.95,77.34,2.89],[10.86,39.89,9.49,2.89]]};SRC.r_alveolit={p:79,b:[[8.34,49.33,69.84,2.89],[8.34,51.27,70.98,2.89],[8.34,53.22,78.19,2.89],[8.34,55.16,80.99,2.89],[8.34,57.4,75.22,2.89],[8.35,59.93,71.47,2.89],[8.35,61.88,72.24,2.89],[8.35,63.82,73.14,2.89],[8.35,65.77,80.15,2.89],[8.35,67.71,34.94,2.89]]};
 SRC.fl_tab={p:49,b:[[35.8,75.63,42.5,2.8],[35.8,79.21,43.59,2.74],[35.8,80.97,35.93,2.74],[35.8,82.75,20.78,2.74],[35.8,84.53,23.15,2.74],[35.8,86.3,35.04,2.74]]};SRCA.fl_tab={p:49,b:[[35.8,75.63,42.5,2.8],[35.8,79.21,43.59,2.74],[35.8,80.97,35.93,2.74],[35.8,86.3,35.04,2.74]]};
 SRC.napro_tmd=SRCA.napro_tmd={p:86,b:[[11.16,49.95,75.62,2.29],[11.16,51.91,72.36,2.29],[11.16,53.87,77.26,2.29],[11.16,55.83,24.42,2.29]]};
 const NPAGES=185;
