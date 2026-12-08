@@ -155,11 +155,96 @@
         .bookchips button.on { background: #fff3a0; }
         #zoom { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center; z-index: 10; cursor: zoom-out; margin: 0; }
         #zoom > div { position: relative; height: 94vh; aspect-ratio: 383 / 567; max-width: 96vw; background: #fff center / 100% 100% no-repeat; margin: 0; }
+        /* ===== Apple-inspirerad stil ===== */
+        :root { --bg: #f5f5f7; --card: #fff; --tx: #1d1d1f; --tx2: #6e6e73; --line: #d2d2d7; --seg: #e8e8ed; --acc: #0071e3; --link: #0066cc; --sh: 0 2px 14px rgba(0,0,0,.06); }
+        html { -webkit-text-size-adjust: 100%; }
+        body { margin: 0; background: var(--bg); color: var(--tx); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 17px; line-height: 1.47; letter-spacing: -.01em; -webkit-font-smoothing: antialiased; }
+        .container { max-width: 760px; padding: 28px 20px 80px; }
+        .container > div, #antibiotic-section > div { margin-bottom: 22px; }
+        label { display: block; font-size: 14px; font-weight: 600; color: var(--tx2); margin: 0 0 8px 4px; letter-spacing: 0; }
+        label[for=reason], label[for=section] { font-size: 14px; font-weight: 600; color: var(--tx2); }
+        a { color: var(--link); text-decoration: none; } a:hover { text-decoration: underline; }
+        select, input, textarea { box-sizing: border-box; width: 100%; font: inherit; font-size: 17px; color: var(--tx); background-color: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; transition: border-color .2s, box-shadow .2s; }
+        select { -webkit-appearance: none; appearance: none; padding-right: 40px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2386868b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; cursor: pointer; }
+        select:focus, input:focus, textarea:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 4px rgba(0,113,227,.16); }
+        input[readonly] { background-color: var(--bg); border-color: transparent; }
+        #section, #reason { font-size: 19px; font-weight: 600; padding: 14px 44px 14px 16px; letter-spacing: -.02em; }
+        #recommended-dose { background-color: var(--card); border: 1.5px solid #34c759; font-size: 20px; font-weight: 600; letter-spacing: -.02em; color: var(--tx); }
+        button { font-family: inherit; }
+        #top { margin-bottom: 28px; }
+        #top img { border-radius: 22px; box-shadow: var(--sh); background: #fff; }
+        #top .lang { top: 14px; right: 14px; }
+        /* Segmentkontroller */
+        .seg, .lang, .btabs { display: flex; gap: 2px; padding: 3px; background: var(--seg); border-radius: 12px; }
+        .lang { border-radius: 980px; }
+        .seg button, .lang button, .btab { flex: 1; border: 0; background: transparent; color: var(--tx); border-radius: 9px; padding: 9px 12px; font-size: 15px; font-weight: 500; cursor: pointer; transition: background .2s, box-shadow .2s; }
+        .lang button { flex: none; border-radius: 980px; padding: 4px 12px; font-size: 13px; }
+        .seg button.on, .lang button.on, .btab.on { background: var(--card); color: var(--tx); box-shadow: 0 1px 4px rgba(0,0,0,.14); border: 0; }
+        .btabs { margin-bottom: 14px; }
+        /* Kort */
+        #message { background: var(--card); color: var(--tx); border-radius: 18px; padding: 20px 22px; box-shadow: var(--sh); }
+        #warning-message { background: #fff6e5; color: #6b3d00; border-radius: 14px; padding: 14px 16px; }
+        #instr { border: 0; border-radius: 18px; background: var(--card); box-shadow: var(--sh); padding: 20px 22px; font-size: 18px; }
+        #instr b { color: #248a3d; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+        #instr .rxcopy, #mix-clear { width: auto; border: 0; border-radius: 980px; background: var(--acc); color: #fff; padding: 8px 18px; font-size: 15px; cursor: pointer; }
+        #instr .rxcopy:hover, #mix-clear:hover { background: #0077ed; }
+        #instr .rxc select { border-radius: 8px; padding: 4px 30px 4px 10px; background-position: right 10px center; }
+        #klinda-disc, #inter { border: 0; border-radius: 18px; background: var(--card); box-shadow: var(--sh); padding: 16px 20px; color: var(--tx); }
+        #klinda-disc summary, #inter summary { color: var(--link); font-weight: 600; }
+        #preg { border: 0; border-radius: 12px; padding: 10px 14px; }
+        #preg.r { background: #ffeceb; color: #a50e0e; } #preg.y { background: #fff6e0; color: #7a4a00; }
+        #cost { color: #b25000; }
+        table { border-radius: 12px; overflow: hidden; border: 1px solid #e5e5ea; }
+        th, td { border: 0; border-bottom: 1px solid #e5e5ea; padding: 10px 12px; }
+        th { background: var(--bg); font-weight: 600; font-size: 14px; }
+        /* Blödningsrisk */
+        .bgrp { font-size: 13px; font-weight: 600; color: var(--tx2); text-transform: uppercase; letter-spacing: .04em; margin-top: 10px; }
+        .bchips { gap: 8px; }
+        .bchip { border: 1px solid var(--line); border-radius: 980px; background: var(--card); color: var(--tx); padding: 7px 14px; font-size: 15px; transition: all .15s; }
+        .bchip:hover { border-color: #86868b; }
+        .bchip.on { background: var(--acc); border-color: var(--acc); color: #fff; }
+        #bl-txt { border-radius: 12px; }
+        .bl { border: 0; border-radius: 14px; padding: 14px 18px; }
+        .bl b { font-size: 19px; letter-spacing: -.02em; }
+        .bl.r { background: #ffeceb; } .bl.r b { color: #d70015; }
+        .bl.y { background: #fff6e0; } .bl.y b { color: #b25000; }
+        .bl.g { background: #e9f7ee; } .bl.g b { color: #248a3d; }
+        .bl.n { background: var(--bg); color: var(--tx2); }
+        #bl-inr { font-weight: 600; color: var(--tx); margin-left: 0; }
+        #bl-inr select { width: auto; padding: 8px 36px 8px 12px; font-size: 16px; }
+        .brec { color: var(--tx2); }
+        /* Akut */
+        .akc { border: 1px solid var(--line); border-radius: 14px; background: var(--card); padding: 12px; transition: all .15s; }
+        .akc.on { border: 2px solid var(--acc); background: #f0f7ff; }
+        .akimg { border: 0; border-radius: 14px; }
+        .emerg { border-top-color: #e5e5ea; } .em { border-bottom: 1px solid #f0f0f2; }
+        .bookcap, .small { color: var(--tx2); }
+        #log > div { border-radius: 12px; }
+        @media (prefers-color-scheme: dark) {
+            :root { --bg: #000; --card: #1c1c1e; --tx: #f5f5f7; --tx2: #a1a1a6; --line: #38383a; --seg: #2c2c2e; --acc: #0a84ff; --link: #2997ff; --sh: none; }
+            body { background: var(--bg); color: var(--tx); }
+            select, input, textarea { background-color: var(--card); color: var(--tx); border-color: var(--line); }
+            input[readonly] { background-color: #2c2c2e; }
+            #recommended-dose { background: var(--card); color: var(--tx); }
+            .seg button, .lang button, .btab { background: transparent; color: var(--tx); }
+            .seg button.on, .lang button.on, .btab.on { background: #636366; color: #fff; }
+            #message, #instr, #klinda-disc, #inter { background: var(--card); color: var(--tx); }
+            #warning-message { background: #3a2a00; color: #ffd60a; }
+            #instr b { color: #30d158; }
+            .bchip { background: var(--card); color: var(--tx); border-color: var(--line); }
+            .bl.r { background: #3a1214; color: #ffd6d6; } .bl.r b { color: #ff6961; }
+            .bl.y { background: #3a2c08; color: #ffe8b0; } .bl.y b { color: #ffb340; }
+            .bl.g { background: #0f2e18; color: #c8f5d4; } .bl.g b { color: #30d158; }
+            .bl.n { background: #2c2c2e; }
+            #preg.r { background: #3a1214; color: #ffd6d6; } #preg.y { background: #3a2c08; color: #ffe8b0; }
+            .akc { background: var(--card); color: var(--tx); border-color: var(--line); } .akc.on { background: #0b2440; }
+            table, th, td { border-color: #38383a; } th { background: #2c2c2e; color: var(--tx); }
+        }
     </style>
 </head>
 <body>
 <div class="container">
-    <header id="top"><img src="banner.jpg" alt="" width="1290" height="472">
+    <header id="top"><img src="banner2.jpg" alt="" width="1300" height="470">
     <div class="lang"><button type="button" data-l="sv">SV</button> <button type="button" data-l="en">EN</button></div>
     <h1 data-t="title" class="vh"></h1></header>
 
@@ -782,12 +867,12 @@ function bleedEval(){const L=LI(),parsed=bmode==='txt'?bleedParse(btxt):null,key
  if(!lvl&&anti.length){lvl='y';why.push(anti.map(nm).join(''))}
  if(!lvl&&it.some(x=>x[1]==='s')){lvl='g';why.push(L?'SSRI alone: slightly increased bleeding tendency':'Endast SSRI: lätt ökad blödningsbenägenhet')}
  const todo=[];
- if(lvl==='r')todo.push(L?'Refer to specialist dental care or contact the treating doctor before the procedure. In an emergency: minimal intervention, local haemostasis, consult by phone.':'Remiss till specialisttandvård eller kontakt med behandlande läkare före ingreppet. Vid akut fall: minsta möjliga ingrepp, lokal hemostas och telefonkonsultation.');
+ if(lvl==='r')todo.push(L?'Planned surgery: refer to specialist dental care. Emergency: as atraumatic as possible, careful local haemostasis (sutures, haemostatic agent, tranexamic acid gauze 30–60 min).':'Planerat ingrepp: remiss till specialisttandvård. Akut: så atraumatiskt som möjligt, noggrann lokal hemostas (sutur, hemostatikum, kompress med tranexamsyra 30–60 min).');
  if(lvl==='y')todo.push(L?'Can be treated in general dental practice with local haemostasis (sutures, haemostatic agent, tranexamic acid gauze).':'Kan behandlas i allmäntandvården med lokal hemostas (sutur, hemostatikum, kompress med tranexamsyra).');
  if(warf)todo.push(L?'Warfarin: the INR test must be no more than 24 hours old.':'Warfarin: INR-provet ska vara högst 1 dygn gammalt.');
  if(ac.some(x=>x[0]!=='warf'&&x[0]!=='lmh'))todo.push(L?'DOAC: no blood test needed.':'DOAK: ingen provtagning behövs.');
  if(anti.length||sev.length)todo.push(L?'Pain relief: paracetamol – avoid NSAIDs.':'Smärtlindring: paracetamol – undvik NSAID.');
- const head={r:L?'High risk':'Hög risk',y:L?'Increased risk':'Ökad risk',g:L?'Low risk':'Låg risk'}[lvl];
+ const head={r:L?'High bleeding risk':'Hög blödningsrisk',y:L?'Increased bleeding risk':'Ökad blödningsrisk',g:L?'Low bleeding risk':'Låg blödningsrisk'}[lvl];
  $('bl-inr').classList.toggle('hidden',!warf);
  $('bl-rec').innerHTML=rec0();
  function rec0(){let rec='';
