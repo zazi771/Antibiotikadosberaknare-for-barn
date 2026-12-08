@@ -81,6 +81,10 @@
         #vgr details { margin-top: 10px; }
         .seg button { flex: 1; padding: 6px; cursor: pointer; background: #fff; border: 1px solid #ccc; }
         .seg button.on { background: #333; color: #fff; border-color: #333; }
+        #pt button { display: flex; align-items: center; justify-content: center; gap: 8px; }
+        #pt button::before { content: ""; width: 30px; height: 30px; flex: none; border-radius: 50%; background: #fff center / 24px no-repeat; }
+        #pt button[data-p=barn]::before { background-image: url(book/ic_barn.png); }
+        #pt button[data-p=vuxen]::before { background-image: url(book/ic_vuxen.png); }
         #inter { margin-top: 14px; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
         #inter summary { font-weight: bold; }
         #in-res { padding: 8px; margin-top: 6px; display: none; }
