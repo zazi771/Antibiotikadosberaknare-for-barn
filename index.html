@@ -1154,11 +1154,19 @@ function instruction(o,f){
   if(f.t==='sach'){if(!pr.startsWith('≈'))return {err:pr.slice(2)};amt=pr.slice(2);mgDose=(o.mg+(o.mgHi||o.mg))/2}
   else{if(!pr.startsWith('≈')||/avviker|differs/.test(pr))return {err:t('instr_notab')};
    const m=pr.match(/^≈ (\S+) (\S+) \((\S+) mg\)/);amt=`${m[1]} ${m[2]}`;mgDose=parseFloat(m[3].replace(',','.'))}}
- const ft=(typeof iq.f==='function'?iq.f(mgDose,o):iq.f)[LI()];
- return {amt,ft,pre:iq.pre&&iq.pre[LI()],c:iq.c,key:o.fq}}
+ let ft=(typeof iq.f==='function'?iq.f(mgDose,o):iq.f)[LI()],c=CS(iq);
+ // Dosintervall (t.ex. 250–500 mg): låt förskrivaren välja antal tabletter i stället för att välja automatiskt
+ if(!f.liq&&f.t!=='sach'&&o.mgHi&&o.mgHi>o.mg){const st=f.t==='tab'?0.5:1,ns=[];
+  for(let n=st;n*f.s<=o.mgHi+1e-9;n+=st)if(n*f.s>=o.mg-1e-9)ns.push(n);
+  if(ns.length>1){const u=n=>t('pr_'+f.t),lab=n=>[`${frac(n)} ${t('pr_'+f.t)[n>1?1:0]} (${fmt(n*f.s)} mg)`,`${frac(n)} ${t('pr_'+f.t)[n>1?1:0]} (${fmt(n*f.s)} mg)`],
+    txt=n=>{const sv=`${frac(n)} ${TX.sv['pr_'+f.t][n>1?1:0]}`,en=`${frac(n)} ${TX.en['pr_'+f.t][n>1?1:0]}`;return [sv,en]};
+   ft=ft.replace(/\{c(\d)\}/g,(x,d)=>'{c'+(+d+1)+'}').replace('{c}','{c2}');
+   c=[{l:'rx_amt',o:ns.map(lab),t:ns.map(txt),ns},...c];amt='{c}'}}
+ return {amt,ft,pre:iq.pre&&iq.pre[LI()],c,key:o.fq+(c.length&&c[0].ns?'_n'+f.s:''),f}}
 const CS=i=>Array.isArray(i.c)?i.c:i.c?[i.c]:[],CK=(i,n)=>n?i.key+'#'+n:i.key;
 function rxText(i){let s=i.pre?`${i.pre} ${i.amt} ${i.ft}`:`${i.amt} ${i.ft}`;CS(i).forEach((c,n)=>{const k=rxSel[CK(i,n)];s=s.replace(n?'{c'+(n+1)+'}':'{c}',k==null?'…':(c.t||c.o)[k][LI()])})
  s=s.replace(/\s+/g,' ').trim().replace(/\.$/,'');return s.charAt(0).toUpperCase()+s.slice(1)+'.'}
+function amtPill(i){const c=CS(i)[0];if(!c||!c.ns||!i.f)return;const k=rxSel[CK(i,0)];if(k!=null)pillShow({t:i.f.t,n:c.ns[k]},i.f)}
 function showInstr(i){const el=$('instr');if(!i){el.style.display='none';return}
  el.innerHTML='';const h=document.createElement('b');h.textContent=t('instr_h');el.append(h);
  if(i.err){const m=document.createElement('div');m.textContent=i.err;el.append(m);el.style.display='block';return}
@@ -1169,10 +1177,10 @@ function showInstr(i){const el=$('instr');if(!i){el.style.display='none';return}
   if(rxSel[key]!=null)sel.value=rxSel[key];row.append(sel);el.insertBefore(row,m);return [sel,key]});
  const cp=document.createElement('button');cp.type='button';cp.className='rxcopy';cp.textContent=t('rx_copy');
  const upd=()=>{const done=CS(i).every((c,n)=>rxSel[CK(i,n)]!=null);m.textContent=done?rxText(i):t('rx_need');m.classList.toggle('pending',!done);cp.disabled=!done};
- for(const [sel,key] of sels)sel.addEventListener('change',()=>{rxSel[key]=sel.value===''?null:+sel.value;upd()});
+ for(const [sel,key] of sels)sel.addEventListener('change',()=>{rxSel[key]=sel.value===''?null:+sel.value;upd();amtPill(i)});
  cp.addEventListener('click',()=>{const s=m.textContent;const ok=()=>{cp.textContent=t('rx_copied');setTimeout(()=>cp.textContent=t('rx_copy'),1500)};
   if(navigator.clipboard)navigator.clipboard.writeText(s).then(ok,()=>{});else ok()});
- el.append(cp);upd();el.style.display='block'}
+ el.append(cp);upd();el.style.display='block';setTimeout(()=>amtPill(i))}
 // VGR-tabellen för midazolam
 function showVgr(on,id,w){const el=$('vgr');if(!on){el.style.display='none';return}
  if(pt!=='vuxen'){showDal(el,id,w);return}
