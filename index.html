@@ -40,6 +40,7 @@
         #bl-txt { width: 100%; box-sizing: border-box; padding: 8px; font: inherit; font-size: 16px; border: 1px solid #bbb; border-radius: 5px; }
         .brec { font-size: 14px; margin: 6px 0; } .bfix { color: #666; } .bunk { color: #a00; }
         .bleed .bl { margin-top: 10px; }
+        #bl-inr { display: block; margin-top: 10px; font-weight: bold; } #bl-inr.hidden { display: none; } #bl-inr select { width: auto; padding: 6px; font: inherit; margin-left: 6px; }
         .emerg { white-space: normal; margin-top: 10px; border-top: 1px solid #e6d98a; padding-top: 6px; }
         .em { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px dashed #e6d98a; }
         .em-img { flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px; background: #fff; border-radius: 6px; padding: 4px; }
@@ -750,7 +751,7 @@ const BITEMS=[
  ['njur','x',['Grav njursvikt / dialys','Severe kidney failure / dialysis'],['njursvikt','dialys','dialysis','njursjukdom']],
  ['blod','x',['Blödarsjuka (hemofili, von Willebrand)','Bleeding disorder (haemophilia, von Willebrand)'],['blödarsjuka','hemofili','haemophilia','hemophilia','willebrand','blödningssjukdom']],
  ['trc','x',['Lågt trombocytantal / cytostatikabehandling','Low platelet count / chemotherapy'],['trombocytopeni','thrombocytopenia','cytostatika','cellgifter','cellgift','cytostatikabehandling','kemoterapi','cytostatic']]];
-const bsel=new Set();let bmode='sel',btxt='';
+const bsel=new Set();let bmode='sel',btxt='',binr='';
 // Rättstavning: närmaste namn med Levenshtein-avstånd
 function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;
  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
@@ -767,30 +768,35 @@ function bleedEval(){const L=LI(),parsed=bmode==='txt'?bleedParse(btxt):null,key
  let lvl='';
  if(sev.length){lvl='r';why.push(sev.map(nm).join(', '))}
  if(anti.length>=2){lvl='r';why.push((L?'Combination: ':'Kombination: ')+anti.map(nm).join(' + '))}
+ const warf=keys.has('warf');
+ if(!warf&&binr){binr='';$('bl-inr-v').value=''}
+ if(warf&&binr==='hi'){lvl='r';why.push(L?'Warfarin with INR above 3':'Warfarin med INR över 3')}
+ if(!lvl&&warf&&!binr){$('bl-inr').classList.remove('hidden');$('bl-rec').innerHTML=rec0();$('bl-res').className='bl n';$('bl-res').textContent=L?'Waran: choose the INR value above.':'Waran: välj INR-värde ovan.';return}
  if(!lvl&&anti.length){lvl='y';why.push(anti.map(nm).join(''))}
  if(!lvl&&it.some(x=>x[1]==='s')){lvl='g';why.push(L?'SSRI alone: slightly increased bleeding tendency':'Endast SSRI: lätt ökad blödningsbenägenhet')}
  const todo=[];
  if(lvl==='r')todo.push(L?'Refer to specialist dental care or contact the treating doctor before the procedure. In an emergency: minimal intervention, local haemostasis, consult by phone.':'Remiss till specialisttandvård eller kontakt med behandlande läkare före ingreppet. Vid akut fall: minsta möjliga ingrepp, lokal hemostas och telefonkonsultation.');
  if(lvl==='y')todo.push(L?'Can be treated in general dental practice with local haemostasis (sutures, haemostatic agent, tranexamic acid gauze).':'Kan behandlas i allmäntandvården med lokal hemostas (sutur, hemostatikum, kompress med tranexamsyra).');
- if(keys.has('warf'))todo.push(L?'Warfarin: INR must be ≤ 3, test no more than 24 hours old.':'Warfarin: INR ska vara ≤ 3, prov högst 1 dygn gammalt.');
+ if(warf)todo.push(L?'Warfarin: the INR test must be no more than 24 hours old.':'Warfarin: INR-provet ska vara högst 1 dygn gammalt.');
  if(ac.some(x=>x[0]!=='warf'&&x[0]!=='lmh'))todo.push(L?'DOAC: no blood test needed.':'DOAK: ingen provtagning behövs.');
  if(anti.length||sev.length)todo.push(L?'Pain relief: paracetamol – avoid NSAIDs.':'Smärtlindring: paracetamol – undvik NSAID.');
  const head={r:L?'High risk':'Hög risk',y:L?'Increased risk':'Ökad risk',g:L?'Low risk':'Låg risk'}[lvl];
- let rec='';
+ $('bl-inr').classList.toggle('hidden',!warf);
+ $('bl-rec').innerHTML=rec0();
+ function rec0(){let rec='';
  if(parsed&&btxt.trim()){const f=[...parsed.found.entries()].map(([k,v])=>{const x=BITEMS.find(y=>y[0]===k);return esc(x[2][L])+(v.d?` <span class="bfix">(${esc(v.w)} → ${esc(v.n)})</span>`:'')});
-  rec=`<div class="brec">${f.length?(L?'Recognised: ':'Tolkat som: ')+f.join(', '):''}${parsed.unk.length?`<div class="bunk">${L?'Not recognised: ':'Känns inte igen: '}${esc(parsed.unk.join(', '))}</div>`:''}</div>`}
- $('bl-rec').innerHTML=rec;
+  rec=`<div class="brec">${f.length?(L?'Recognised: ':'Tolkat som: ')+f.join(', '):''}${parsed.unk.length?`<div class="bunk">${L?'Not recognised: ':'Känns inte igen: '}${esc(parsed.unk.join(', '))}</div>`:''}</div>`}return rec}
  $('bl-res').className='bl '+(lvl||'n');
  $('bl-res').innerHTML=lvl?`<b>${head}</b>${why.length?`<div>${esc(why.join(' · '))}</div>`:''}<ul>${todo.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:esc(bmode==='txt'?(btxt.trim()?(L?'No known bleeding risk among the recognised words – check the words that were not recognised.':'Ingen känd blödningsrisk bland igenkända ord – kontrollera de ord som inte känns igen.'):(L?'Type the patient’s medicines and diseases above.':'Skriv patientens läkemedel och sjukdomar ovan.')):(L?'Select the patient’s medicines and diseases above.':'Välj patientens läkemedel och sjukdomar ovan.'))}
 function bleedBox(){const L=LI();
  const tabs=`<div class="btabs"><button type="button" class="btab${bmode==='sel'?' on':''}" data-m="sel">${L?'Select from list':'Välj i listan'}</button><button type="button" class="btab${bmode==='txt'?' on':''}" data-m="txt">${L?'Type freely':'Skriv fritt'}</button></div>`;
  const chips=`<div class="bchips${bmode==='sel'?'':' hidden'}">${BITEMS.map(x=>x[0]==='g'?`<div class="bgrp">${esc(x[1][L])}</div>`:`<button type="button" class="bchip${bsel.has(x[0])?' on':''}" data-k="${x[0]}">${esc(x[2][L])}</button>`).join('')}</div>`;
  const txt=`<div class="btxt${bmode==='txt'?'':' hidden'}"><textarea id="bl-txt" rows="3" placeholder="${L?'e.g. Waran, Plavix, kidney failure':'t.ex. Waran, Plavix, njursvikt'}">${esc(btxt)}</textarea><div id="bl-rec"></div></div>`;
- return `<div class="bleed">${tabs}${chips}${txt}<div id="bl-res" class="bl n"></div></div>`}
+ return `<div class="bleed">${tabs}${chips}${txt}<label id="bl-inr" class="hidden">Waran – INR: <select id="bl-inr-v"><option value="">${L?'– choose –':'– välj –'}</option><option value="lo"${binr==='lo'?' selected':''}>INR ≤ 3</option><option value="hi"${binr==='hi'?' selected':''}>${L?'INR above 3':'INR över 3'}</option></select></label><div id="bl-res" class="bl n"></div></div>`}
 function bleedInit(){for(const b of document.querySelectorAll('.bchip'))b.addEventListener('click',()=>{const k=b.dataset.k;bsel.has(k)?bsel.delete(k):bsel.add(k);b.classList.toggle('on',bsel.has(k));bleedEval()});
  for(const b of document.querySelectorAll('.btab'))b.addEventListener('click',()=>{bmode=b.dataset.m;for(const o of document.querySelectorAll('.btab'))o.classList.toggle('on',o===b);
   document.querySelector('.bchips').classList.toggle('hidden',bmode!=='sel');document.querySelector('.btxt').classList.toggle('hidden',bmode!=='txt');if(bmode==='txt')$('bl-txt').focus();bleedEval()});
- const v=$('bl-txt');v.addEventListener('input',()=>{btxt=v.value;bleedEval()});bleedEval()}
+ const iv=$('bl-inr-v');iv.addEventListener('change',()=>{binr=iv.value;bleedEval()});const v=$('bl-txt');v.addEventListener('input',()=>{btxt=v.value;bleedEval()});bleedEval()}
 const reasonMsg=(r,ad)=>ad&&RMA[r[0]]?RMA[r[0]][LI()]:r[LI()+3];
 const ruleFn=(id,ad)=>ad?(RA[id]||R[id]):R[id];
 const srcOf=(id,ad)=>ad?(SRCA[id]||SRC[id]):SRC[id];
