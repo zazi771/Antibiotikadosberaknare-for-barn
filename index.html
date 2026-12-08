@@ -98,7 +98,14 @@
         #mix-tray svg { width: 120px; height: auto; display: block; }
         #mix-tray button { cursor: pointer; }
         .mix-bar { height: 14px; background: #e6e6e6; border-radius: 7px; overflow: hidden; margin: 6px 0; }
-        .mix-bar div { height: 100%; }
+        .mix-bar div { height: 100%; transition: width 1.2s cubic-bezier(.3,.7,.3,1), background-color .4s; }
+        #la3d { position: relative; width: 84%; margin: 4px 0 2px -3%; display: none; }
+        #la3d.on { display: block; }
+        #la3d img, #la3d .cg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+        #la3d img { display: block; } #la3d .cg img { will-change: transform, clip-path; }
+        #la3d .liq { filter: saturate(1.9) contrast(1.15); }
+        #la3d .jet { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+        #la3d .drop { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #cfe9ff 55%, #8cc4ee); box-shadow: 0 0 2px rgba(80,140,200,.5); pointer-events: none; }
         #mix-res p { margin: 4px 0; }
         #mix-res .bad { color: #b00000; font-weight: bold; }
         #mix-clear { margin-top: 6px; }
@@ -301,7 +308,7 @@
         .book .hand { position: absolute; left: 0; top: 0; display: none; z-index: 6; pointer-events: none; max-width: none; -webkit-mask-image: linear-gradient(to right, #000 75%, transparent 98%); mask-image: linear-gradient(to right, #000 75%, transparent 98%); }
         .bookclip { overflow: hidden; }
         /* Tablettburk och dospåse */
-        #mix { display: none; background: var(--card); border-radius: 18px; box-shadow: var(--sh); padding: 18px 20px 12px; margin-top: 14px; }
+        #prep { display: none; background: var(--card); border-radius: 18px; box-shadow: var(--sh); padding: 18px 20px 12px; margin-top: 14px; }
         .mix-t { margin: 6px 0 0; color: var(--tx2); font-size: 15px; line-height: 1.45; }
         #pill { display: none; background: var(--card); border-radius: 18px; box-shadow: var(--sh); padding: 18px 20px 12px; margin-top: 14px; }
         .seq { position: relative; width: 100%; margin-left: auto; margin-right: auto; margin-top: 8px; overflow: hidden; }
@@ -373,7 +380,7 @@
         </div>
         <div id="warning-message"></div>
         <div id="instr"></div>
-        <div id="mix"></div>
+        <div id="prep"></div>
         <div id="syr"></div>
         <div id="pill"></div>
         <details id="klinda-disc" style="display:none">
@@ -417,6 +424,7 @@
             <h3 data-t="mix_h"></h3>
             <p class="small" data-t="mix_help"></p>
             <div id="mix-pal"></div>
+            <div id="la3d" aria-hidden="true"></div>
             <div id="mix-tray"></div>
             <div id="mix-res"></div>
             <button type="button" id="mix-clear" data-t="mix_clear"></button>
@@ -997,16 +1005,12 @@ ${inner.defs||''}</defs><g filter="url(#${id}S)">${inner.art}</g></svg>`;
 const chrome=(id)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfdfd"/><stop offset=".35" stop-color="#c9ccd2"/><stop offset=".55" stop-color="#8e9299"/><stop offset=".8" stop-color="#e3e5e9"/><stop offset="1" stop-color="#9da1a8"/></linearGradient>`;
 const I={};
 // Recept: receptblock med ℞ och kapsel
-I.rx=tile('kRx','#ff6a6f','#b5121f',{defs:`<linearGradient id="kRxP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffefa"/><stop offset="1" stop-color="#e9e3d6"/></linearGradient>
-<linearGradient id="kRxR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a8a"/><stop offset=".5" stop-color="#e0202c"/><stop offset="1" stop-color="#8f0610"/></linearGradient>
-<linearGradient id="kRxW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e6e6e8"/><stop offset="1" stop-color="#a9a9ae"/></linearGradient>`,
-art:`<g transform="rotate(-7 60 58)"><rect x="27" y="18" width="62" height="78" rx="4" fill="url(#kRxP)"/>
-<rect x="27" y="18" width="62" height="9" rx="4" fill="#c9c2b2"/><g fill="#8d877c"><circle cx="36" cy="22.5" r="1.6"/><circle cx="48" cy="22.5" r="1.6"/><circle cx="60" cy="22.5" r="1.6"/><circle cx="72" cy="22.5" r="1.6"/><circle cx="84" cy="22.5" r="1.6"/></g>
-<text x="33" y="52" font-family="Georgia,'Times New Roman',serif" font-size="25" font-weight="700" fill="#b3121f">℞</text>
-<g stroke="#b7c3d6" stroke-width="1.6"><path d="M56 44H82M56 52H80M34 62H82M34 70H76M34 78H70"/></g></g>
-<g transform="rotate(38 76 80)"><rect x="56" y="71" width="22" height="18" rx="9" fill="url(#kRxR)"/><rect x="74" y="71" width="22" height="18" rx="9" fill="url(#kRxW)"/><rect x="74" y="71" width="8" height="18" fill="url(#kRxW)"/><rect x="70" y="71" width="8" height="18" fill="url(#kRxR)"/>
-<rect x="60" y="74" width="32" height="4" rx="2" fill="#fff" opacity=".75"/></g>`});
-// Akut: ambulans från sidan
+I.rx=tile('kRx','','',{defs:`<linearGradient id="kRxR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a8a"/><stop offset=".5" stop-color="#e0202c"/><stop offset="1" stop-color="#8f0610"/></linearGradient>
+<linearGradient id="kRxW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e6e6e8"/><stop offset="1" stop-color="#a3a3a9"/></linearGradient>`,
+art:`<ellipse cx="62" cy="98" rx="34" ry="4" fill="#000" opacity=".18"/>
+<g transform="rotate(-38 60 60)"><path d="M60 42H38A18 18 0 0 0 38 78H60Z" fill="url(#kRxR)"/><path d="M60 42H82A18 18 0 0 1 82 78H60Z" fill="url(#kRxW)"/>
+<rect x="58.5" y="42" width="3" height="36" fill="#7a0610" opacity=".35"/>
+<rect x="26" y="47" width="66" height="6" rx="3" fill="#fff" opacity=".75"/><rect x="30" y="70" width="58" height="3" rx="1.5" fill="#000" opacity=".12"/></g>`});
 I.akut=tile('kAk','#ff5a74','#a8001f',{defs:`<linearGradient id="kAkB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#eceef2"/><stop offset="1" stop-color="#b9bdc6"/></linearGradient>
 <linearGradient id="kAkW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fd3ff"/><stop offset=".5" stop-color="#2f6fb5"/><stop offset="1" stop-color="#0d2e5a"/></linearGradient>
 <radialGradient id="kAkL" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e8f4ff"/><stop offset=".5" stop-color="#3aa0ff"/><stop offset="1" stop-color="#0050c8"/></radialGradient>
@@ -1054,35 +1058,41 @@ art:`<rect x="70" y="22" width="20" height="12" rx="3" fill="url(#kMuH)"/><rect 
 <g fill="url(#kMuQ)" stroke="#7aa7cf" stroke-width=".5"><rect x="64" y="56" width="3.6" height="10" rx="1.5"/><rect x="68.6" y="55" width="3.6" height="11" rx="1.5"/><rect x="73.2" y="55" width="3.6" height="11" rx="1.5"/><rect x="77.8" y="56" width="3.6" height="10" rx="1.5"/></g></g>
 <g><ellipse cx="30" cy="96" rx="9" ry="4.5" fill="#f4f1f7"/><ellipse cx="30" cy="94.5" rx="7" ry="2.6" fill="#fff"/><ellipse cx="48" cy="100" rx="9" ry="4.5" fill="#f4f1f7"/><ellipse cx="48" cy="98.5" rx="7" ry="2.6" fill="#fff"/></g>`});
 // Sedering: pulsoximeter
-I.sed=tile('kSe','#a596ff','#3a2bb0',{defs:`<linearGradient id="kSeU" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e6e7ec"/><stop offset="1" stop-color="#a9acb6"/></linearGradient>
-<linearGradient id="kSeL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dbe2"/><stop offset="1" stop-color="#7d818c"/></linearGradient>
-<linearGradient id="kSeD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f3a"/><stop offset="1" stop-color="#050608"/></linearGradient>`,
-art:`<ellipse cx="60" cy="98" rx="42" ry="4" fill="#000" opacity=".25"/>
-<rect x="18" y="62" width="84" height="32" rx="15" fill="url(#kSeL)"/>
-<rect x="16" y="28" width="88" height="40" rx="17" fill="url(#kSeU)"/>
-<path d="M16 60Q16 66 22 68H98Q104 66 104 60" fill="none" stroke="#8b8f99" stroke-width="1.2"/>
-<rect x="30" y="34" width="60" height="27" rx="5" fill="url(#kSeD)"/>
-<text x="35" y="55" font-family="'Helvetica Neue',Arial,sans-serif" font-size="19" font-weight="700" fill="#ffcc00">98</text>
-<text x="66" y="56" font-family="'Helvetica Neue',Arial,sans-serif" font-size="11" font-weight="700" fill="#ffcc00">72</text>
-<path d="M75 41C75 39 78 39 78 41C78 39 81 39 81 41C81 43 78 45 78 46C78 45 75 43 75 41Z" fill="#ff3b5c"/>
-<path d="M31 35H89L84 43H31Z" fill="#fff" opacity=".12"/>
-<circle cx="24" cy="48" r="3" fill="#5243d6"/><rect x="104" y="62" width="4" height="12" rx="2" fill="#5a5e68"/>
-<ellipse cx="18" cy="65" rx="3" ry="6" fill="#1a1b20"/>`});
+I.sed=tile('kSe','','',{defs:`<radialGradient id="kSeM" cx=".35" cy=".7" r=".8"><stop offset="0" stop-color="#fff6c2"/><stop offset=".5" stop-color="#ffd23a"/><stop offset="1" stop-color="#d89a00"/></radialGradient>
+<mask id="kSeK"><rect width="120" height="120" fill="#fff"/><circle cx="74" cy="46" r="35" fill="#000"/></mask>
+<radialGradient id="kSeF" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#ffe9d6"/><stop offset=".7" stop-color="#f7c19e"/><stop offset="1" stop-color="#e09a74"/></radialGradient>
+<linearGradient id="kSeC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b8cff"/><stop offset=".6" stop-color="#5243d6"/><stop offset="1" stop-color="#2e2296"/></linearGradient>
+<radialGradient id="kSeP" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d4d2e6"/></radialGradient>`,
+art:`<g fill="#ffd23a"><path d="M22 20l1.6 3.4 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z"/><path d="M40 9l1 2.2 2.4.3-1.7 1.6.4 2.4-2.1-1.1-2.1 1.1.4-2.4-1.7-1.6 2.4-.3z"/></g>
+<circle cx="56" cy="62" r="42" fill="url(#kSeM)" mask="url(#kSeK)"/>
+<path d="M22 46C20 60 24 76 36 88" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round" mask="url(#kSeK)"/>
+<circle cx="70" cy="61" r="19.5" fill="url(#kSeF)"/>
+<path d="M51 58C50 44 62 34 76 37C86 39 94 46 98 56C99 60 97 63 95 64C91 54 84 47 74 46C64 45 56 50 53 59Z" fill="url(#kSeC)"/>
+<path d="M51 58C56 50 64 46 74 46C84 47 91 54 95 64" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+<circle cx="97" cy="66" r="5.5" fill="url(#kSeP)"/>
+<g fill="none" stroke="#6b4a3a" stroke-width="1.8" stroke-linecap="round"><path d="M58.5 62.5Q62 66 65.5 62.5"/><path d="M73 62.5Q76.5 66 80 62.5"/><path d="M66 72Q69.5 74.5 73 72"/></g>
+<ellipse cx="59" cy="69" rx="3.6" ry="2.4" fill="#ff8f8f" opacity=".55"/><ellipse cx="81" cy="69" rx="3.6" ry="2.4" fill="#ff8f8f" opacity=".55"/>
+<g font-family="'Helvetica Neue',Arial,sans-serif" font-weight="800" fill="#7b6cf0"><text x="92" y="36" font-size="11">z</text><text x="100" y="25" font-size="14">z</text></g>`});
 // Käkled: underkäke från sidan
-I.bett=tile('kBe','#ffbe5c','#d86a00',{defs:`<linearGradient id="kBeB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset=".6" stop-color="#f1e2c6"/><stop offset="1" stop-color="#c9ab7c"/></linearGradient>
-<linearGradient id="kBeY" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e2ddd2"/></linearGradient>`,
-art:`<g fill="url(#kBeY)" stroke="#a99c84" stroke-width=".8">
-<path d="M27 66V50Q27 45 30 45Q33 45 33 50V66Z"/>
-<path d="M33.5 66V48Q34 41 37 39Q40 41 40.5 48V66Z"/>
-<path d="M41 66V49Q41 45 44 45Q47 45 47 49V66Z"/>
-<path d="M47.5 66V49Q47.5 45 50.5 45Q53.5 45 53.5 49V66Z"/>
-<path d="M54 66V48Q54 44 57 45Q59 43 61 45Q64 44 64 48V66Z"/>
-<path d="M64.5 66V49Q64.5 46 67 46.5Q69 45 71 47Q73 47 73 50V66Z"/></g>
-<path d="M26 57C20 61 17 71 19 81C21 89 29 92 38 91C52 90 61 88 71 89C82 91 92 89 95 80C97 70 96 55 95 43C94 39 93 36 93.5 33C96 32 104 30 102 24.5C100 20 90 19.5 88.5 25C87.5 29 86 34 83 37.5C80.5 40 78.5 37.5 77 33.5C75 28 73.5 23.5 71.5 20.5C69.5 27 68.5 39 69 50C68 55 64 57 58 57.5Z" fill="url(#kBeB)" stroke="#a88552" stroke-width="1.4" stroke-linejoin="round"/>
-<path d="M71.5 23C70.5 34 70.5 45 69 52C66 56 62 58 56 58.5" fill="none" stroke="#c9ab7c" stroke-width="1.3"/>
-<path d="M89 26C92 24 98 23 100.5 25.5" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.6" stroke-linecap="round"/>
-<path d="M26 86C40 90 60 87 72 88C82 90 90 87 93 80" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
-<ellipse cx="34" cy="73" rx="2" ry="1.6" fill="#a88552"/>`});
+I.bett=tile('kBe','','',{defs:`<linearGradient id="kBeB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#f0dfc0"/><stop offset="1" stop-color="#c9a873"/></linearGradient>
+<linearGradient id="kBeR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#8a6a3a" stop-opacity=".28"/></linearGradient>
+<linearGradient id="kBeY" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f3efe6"/><stop offset="1" stop-color="#d9d1c0"/></linearGradient>
+<linearGradient id="kBeO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9c8a8"/><stop offset="1" stop-color="#a98d62"/></linearGradient>`,
+art:`<path d="M84 19C84 10 92 4 101 4C110 4 116 9 116 17C116 19 114.5 20 113.5 18.5C110.5 13.5 106.5 10.5 101 10.5C95 10.5 90.5 13.5 87.5 19C86.5 20.5 84 20.5 84 19Z" fill="url(#kBeO)" stroke="#8a6d43" stroke-width="1"/><path d="M89 9C93 6 99 5.5 104 6.5" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M88 17.5C91 13 96 11 101 11C107 11 112 14 114 19C110 16 106 14.5 101 14.5C95 14.5 91 16 88 17.5Z" fill="#e96a7d"/>
+<g fill="url(#kBeY)" stroke="#a99c84" stroke-width=".7">
+<path d="M19.5 60L18.5 47Q20 42.5 23.5 44.5L25.5 60Z"/>
+<path d="M25.5 60L25.5 46.5Q28.5 38.5 32 46.5L32 60Z"/>
+<path d="M32.3 60V47Q35.3 42.8 38.3 47V60Z"/>
+<path d="M38.6 60V47.4Q41.6 43.4 44.6 47.4V60Z"/>
+<path d="M45 60V48Q47.3 44.3 49.6 46.2Q52 44.3 54.3 48V60Z"/>
+<path d="M54.6 60V48.6Q56.8 45.2 58.9 46.8Q61.1 45.2 63.2 48.6V60Z"/></g>
+<path d="M19.5 56L65 55C69 47 71.5 35 75 23C76.5 18.5 79.5 17.5 81 21.5C83.5 28 86.5 32.5 90 32.5C93.5 32.5 94.5 28 95.5 24C95 18 99 14.5 104 15C109 15.5 111 19.5 108 23.5C105 33 103.5 55 102.5 74C102 84 97.5 89 89 89C81.5 89 77.5 86.5 71 87.5L30 90C22 90.5 16.5 86.5 14.5 79C13 73 15.5 68 17.5 64C18.5 61.5 19 58.5 19.5 56Z" fill="url(#kBeB)" stroke="#a88552" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M75 23C76.5 18.5 79.5 17.5 81 21.5C83.5 28 86.5 32.5 90 32.5C93.5 32.5 94.5 28 95.5 24C95 18 99 14.5 104 15C109 15.5 111 19.5 108 23.5C105 33 103.5 55 102.5 74C102 84 97.5 89 89 89C84 89 80 88 76 87.5C84 70 90 50 86 40C83 34 78 30 75 23Z" fill="url(#kBeR)"/>
+<path d="M76 28C73 44 66 60 50 70" fill="none" stroke="#c4a576" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M99 17C101.5 15.5 105 15.5 107 17.5" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M22 84C40 88 60 86 74 85" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.2" stroke-linecap="round"/>`});
+
 return I})();
 const SEC_ICON=SKEU;
 function secNav(){const el=$('secnav');if(!el)return;const L=LI(),cur=$('section').value;
@@ -1301,7 +1311,66 @@ const CARPS=[
 let mixList=[];
 function carpSVG(c){const nm=c.name.split(' '),l1=nm[0],l2=nm.slice(1).join(' ');
  return `<svg viewBox="0 0 300 70" role="img" aria-label="${esc(c.name)}"><rect x="30" y="8" width="262" height="54" rx="12" fill="#eef3f5" stroke="#b9c4c9"/><rect x="4" y="14" width="30" height="42" rx="5" fill="#b8b8b8" stroke="#888"/><rect x="0" y="20" width="8" height="30" rx="2" fill="#555"/><rect x="62" y="12" width="178" height="46" fill="#fff"/><rect x="226" y="12" width="9" height="46" fill="${c.col}"/><text x="70" y="${l2?33:42}" font-family="Arial,sans-serif" font-weight="bold" font-size="${l1.length>9?17:20}" fill="${c.col}">${esc(l1)}</text>${l2?`<text x="70" y="51" font-family="Arial,sans-serif" font-size="12" fill="${c.col}">${esc(l2)}</text>`:''}<text x="246" y="41" font-family="Arial,sans-serif" font-size="12" fill="${c.col}">${fmt(LA[c.k].carp)} ml</text></svg>`}
-function mixAdd(id){mixList.push(id);mixCalc()}
+function mixAdd(id){la3Load(id)}
+// 3D-spruta (Blender-lager): ampullen laddas, kolven trycks fram och vätskan sprutas ut; vid nästa ampull kastas den förra ut
+const LA3={"w": 1800, "h": 688, "ax": [0.04383, -0.02531], "p0": [0.58073, 0.3972], "cm": {"c0": -3.2, "c1": 3.3, "liq0": -2.5, "liq1": 3.0, "tipRet": -3.45, "tip": 8.7}, "stroke": 4.95};
+var la3={el:null,cg:null,busy:false,q:[],rodX:0};
+const la3D=ms=>RM.matches?1:ms;
+const la3T=d=>`translate(${LA3.ax[0]*d*100}%,${LA3.ax[1]*d*100}%)`;           // förflyttning d cm längs sprutans axel
+const la3P=(x,W,H)=>[(LA3.p0[0]+LA3.ax[0]*x)*W,(LA3.p0[1]+LA3.ax[1]*x)*H];  // punkt på axeln i px
+function la3Poly(cut,W,H){const a=[LA3.ax[0]*W,LA3.ax[1]*H],L=Math.hypot(a[0],a[1]),u=[a[0]/L,a[1]/L],n=[-u[1],u[0]],P=la3P(cut,W,H),B=4000;
+ const q=[[P[0]+n[0]*B,P[1]+n[1]*B],[P[0]-n[0]*B,P[1]-n[1]*B],[P[0]-n[0]*B+u[0]*B,P[1]-n[1]*B+u[1]*B],[P[0]+n[0]*B+u[0]*B,P[1]+n[1]*B+u[1]*B]];
+ return 'polygon('+q.map(p=>p[0].toFixed(1)+'px '+p[1].toFixed(1)+'px').join(',')+')'}
+function la3Init(){const el=$('la3d');if(!el)return;la3.el=el;el.style.aspectRatio=LA3.w+'/'+LA3.h;
+ el.innerHTML=`<img class="rod" alt="" src="book/la3d/rod.webp"><img class="body" alt="" src="book/la3d/body.webp"><svg class="jet" viewBox="0 0 ${LA3.w} ${LA3.h}" preserveAspectRatio="none"><defs><filter id="jetF" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter></defs><path class="jg" fill="rgba(79,176,255,.5)" filter="url(#jetF)"/><path class="jc" fill="rgba(120,195,255,.97)" stroke="rgba(255,255,255,.8)" stroke-width="1"/></svg>`;
+ ['liq','stop','g_lido','g_arti','g_artif','g_prilo'].forEach(n=>{const im=new Image();im.src=`book/la3d/${n}.webp`})}
+function la3Rod(to,ms){const r=la3.el.querySelector('.rod'),from=la3.rodX;la3.rodX=to;
+ return r.animate([{transform:la3T(from)},{transform:la3T(to)}],{duration:la3D(ms),easing:'cubic-bezier(.45,0,.25,1)',fill:'forwards'}).finished}
+function la3Load(id){la3.q.push(id);if(!la3.busy)la3Next()}
+async function la3Next(){const id=la3.q.shift();if(id==null){la3.busy=false;return}la3.busy=true;
+ const el=la3.el,X=LA3.cm,C=CARPS.find(c=>c.id===id);if(!el||!C){mixList.push(id);mixCalc();la3.busy=false;return}
+ el.classList.add('on');
+ // 1) dra tillbaka kolven och kasta ut den gamla ampullen
+ if(la3.cg){const old=la3.cg;la3.cg=null;await la3Rod(0,380);
+  await old.animate([{transform:'none',opacity:1},{transform:'translate(1%,-40%) rotate(-3deg)',opacity:1,offset:.45},{transform:'translate(4%,-110%) rotate(-10deg)',opacity:0}],{duration:la3D(620),easing:'cubic-bezier(.3,0,.6,1)',fill:'forwards'}).finished;old.remove()}
+ else if(la3.rodX)await la3Rod(0,300);
+ // 2) ny ampull flyger in från paletten
+ const W=el.clientWidth,H=el.clientHeight,cg=document.createElement('div');cg.className='cg';
+ cg.innerHTML=`<img class="liq" alt="" src="book/la3d/liq.webp"><img class="stop" alt="" src="book/la3d/stop.webp"><img class="gl" alt="" src="book/la3d/g_${C.id}.webp">`;
+ el.prepend(cg);la3.cg=cg;const lq=cg.querySelector('.liq');lq.style.clipPath=la3Poly(X.liq0,W,H);
+ const er=el.getBoundingClientRect(),pb=$('mix-pal').querySelector(`[data-id="${id}"]`),br=pb?pb.getBoundingClientRect():null,c=la3P((X.c0+X.c1)/2,W,H);
+ const dx=br?br.left+br.width/2-er.left-c[0]:0,dy=br?br.top+br.height/2-er.top-c[1]:-H;
+ await cg.animate([{transform:`translate(${dx}px,${dy}px) scale(.7) rotate(${dx>0?8:-8}deg)`,opacity:.4},{transform:'translate(0,-5%)',opacity:1,offset:.8},{transform:'none',opacity:1}],{duration:la3D(700),easing:'cubic-bezier(.2,.7,.2,1)',fill:'forwards'}).finished;
+ // 3) räkna dosen och tryck fram kolven
+ const before=mixPct();mixList.push(id);mixCalc(before);
+ const contact=X.c0-X.tipRet,end=contact+LA3.stroke,cf=contact/end,T=la3D(1500),opt={duration:T,easing:'cubic-bezier(.45,0,.25,1)',fill:'forwards'};
+ la3Rod(end,T);
+ cg.querySelector('.stop').animate([{transform:'none'},{transform:'none',offset:cf},{transform:la3T(LA3.stroke)}],opt);
+ lq.animate([{clipPath:la3Poly(X.liq0,W,H)},{clipPath:la3Poly(X.liq0,W,H),offset:cf},{clipPath:la3Poly(X.liq0+LA3.stroke,W,H)}],opt);
+ if(!RM.matches){const t0=performance.now()+T*cf,t1=performance.now()+T,jg=el.querySelector('.jet .jg'),jc=el.querySelector('.jet .jc');
+  const loop=now=>{if(now>t1+150){jg.setAttribute('d','');jc.setAttribute('d','');return}
+   const k=now<t0?0:Math.min(1,(now-t0)/160)*Math.min(1,Math.max(0,(t1-now)/240));
+   if(k>0.02){const r=la3Jet(k,now);jg.setAttribute('d',r.g);jc.setAttribute('d',r.d);if(Math.random()<0.6)la3Drop(r.end,r.vel)}else{jg.setAttribute('d','');jc.setAttribute('d','')}
+   requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+ await new Promise(r=>setTimeout(r,T+80));
+ la3Next()}
+// Strålen ur kanylen (bildpixlar): parabel med avsmalnande bredd, tryck k 0–1
+function la3Jet(k,now){const w=LA3.w,h=LA3.h,tp=[(LA3.p0[0]+LA3.ax[0]*LA3.cm.tip)*w,(LA3.p0[1]+LA3.ax[1]*LA3.cm.tip)*h];
+ const a=[LA3.ax[0]*w,LA3.ax[1]*h],L=Math.hypot(a[0],a[1]),u=[a[0]/L,a[1]/L],V=k*0.5*w*(1+0.04*Math.sin(now/31)+0.03*Math.sin(now/13)),G=1.1*w,T0=0.42;
+ const P=t=>[tp[0]+u[0]*V*t,tp[1]+u[1]*V*t+0.5*G*t*t],D=t=>[u[0]*V,u[1]*V+G*t];
+ const mk=sc=>{const Lp=[],Rp=[];for(let i=0;i<=16;i++){const t=T0*i/16,p=P(t),d=D(t),dl=Math.hypot(d[0],d[1]),n=[-d[1]/dl,d[0]/dl],wd=sc*(0.6+0.4*k)*(1-0.55*i/16);
+   Lp.push([p[0]+n[0]*wd,p[1]+n[1]*wd]);Rp.push([p[0]-n[0]*wd,p[1]-n[1]*wd])}
+  return 'M'+Lp.concat(Rp.reverse()).map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')+'Z'};
+ return {d:mk(2.6),g:mk(6),end:P(T0),vel:D(T0)}}
+function la3Drop(end,vel){const el=la3.el,d=document.createElement('i');d.className='drop';const sx=el.clientWidth/LA3.w;
+ d.style.left=end[0]*sx+'px';d.style.top=end[1]*sx+'px';el.append(d);
+ const du=420+Math.random()*300,tt=du/1000,j=0.75+Math.random()*0.5,vx=vel[0]*sx*j*0.35,vy=vel[1]*sx*j*0.8+(Math.random()-.5)*40*sx,g=1.1*LA3.w*sx,s=0.4+Math.random()*0.8;
+ const kf=[];for(let i=0;i<=8;i++){const t=i/8*tt;kf.push({transform:`translate(${vx*t}px,${vy*t+0.5*g*t*t}px) scale(${s*(1-i/16)})`,opacity:1-(i/8)**2})}
+ d.animate(kf,{duration:du,easing:'linear'}).finished.then(()=>d.remove())}
+function la3Clear(){if(!la3.el)return;la3.q=[];const old=la3.cg;la3.cg=null;
+ if(old)old.animate([{opacity:1},{transform:'translate(4%,-110%) rotate(-10deg)',opacity:0}],{duration:la3D(500),fill:'forwards'}).finished.then(()=>old.remove());
+ la3Rod(0,350).then(()=>la3.el.classList.remove('on'))}
+function mixPct(){const b=document.querySelector('#mix-res .mix-pct');return b?+b.dataset.v:0}
 function mixPal(){
  $('mix-pal').innerHTML=CARPS.map(c=>`<button type="button" draggable="true" data-id="${c.id}" title="${esc(c.name)}">${carpSVG(c)}</button>`).join('');
  for(const b of $('mix-pal').querySelectorAll('button')){
@@ -1313,8 +1382,8 @@ function mixInit(){
  tr.addEventListener('dragleave',()=>tr.classList.remove('over'));
  tr.addEventListener('drop',e=>{e.preventDefault();tr.classList.remove('over');const id=e.dataTransfer.getData('text/plain');if(CARPS.some(c=>c.id===id))mixAdd(id)});
  tr.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){mixList.splice(+b.dataset.i,1);mixCalc()}});
- $('mix-clear').addEventListener('click',()=>{mixList=[];mixCalc()})}
-function mixCalc(){
+ $('mix-clear').addEventListener('click',()=>{mixList=[];la3Clear();mixCalc()})}
+function mixCalc(from){
  const box=$('mix');box.classList.toggle('hidden',$('section').value!=='la');if(box.classList.contains('hidden'))return;
  const tr=$('mix-tray'),res=$('mix-res'),ad=pt==='vuxen',C=id=>CARPS.find(c=>c.id===id);
  tr.dataset.empty=t('mix_drop');
@@ -1328,7 +1397,7 @@ function mixCalc(){
  let h='';if(!w)h+=`<p class="small">${esc(t('mix_now'))}</p>`;
  for(const c of CARPS)if(cnt[c.id]){const mg=cnt[c.id]*mgC(c.k);h+=`<p>${cnt[c.id]} × ${esc(c.name)}: ${fmt(r1(mg))} mg (${Math.round(mg/max(c.k)*100)} % ${esc(t('mix_of'))} ${fmt(r1(max(c.k)))} mg)</p>`}
  const col=tot>1?'#c62828':tot>0.8?'#e69500':'#2e7d32';
- h+=`<div class="mix-bar"><div style="width:${Math.min(pct,100)}%;background:${col}"></div></div><p><b>${esc(t('mix_tot').replace('{0}',pct))}</b></p>`;
+ const p0=from==null?pct:from;h+=`<div class="mix-bar"><div style="width:${Math.min(p0,100)}%;background:${col}" data-w="${Math.min(pct,100)}"></div></div><p><b>${esc(t('mix_tot')).replace('{0}',`<span class="mix-pct" data-v="${pct}">${p0}</span>`)}</b></p>`;
  const artiBad=!ad&&(cnt.arti||cnt.artif)&&((a!=null&&a<4)||(w&&w<20));
  if(artiBad)h+=`<p class="bad">${esc(t('mix_arti'))}</p>`;
  const isA=id=>C(id).k==='arti'||C(id).k==='artif';
@@ -1340,7 +1409,10 @@ function mixCalc(){
  else{const left=CARPS.filter(c=>!(artiBad||(!ad&&(c.k==='arti'||c.k==='artif')&&((a!=null&&a<4)||(w&&w<20))))).map(c=>[c,Math.floor((1-tot)/share(c.id)*10+1e-9)/10]).filter(x=>x[1]>=0.1);
   h+=left.length?`<p>${esc(t('mix_left'))}${left.map(([c,n])=>`${fmt(n)} × ${esc(c.name)}`).join(esc(t('mix_or')))}</p>`:`<p>${esc(t('mix_full'))}</p>`}
  const adr=mixList.reduce((s,id)=>s+C(id).adr*LA[C(id).k].carp,0);if(adr)h+=`<p class="small">${esc(t('mix_adr').replace('{0}',fmt(r1(adr))))}</p>`;
- res.innerHTML=h}
+ res.innerHTML=h;
+ const bar=res.querySelector('.mix-bar div'),sp=res.querySelector('.mix-pct');
+ if(from!=null&&bar&&sp){const to=+sp.dataset.v,t0=performance.now(),D=RM.matches?1:1300;requestAnimationFrame(()=>{bar.style.width=bar.dataset.w+'%'});
+  const step=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);sp.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const NEEDW_AD=['para_std','la_lido','la_arti','la_artif','la_prilo','midaz'];
@@ -1432,7 +1504,7 @@ function syrFx(){if(!syr)return;const el=$('syr');const vh=innerHeight,bottom=in
 const BOT3D={"n": 20, "w": 1000, "h": 365, "mouth": [0.45784, 0.49325], "slots": [[0.40192, 0.55184], [0.34252, 0.53944], [0.28165, 0.55184], [0.2228, 0.53944], [0.16137, 0.55184], [0.4201, 0.6367], [0.35738, 0.65002], [0.29603, 0.6367], [0.23272, 0.65002], [0.17196, 0.6367]], "pill_w": 0.0378, "spw": 0.1528};const SACH3D={"n": 36, "w": 800, "h": 688};
 const MIX3D={"n":50,"w":408,"h":766};const MIXD=['pcv','amox','fluko'];
 var PRAC=null,pill=null,sach=null,mix=null;
-function mixShow(f,drug){const el=$('mix');mix=null;el.innerHTML='';el.style.display='none';
+function mixShow(f,drug){const el=$('prep');mix=null;el.innerHTML='';el.style.display='none';
  if(!f||f.t!=='susp'||!MIXD.includes(drug))return;const L=LI();
  const h=L?'Preparing the suspension':'Beredning av mixturen',
   txt=L?'The powder is mixed with water – usually done by the pharmacy. Otherwise: fill tap water up to the line, shake well, top up to the line again. Shake before every dose and draw up the dose with the oral syringe.':'Pulvret blandas med vatten – görs oftast av apoteket. Annars: fyll kranvatten till strecket, skaka väl och fyll på till strecket igen. Skaka före varje dos och dra upp dosen med doseringssprutan.';
@@ -1464,7 +1536,7 @@ function dropPills(){const st=$('pill').querySelector('.pstage');if(!st||!pill)r
   im.animate([{transform:`translate(${dx}px,${dy}px) rotate(${rot}deg) scale(.9)`,offset:0},{transform:`translate(${dx*0.45}px,${dy-0.06*H}px) rotate(${rot*0.5}deg)`,offset:0.35},{transform:`translate(0,0) rotate(0)`,offset:0.72,easing:'ease-out'},{transform:`translate(${-0.006*W}px,${-0.03*H}px) rotate(-8deg)`,offset:0.85},{transform:'translate(0,0) rotate(0)',offset:1}],o);
   sh.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.4)'},{opacity:0,offset:0.4},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:0.72},{opacity:1,transform:'translate(-50%,-50%) scale(1)'}],o)})}
 function seqFx(){const vh=innerHeight,bottom=innerHeight+scrollY>=document.documentElement.scrollHeight-4;
- for(const [st,seq,pre,N] of [[pill,'pill','book/pill/b',()=>BOT3D.n],[sach,'pill','book/sach/s',()=>SACH3D.n],[mix,'mix','book/mix/m',()=>MIX3D.n]]){if(!st)continue;
+ for(const [st,seq,pre,N] of [[pill,'pill','book/pill/b',()=>BOT3D.n],[sach,'pill','book/sach/s',()=>SACH3D.n],[mix,'prep','book/mix/m',()=>MIX3D.n]]){if(!st)continue;
   const box=$(seq).querySelector('.seq');if(!box)continue;const r=box.getBoundingClientRect();
   let q=RM.matches?1:clamp01((vh*0.92-r.top)/(vh*0.5));
   if(!RM.matches&&bottom&&q<1&&r.top<vh*0.9){if(!st.t0)st.t0=performance.now();q=Math.max(q,clamp01((performance.now()-st.t0)/2400));if(q<1)requestAnimationFrame(seqFx)}
@@ -1572,7 +1644,7 @@ function showCalcBook(id){
 
 calcBook=new Book($('calc-book'));
 
-mixInit();applyLang();
+mixInit();la3Init();applyLang();
 }
 </script>
 </body>
