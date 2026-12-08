@@ -22,7 +22,7 @@
         #result { background-color: #e6ffe6; padding: 10px; display: none; }
         .hidden { display: none; }
         #recommended-dose { background-color: #e6ffe6; }
-        #formula-explanation { background-color: #f0f0f0; padding: 15px; margin-top: 20px; border-radius: 5px; }
+        #klinda-disc h4 { margin: 14px 0 6px; } #klinda-disc table { margin: 4px 0; }
         #top { position: relative; margin-bottom: 16px; }
         #top img { display: block; width: 100%; height: auto; border-radius: 14px; }
         #top .lang { position: absolute; top: 8px; right: 10px; }
@@ -33,11 +33,11 @@
         details#ai { margin-top: 20px; }
         #log > div { margin: 6px 0; padding: 8px; background: #f0f0f0; white-space: pre-wrap; }
         #log > div.u { background: #e6f0ff; }
-        #formula-explanation summary, #ai summary, #inter summary { cursor: pointer; }
+        #ai summary, #inter summary { cursor: pointer; }
         #klinda-disc { margin-top: 10px; padding: 8px 12px; border: 1px solid #c8d4f0; border-radius: 5px; color: #1a3a8a; font-size: .95em; }
         #klinda-disc summary { cursor: pointer; font-weight: bold; }
         /* Färgade fält: alltid mörk text så att de går att läsa även i mörkt läge */
-        #message, #warning-message, #recommended-dose, #formula-explanation, #log > div, th, .lang button, .seg button, .bookchips button, #in-res { color: #1a1a1a; }
+        #message, #warning-message, #recommended-dose, #log > div, th, .lang button, .seg button, .bookchips button, #in-res { color: #1a1a1a; }
         .seg { display: flex; gap: 6px; }
         #instr { display: none; border: 2px solid #2e7d32; border-radius: 6px; padding: 12px 14px; font-size: 18px; line-height: 1.45; color: #1a1a1a; background: #f3fbf3; }
         #instr b { display: block; font-size: 14px; color: #2e7d32; margin-bottom: 4px; }
@@ -80,7 +80,7 @@
             select, input, textarea { background: #2a2a2a; color: #eee; border: 1px solid #555; }
             #message, #warning-message { background: #4a4114; color: #fff3c4; }
             #recommended-dose { background: #1f4a2b; color: #dfffe6; }
-            #formula-explanation { background: #2a2a2a; color: #e8e8e8; }
+
             #formula-explanation [style*="blue"] { color: #9cc3ff !important; }
             #formula-explanation [style*="red"] { color: #ff9d9d !important; }
             #log > div { background: #2a2a2a; color: #eee; }
@@ -179,7 +179,21 @@
         <div id="warning-message"></div>
         <div id="instr"></div>
         <details id="klinda-disc" style="display:none">
-            <summary data-t="d_h"></summary>
+            <summary id="kd-sum"></summary>
+            <div id="dalacin-table">
+                <h4 data-t="dal_h"></h4>
+                <table>
+                    <tr><th data-t="dal_w"></th><th data-t="dal_a"></th><th data-t="dal_d"></th><th data-t="dal_p"></th></tr>
+                    <tr><td>&lt;10</td><td>0-1</td><td>2,5 ml x 3</td><td>1</td></tr>
+                    <tr><td>10-15</td><td>1-3</td><td>3,5 ml x 3</td><td>2</td></tr>
+                    <tr><td>15-20</td><td>3-6</td><td>5 ml x 3</td><td>2</td></tr>
+                    <tr><td>20-30</td><td>6-9</td><td>7 ml x 3</td><td>3</td></tr>
+                    <tr><td>&gt;30</td><td>9-12</td><td>10 ml x 3</td><td>4</td></tr>
+                </table>
+                <p data-t="dal_txt"></p>
+            </div>
+            <div id="kd-disc">
+                <h4 data-t="d_h"></h4>
             <p style="color: red;" data-t="fx_obs"></p>
             <p data-t="d_p1"></p>
             <p data-t="d_p2"></p>
@@ -187,6 +201,19 @@
             <ul><li data-t="d_l1"></li><li data-t="d_l2"></li><li data-t="d_l3"></li><li data-t="d_l4"></li></ul>
             <p data-t="d_p4"></p>
             <p data-t="d_p5"></p>
+            </div>
+            <div id="formula-explanation">
+                <h4 data-t="fx_h"></h4>
+                <p data-t="fx_p1"></p>
+                <ul><li><strong data-t="fx_ml"></strong> <span data-t="fx_ml2"></span></li></ul>
+                <p data-t="fx_p2"></p>
+                <ul>
+                    <li><strong>Penicillin V:</strong> <span data-t="fx_pcv"></span></li>
+                    <li><strong data-t="fx_metro"></strong> <span data-t="fx_metro2"></span></li>
+                    <li><strong data-t="fx_klinda"></strong> <span data-t="fx_klinda2"></span></li>
+                </ul>
+                <p data-t="fx_round"></p>
+            </div>
         </details>
         <div id="mix" class="hidden">
             <h3 data-t="mix_h"></h3>
@@ -215,31 +242,7 @@
         </details>
     </div>
 
-    <div id="dalacin-table" class="hidden">
-        <h3 data-t="dal_h"></h3>
-        <table>
-            <tr><th data-t="dal_w"></th><th data-t="dal_a"></th><th data-t="dal_d"></th><th data-t="dal_p"></th></tr>
-            <tr><td>&lt;10</td><td>0-1</td><td>2,5 ml x 3</td><td>1</td></tr>
-            <tr><td>10-15</td><td>1-3</td><td>3,5 ml x 3</td><td>2</td></tr>
-            <tr><td>15-20</td><td>3-6</td><td>5 ml x 3</td><td>2</td></tr>
-            <tr><td>20-30</td><td>6-9</td><td>7 ml x 3</td><td>3</td></tr>
-            <tr><td>&gt;30</td><td>9-12</td><td>10 ml x 3</td><td>4</td></tr>
-        </table>
-        <p data-t="dal_txt"></p>
-    </div>
 
-    <details id="formula-explanation" style="display:none">
-        <summary><h3 data-t="fx_h" style="display:inline"></h3></summary>
-        <p data-t="fx_p1"></p>
-        <ul><li><strong data-t="fx_ml"></strong> <span data-t="fx_ml2"></span></li></ul>
-        <p data-t="fx_p2"></p>
-        <ul>
-            <li><strong>Penicillin V:</strong> <span data-t="fx_pcv"></span></li>
-            <li><strong data-t="fx_metro"></strong> <span data-t="fx_metro2"></span></li>
-            <li><strong data-t="fx_klinda"></strong> <span data-t="fx_klinda2"></span></li>
-        </ul>
-        <p data-t="fx_round"></p>
-    </details>
 
 </div>
 
@@ -261,7 +264,7 @@ sv: {
  pick_reason:'Välj anledning...', pick_drug:'Välj läkemedel...', pick_form:'Välj formulering...',
  dal_h:'Doseringstabell för Dalacin (klindamycin)', dal_w:'Vikt kg', dal_a:'Ålder år', dal_d:'Dygnsdos', dal_p:'Antal förpackningar per 10 dagar',
  dal_txt:'Pediatrisk population: 15 mg/kg (=1 ml/kg) och dygn uppdelat på 3 doser. Maximal dos är 20 mg/kg/dygn och vid denna dos bör dosering ske 4 gånger dagligen. Absorptionen påverkas ej av samtidigt födointag.',
- fx_h:'Förklaring av doseringsformler',
+ fx_h:'Förklaring av doseringsformler', kd_sum:'Dalacin (klindamycin): doseringstabell och förklaring',
  fx_p1:'Formlerna som används för att beräkna doseringen av antibiotika baseras på barnets vikt och läkemedlets koncentration. Så här beräknas de:',
  fx_ml:'Dos i ml (för flytande beredningar):', fx_ml2:'(Barnets vikt (kg) × Rekommenderad dos (mg/kg)) ÷ Läkemedlets koncentration (mg/ml)',
  fx_p2:'Specifika exempel per antibiotika:', fx_pcv:'25 mg/kg × barnets vikt', fx_metro:'Metronidazol:', fx_metro2:'7,5 mg/kg × barnets vikt',
@@ -300,7 +303,7 @@ en: {
  pick_reason:'Choose a reason...', pick_drug:'Choose a drug...', pick_form:'Choose a formulation...',
  dal_h:'Dosing table for Dalacin (clindamycin)', dal_w:'Weight kg', dal_a:'Age years', dal_d:'Daily dose', dal_p:'Number of packs per 10 days',
  dal_txt:'Paediatric population: 15 mg/kg (=1 ml/kg) per day divided into 3 doses. The maximum dose is 20 mg/kg/day, and at this dose it should be given 4 times daily. Absorption is not affected by food.',
- fx_h:'Explanation of the dosing formulas',
+ fx_h:'Explanation of the dosing formulas', kd_sum:'Dalacin (clindamycin): dosing table and explanation',
  fx_p1:'The formulas used to calculate antibiotic doses are based on the child’s weight and the drug’s concentration. They are calculated as follows:',
  fx_ml:'Dose in ml (for liquid formulations):', fx_ml2:'(Child’s weight (kg) × Recommended dose (mg/kg)) ÷ Drug concentration (mg/ml)',
  fx_p2:'Specific examples per antibiotic:', fx_pcv:'25 mg/kg × child’s weight', fx_metro:'Metronidazole:', fx_metro2:'7.5 mg/kg × child’s weight',
@@ -712,7 +715,6 @@ function onDrug(keepForm){
  if(forms&&forms.length===1)fs.value='0';
  if(keepForm!=null&&[...fs.options].some(o=>o.value===keepForm))fs.value=keepForm;
  $('formulation-section').style.display=forms||la?'block':'none';
- $('dalacin-table').style.display=id==='klinda_beh'?'block':'none';
  $('recommended-dose-mg-kg').value=id?dnRec(id,pt==='vuxen'):'';
  fillAge();calculateDose()}
 $('antibiotic').addEventListener('change',()=>onDrug());
@@ -918,15 +920,15 @@ function calculateDose(){
  $('calc-book').style.display=isSed?'none':'block';
  const w=num($('weight').value),a=isMid?null:nA?(ad?18:6):ageNum($('age').value);
  showVgr(isSed,id,w);
- if(!id){showInter(null);$('formula-explanation').style.display='none';$('klinda-disc').style.display='none';return}
+ if(!id){showInter(null);$('klinda-disc').style.display='none';return}
  const fs=$('formulation'),hasForms=$('formulation-section').style.display!=='none';
  const miss=[];if(needsW(id,ad)&&!w)miss.push(t('need_w'));if(!isMid&&a==null)miss.push(t('need_a'));if(hasForms&&!fs.value)miss.push(t('need_f'));
- if(miss.length){out.value=t('need')+miss.join(', ');showInter(null);$('formula-explanation').style.display='none';$('klinda-disc').style.display='none';return}
+ if(miss.length){out.value=t('need')+miss.join(', ');showInter(null);$('klinda-disc').style.display='none';return}
  const o=ruleFn(id,ad)(w,a);
  if(!isMid)showCalcBook(o.need?null:id);
  showInter(o.need?null:o.drug);
- $('formula-explanation').style.display=!ad&&ABX_CHILD.includes(o.drug)?'block':'none';
- $('klinda-disc').style.display=!ad&&o.drug==='klinda'?'block':'none';
+ $('klinda-disc').style.display=!ad&&ABX_CHILD.includes(o.drug)?'block':'none';
+ {const k=id==='klinda_beh';$('kd-disc').style.display=$('dalacin-table').style.display=k?'block':'none';$('kd-sum').textContent=t(k?'kd_sum':'fx_h')}
  if(o.warn.length){wm.textContent=o.warn.map(wtxt).join(' ');wm.style.display='block'}
  if(o.block){out.value=t('out_block');return}
  if(o.need){out.value=t(o.need==='a'?'out_a':'out_w');return}
