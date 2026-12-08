@@ -339,7 +339,7 @@ const sectOf=rk=>(SECTIONS.find(s=>s[3].some(g=>g[2].includes(rk)))||[])[0]||'';
 const REASONS = [
  ['fistel','Fistel','Fistula','Fistel är ingen indikation för antibiotikabehandling.','A fistula is not an indication for antibiotic treatment.',[]],
  ['abscess','Abscess','Abscess','','',['pcv_beh','klinda_beh','metro_beh']],
- ['sinus','Sinuskommunikation efter tandextraktion','Sinus communication after extraction','Antibiotikaprofylax rekommenderas inte vid frisk bihåla (nationellt kunskapsstöd 2026). Liten kommunikation utan infektionstecken kan läka spontant; överväg kirurgisk slutning vid tydlig kommunikation så snart som möjligt. Vid kronisk maxillarsinuit: behandla bihåleinfektionen före slutning.','Antibiotic prophylaxis is not recommended with a healthy sinus (national guideline 2026). A small communication without signs of infection may heal spontaneously; consider surgical closure of an obvious communication as soon as possible. With chronic maxillary sinusitis: treat the sinus infection before closure.',[]],
+ ['sinus','Sinuskommunikation efter tandextraktion','Sinus communication after extraction','Frisk bihåla: slut kommunikationen och ge en engångsdos antibiotika i samband med slutningen (boken; RMR VGR 2025; Folktandvården Region Uppsala 2026). Nationellt kunskapsstöd 2026 anger dock att evidens saknas för profylax vid direkt slutning. Liten kommunikation utan infektionstecken kan läka spontant. Kronisk maxillarsinuit: behandla bihåleinfektionen före slutning, i samråd med käkkirurg/ÖNH – antibiotika har ingen effekt vid kronisk rinosinuit (NPO ÖNH 2025).','Healthy sinus: close the communication and give a single antibiotic dose at closure (the book; VGR regional guideline 2025; Public Dental Service Region Uppsala 2026). The national guideline 2026 however states there is no evidence for prophylaxis with immediate closure. A small communication without signs of infection may heal spontaneously. Chronic maxillary sinusitis: treat the sinus infection before closure, together with an oral surgeon/ENT – antibiotics have no effect in chronic rhinosinusitis (national ENT programme 2025).',['amox_sin','klinda_sin']],
  ['replantation','Vid replantation av exartikulerad tand','Replantation of an avulsed tooth','','',['pcv_beh','klinda_beh']],
  ['osteomyelit','Osteomyelit, osteoradionekros och läkemedelsrelaterad osteonekros (MRONJ)','Osteomyelitis, osteoradionecrosis and medication-related osteonecrosis (MRONJ)','Speciella tillstånd som bör behandlas av eller i samråd med specialisttandvård.','Special conditions to be treated by, or in consultation with, specialist dental care.',[]],
  ['ng','Nekrotiserande gingivit','Necrotising gingivitis','Mekanisk rengöring. Metronidazol vid påverkat allmäntillstånd.','Mechanical cleaning. Metronidazole if the general condition is affected.',['metro_beh']],
@@ -375,6 +375,8 @@ const DN = {
  klinda_beh:['Klindamycin (Dalacin) – vid PC-allergi','Clindamycin (Dalacin) – penicillin allergy','5 mg/kg 3 gånger/dygn, 5-7 dagar','5 mg/kg 3 times/day, 5-7 days'],
  metro_beh:['Metronidazol (Flagyl) – tillägg','Metronidazole (Flagyl) – add-on','7,5 mg/kg 3 gånger/dygn, 5-7 dagar','7.5 mg/kg 3 times/day, 5-7 days'],
  amox_prof:['Amoxicillin – engångsdos','Amoxicillin – single dose','50 mg/kg, engångsdos','50 mg/kg, single dose'],
+ amox_sin:['Amoxicillin – engångsdos','Amoxicillin – single dose','50 mg/kg, engångsdos','50 mg/kg, single dose'],
+ klinda_sin:['Klindamycin (Dalacin) – engångsdos, PC-allergi','Clindamycin (Dalacin) – single dose, penicillin allergy','15 mg/kg, engångsdos','15 mg/kg, single dose'],
  klinda_prof:['Klindamycin (Dalacin) – engångsdos, PC-allergi','Clindamycin (Dalacin) – single dose, penicillin allergy','15 mg/kg, engångsdos','15 mg/kg, single dose'],
  para_std:['Paracetamol (Alvedon)','Paracetamol (Alvedon)','10-15 mg/kg, max 4 gånger/dygn','10-15 mg/kg, max 4 times/day'],
  para_hog:['Paracetamol – högre dos, max 2 dygn','Paracetamol – higher dose, max 2 days','25 mg/kg 4 gånger/dygn, max 2 dygn (från 2 år)','25 mg/kg 4 times/day, max 2 days (from 2 years)'],
@@ -403,7 +405,7 @@ const DNA = {
  pcv_beh:['1,6 g (2 × 800 mg) 3 gånger/dygn, 5-7 dagar','1.6 g (2 × 800 mg) 3 times/day, 5-7 days'],
  klinda_beh:['150 mg 3 gånger/dygn, 5-7 dagar','150 mg 3 times/day, 5-7 days'],
  metro_beh:['400 mg 3 gånger/dygn, 5-7 dagar','400 mg 3 times/day, 5-7 days'],
- amox_prof:['2 g, engångsdos','2 g, single dose'], klinda_prof:['600 mg, engångsdos','600 mg, single dose'],
+ amox_prof:['2 g, engångsdos','2 g, single dose'], klinda_prof:['600 mg, engångsdos','600 mg, single dose'], amox_sin:['2 g, engångsdos','2 g, single dose'], klinda_sin:['600 mg, engångsdos','600 mg, single dose'],
  para_std:['500-1000 mg 1-4 gånger/dygn, max 4 g/dygn','500-1000 mg 1-4 times/day, max 4 g/day'],
  ibu:['200-400 mg 1-4 gånger/dygn, max 1200 mg/dygn','200-400 mg 1-4 times/day, max 1200 mg/day'],
  napro:['250-500 mg 2 gånger/dygn, max 1000 mg/dygn','250-500 mg 2 times/day, max 1000 mg/day'], napro_tmd:['250-500 mg 2 gånger/dygn, ofta 2 veckor','250-500 mg 2 times/day, often 2 weeks'], midaz:['0,2 mg/kg (65 år och äldre 0,1 mg/kg)','0.2 mg/kg (65 and older 0.1 mg/kg)'],
@@ -447,7 +449,7 @@ function interHits(drug,text){const e=INTER[drug];if(!e||!e[1]||!text)return [];
 const FQ = {
  tk:['2 gånger dagligen','twice daily'], fltab:['fördelat över dagen','spread over the day'], naf:['1–2 gånger dagligen, spottas ut','1–2 times daily, spat out'], vb:['vid behov','as needed'],
  kh:['2 gånger dagligen, upp till 2 veckor','twice daily, up to 2 weeks'], khg:['1–2 gånger dagligen','1–2 times daily'], triam:['2–3 gånger dagligen i ett par veckor, sedan nedtrappning','2–3 times daily for a couple of weeks, then tapering'],
- x3:['3 gånger/dygn, 5-7 dagar','3 times/day, 5-7 days'], once:['engångsdos 1 timme före ingreppet','single dose 1 hour before the procedure'],
+ x3:['3 gånger/dygn, 5-7 dagar','3 times/day, 5-7 days'], once:['engångsdos 1 timme före ingreppet','single dose 1 hour before the procedure'], once_sin:['engångsdos i samband med slutningen','single dose at closure'],
  para:['var 4-6 timme, max 4 gånger/dygn','every 4-6 hours, max 4 times/day'], para_ad:['1-4 gånger/dygn, max 4 g/dygn (äldre 3 g)','1-4 times/day, max 4 g/day (elderly 3 g)'],
  para_hi:['4 gånger/dygn, max 2 dygn','4 times/day, max 2 days'], ibu_ad:['1-4 gånger/dygn, max 1200 mg/dygn','1-4 times/day, max 1200 mg/day'], napro_tmd:['2 gånger/dygn, ofta i 2 veckor (ibland 3-4)','2 times/day, often for 2 weeks (sometimes 3-4)'], midaz_ad:['engångsdos peroralt, effekt efter 20-30 min','single oral dose, effect after 20-30 min'], napro_ad:['2 gånger/dygn, max 1000 mg/dygn','2 times/day, max 1000 mg/day'], morf:['kan upprepas 1-3 gånger/dygn','may be repeated 1-3 times/day'], oxa:['minst 1 timme före behandlingen','at least 1 hour before treatment'], ibu:['3-4 gånger/dygn','3-4 times/day'], ibu3:['3-4 gånger/dygn, max 30 mg/kg/dygn','3-4 times/day, max 30 mg/kg/day'], x2:['2 gånger/dygn','2 times/day'],
  midaz:['engångsdos peroralt, effekt efter 15-25 min','single oral dose, effect after 15-25 min'], midazr:['engångsdos rektalt, effekt efter 7-15 min','single rectal dose, effect after 7-15 min'],
@@ -533,6 +535,8 @@ const R = {
  klinda_beh:perKg({drug:'klinda',k:5,fq:'x3',cap:150,adult:{age:12,mg:150}}),
  metro_beh:perKg({drug:'metro',k:7.5,fq:'x3',cap:400,adult:{age:12,mg:400}}),
  amox_prof:perKg({drug:'amox',k:50,fq:'once',cap:2000}),
+ amox_sin:perKg({drug:'amox',k:50,fq:'once_sin',cap:2000}),
+ klinda_sin:perKg({drug:'klinda',k:15,fq:'once_sin',cap:600}),
  klinda_prof:perKg({drug:'klinda',k:15,fq:'once',cap:600}),
  para_std:perKg({drug:'para',k:10,hi:15,fq:'para',cap:1000,times:4,maxDay:w=>Math.min(60*w,4000),minAge:[[0.25,'para_age']],minW:[[5,'para_w']],adult:{age:12,w:40,mg:500,hi:1000,fq:'para_ad'}}),
  para_hog:perKg({drug:'para',k:25,fq:'para_hi',cap:1000,times:4,maxDay:w=>Math.min(100*w,4000),minAge:[[2,'parahi_age']]}),
@@ -613,7 +617,7 @@ for(const k of Object.keys(LA))R['la_'+k]=(w,a)=>{
 const fx=(drug,mg,fq,hi)=>()=>({drug,mg,mgHi:hi||null,fq,warn:[]});
 const RA = {
  pcv_beh:fx('pcv',1600,'x3'), klinda_beh:fx('klinda',150,'x3'), metro_beh:fx('metro',400,'x3'),
- amox_prof:fx('amox',2000,'once'), klinda_prof:fx('klinda',600,'once'),
+ amox_prof:fx('amox',2000,'once'), klinda_prof:fx('klinda',600,'once'), amox_sin:fx('amox',2000,'once_sin'), klinda_sin:fx('klinda',600,'once_sin'),
  para_std:w=>{if(w&&w<40){const r=R.para_std(w,null);r.warn.push(['para40']);return r}return {drug:'para',mg:500,mgHi:1000,fq:'para_ad',warn:[]}},
  ibu:fx('ibu',200,'ibu_ad',400), napro:fx('napro',250,'napro_ad',500), morfin:()=>({drug:'morfin',mg:5,mgHi:10,fq:'morf',warn:[['morf18']]}), oxa:fx('oxa',10,'oxa',15), napro_tmd:fx('napro',250,'napro_tmd',500),
  midaz:w=>{if(!w)return {drug:'midaz',warn:[],need:'w'};const u=Math.min(0.2*w,18),o=Math.min(0.1*w,9),f=x=>fmt(Math.round(x*10)/10);return {drug:'midaz',warn:[],fq:'midaz_ad',fixed:[`under 65 år: ${f(u)} ml (${f(u)} mg) – 65 år och äldre: ${f(o)} ml (${f(o)} mg)`,`under 65: ${f(u)} ml (${f(u)} mg) – 65 and older: ${f(o)} ml (${f(o)} mg)`]}},
@@ -768,6 +772,7 @@ const ABX_CHILD=['pcv','klinda','metro','amox'];
 const DUR=(u,ns)=>({l:'rx_dur',o:ns.map(n=>u==='w'?[`i ${n} veckor`,`for ${n} weeks`]:[`i ${n} dagar`,`for ${n} days`])});
 const IQ={x3:{f:['3 gånger dagligen (var 8:e timme) {c}','3 times daily (every 8 hours) {c}'],c:DUR('d',[5,6,7])},
  once:{pre:['Engångsdos 1 timme före tandbehandlingen:','Single dose 1 hour before the dental treatment:'],f:['– tas en enda gång','– taken once only']},
+ once_sin:{pre:['Engångsdos i samband med slutning av bihålekommunikationen:','Single dose at closure of the sinus communication:'],f:['– tas en enda gång','– taken once only']},
  para:{f:['vid behov, högst 4 gånger per dygn, minst 4 timmar mellan doserna','as needed, at most 4 times daily, at least 4 hours between doses']},
  para_ad:{f:['vid behov, högst 4 gånger per dygn, minst 4 timmar mellan doserna','as needed, at most 4 times daily, at least 4 hours between doses']},
  para_hi:{f:['4 gånger dagligen (var 6:e timme) i högst 2 dygn','4 times daily (every 6 hours) for at most 2 days']},
@@ -935,7 +940,7 @@ Object.assign(SRC,{duraphat:{p:49,b:[[35.8,43.82,47.85,2.8],[35.8,45.61,25.66,2.
 SRCA.lido_pasta={p:103,b:[[35.5,46.08,34.51,2.74],[35.5,47.84,42.81,2.74],[35.5,49.6,44.66,2.74],[35.5,51.37,35.61,2.74]]};
 SRC.la_artif={p:101,b:[[34.87,16.68,45.71,2.62],[34.87,51.66,46.4,2.62],[34.87,54.98,46.36,2.62],[34.87,84.81,30.87,2.97]]};SRCA.la_artif={p:101,b:[[34.87,16.68,45.71,2.62],[34.87,54.98,46.36,2.62],[34.87,84.81,30.87,2.97]]};
 SRC.klorhex02={p:69,b:[[9.1,14.15,35.55,2.74]],b2:[[37.78,50.34,34.63,2.8],[37.78,52.13,50.97,2.74],[37.78,53.9,53.18,2.74]]};SRCA.klorhex02={p:69,b:[[9.1,14.15,35.55,2.74]]};
-SRC.r_alveolit={p:79,b:[[8.34,49.33,69.84,2.89],[8.34,51.27,70.98,2.89],[8.34,53.22,78.19,2.89],[8.34,55.16,80.99,2.89],[8.34,57.4,75.22,2.89],[8.35,59.93,71.47,2.89],[8.35,61.88,72.24,2.89],[8.35,63.82,73.14,2.89],[8.35,65.77,80.15,2.89],[8.35,67.71,34.94,2.89]]};
+SRC.r_sinus=SRC.amox_sin=SRC.klinda_sin=SRCA.amox_sin=SRCA.klinda_sin={p:26,b:[[10.86,34.06,73.57,2.89],[10.86,36.0,71.05,2.89],[10.86,37.95,77.34,2.89],[10.86,39.89,9.49,2.89]]};SRC.r_alveolit={p:79,b:[[8.34,49.33,69.84,2.89],[8.34,51.27,70.98,2.89],[8.34,53.22,78.19,2.89],[8.34,55.16,80.99,2.89],[8.34,57.4,75.22,2.89],[8.35,59.93,71.47,2.89],[8.35,61.88,72.24,2.89],[8.35,63.82,73.14,2.89],[8.35,65.77,80.15,2.89],[8.35,67.71,34.94,2.89]]};
 SRC.fl_tab={p:49,b:[[35.8,75.63,42.5,2.8],[35.8,79.21,43.59,2.74],[35.8,80.97,35.93,2.74],[35.8,82.75,20.78,2.74],[35.8,84.53,23.15,2.74],[35.8,86.3,35.04,2.74]]};SRCA.fl_tab={p:49,b:[[35.8,75.63,42.5,2.8],[35.8,79.21,43.59,2.74],[35.8,80.97,35.93,2.74],[35.8,86.3,35.04,2.74]]};
 SRC.napro_tmd=SRCA.napro_tmd={p:86,b:[[11.16,49.95,75.62,2.29],[11.16,51.91,72.36,2.29],[11.16,53.87,77.26,2.29],[11.16,55.83,24.42,2.29]]};
 const NPAGES=185;
