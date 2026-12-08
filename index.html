@@ -606,7 +606,7 @@ const R = {
   c:{l:'rx_freq',o:[['2 gånger dagligen','twice daily'],['3 gånger dagligen','3 times daily']]}}),
  nyst:()=>({drug:'nyst',warn:[],fq:'nyst',fixed:['1-4 ml (100 000 IE/ml), skölj och svälj','1-4 ml (100,000 IU/ml), rinse and swallow'],
   rx:['{c} 4 gånger dagligen efter måltid {c2}. Skölj runt i munnen och svälj','{c} 4 times daily after meals {c2}. Rinse around the mouth and swallow'],
-  c:[{l:'rx_amt',o:[1,2,3,4].map(n=>[`${n} ml`,`${n} ml`])},DUR('w',[4,5,6])]}),
+  c:[{l:'rx_amt',o:[1,2,3,4].map(n=>[`${n} ml`,`${n} ml`]),t:[1,2,3,4].map(n=>n>1?[`Obs! ${n} ml`,`Obs! ${n} ml`]:[`${n} ml`,`${n} ml`])},DUR('w',[4,5,6])]}),
  fluko:perKg({drug:'fluko',k:3,fq:'fluko',cap:200}),
  acik_hsv:(w,a)=>{const r={drug:'acik',warn:[]};if(a==null){r.need='a';return r}
   if(a<0.25){r.block=true;r.warn.push(['acik_3m']);return r}
@@ -720,10 +720,10 @@ function onDrug(keepForm){
  fillAge();calculateDose()}
 $('antibiotic').addEventListener('change',()=>onDrug());
 // Ålder och vikt: menyer med rimliga intervall (vikt efter ålder, upp till kraftig övervikt)
-const AGES_C=[[0.1,'0–2','m'],[0.3,'3–5','m'],[0.75,'6–11','m'],...[1,2,3,4,5,6,7,8,9,10,11].map(y=>[y,String(y),'y'])];
+const AGES_C=[...[1,2,3,4,5,6,7,8,9,10,11].map(y=>[y,String(y),'y'])];
 const AGES_A=[[12,'12','y'],[13,'13','y'],[14,'14','y'],[15,'15','y'],[18,'16','u']];
 const WR={0.1:[2,7],0.3:[4,10],0.75:[5,14],1:[7,17],2:[9,20],3:[10,24],4:[11,28],5:[13,33],6:[14,40],7:[16,48],8:[17,55],9:[19,65],10:[21,75],11:[23,85]};
-const WR_C=[2,85],WR_A=[25,200];
+const WR_C=[7,85],WR_A=[25,200];
 function wList(lo,hi){const o=[];for(let x=lo;x<=hi;x+=x<10?0.5:x<150?1:5)o.push(x);return o}
 // Munvård: barn väljer bara de åldersgrupper som spelar roll för produkten
 const TK_B=[[1,'under 2 år','under 2 years'],[4,'2–6 år','2–6 years'],[9,'över 6 år','over 6 years']];
@@ -815,7 +815,7 @@ function instruction(o,f){
  const ft=(typeof iq.f==='function'?iq.f(mgDose,o):iq.f)[LI()];
  return {amt,ft,pre:iq.pre&&iq.pre[LI()],c:iq.c,key:o.fq}}
 const CS=i=>Array.isArray(i.c)?i.c:i.c?[i.c]:[],CK=(i,n)=>n?i.key+'#'+n:i.key;
-function rxText(i){let s=i.pre?`${i.pre} ${i.amt} ${i.ft}`:`${i.amt} ${i.ft}`;CS(i).forEach((c,n)=>{const k=rxSel[CK(i,n)];s=s.replace(n?'{c'+(n+1)+'}':'{c}',k==null?'…':c.o[k][LI()])})
+function rxText(i){let s=i.pre?`${i.pre} ${i.amt} ${i.ft}`:`${i.amt} ${i.ft}`;CS(i).forEach((c,n)=>{const k=rxSel[CK(i,n)];s=s.replace(n?'{c'+(n+1)+'}':'{c}',k==null?'…':(c.t||c.o)[k][LI()])})
  s=s.replace(/\s+/g,' ').trim().replace(/\.$/,'');return s.charAt(0).toUpperCase()+s.slice(1)+'.'}
 function showInstr(i){const el=$('instr');if(!i){el.style.display='none';return}
  el.innerHTML='';const h=document.createElement('b');h.textContent=t('instr_h');el.append(h);
