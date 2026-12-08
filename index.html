@@ -152,7 +152,8 @@
             a { color: #8ab4ff; }
         }
         /* Bok / Book */
-        .book { position: relative; width: 100%; max-width: 760px; aspect-ratio: 765 / 567; margin: 12px auto 4px; perspective: 2200px; cursor: zoom-in; }
+        .book { position: relative; width: 100%; max-width: 760px; aspect-ratio: 765 / 567; margin: 12px auto 4px; perspective: 2200px; cursor: zoom-in; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+        .book.closed { cursor: pointer; }
         .book div { margin: 0; }
         .book .pg, .book .face { position: absolute; top: 0; width: 50%; height: 100%; background: #fff center / 100% 100% no-repeat; }
         .book .pg.L { left: 0; box-shadow: -2px 2px 8px rgba(0,0,0,.25); }
@@ -1163,7 +1164,7 @@ const ITM={"orodispersible tablet":"compressa orodispersibile","tablets of":"com
 "No known bleeding risk among the recognised words – check the words that were not recognised.":"Nessun rischio emorragico noto tra le parole riconosciute – controlla le parole non riconosciute.","Type the patient’s medicines and diseases above.":"Scrivi sopra i farmaci e le malattie del paziente.","Select the patient’s medicines and diseases above.":"Seleziona sopra i farmaci e le malattie del paziente.",
 "Select from list":"Scegli dall'elenco","Type freely":"Scrivi liberamente","e.g. Waran, Plavix, kidney failure":"es. Waran, Plavix, insufficienza renale","– choose –":"– scegli –","INR above 3":"INR sopra 3",
 "Preparing the suspension":"Preparazione della sospensione","The powder is mixed with water – usually done by the pharmacy. Otherwise: fill tap water up to the line, shake well, top up to the line again. Shake before every dose and draw up the dose with the oral syringe.":"La polvere si mescola con acqua – di solito lo fa la farmacia. Altrimenti: riempire con acqua del rubinetto fino alla tacca, agitare bene, rabboccare di nuovo fino alla tacca. Agitare prima di ogni dose e prelevare la dose con la siringa dosatrice.",
-" – many sachets: suspension or tablets are easier":" – molte bustine: sospensione o compresse sono più semplici","Back to the highlighted text":"Torna al testo evidenziato","Pages ":"Pagine "," – swipe or use the arrows":" – scorri o usa le frecce",
+" – many sachets: suspension or tablets are easier":" – molte bustine: sospensione o compresse sono più semplici","Back to the highlighted text":"Torna al testo evidenziato","Pages ":"Pagine ","Page 1":"Pagina 1"," – swipe or use the arrows":" – scorri o usa le frecce",
 "Clindamycin":"Clindamicina","Metronidazole":"Metronidazolo","Amoxicillin":"Amoxicillina","Paracetamol":"Paracetamolo","Ibuprofen":"Ibuprofene","Lidocaine":"Lidocaina","Articaine":"Articaina","Prilocaine":"Prilocaina","Adrenaline":"Adrenalina","Betamethasone":"Betametasone","Glucose":"Glucosio","Morphine":"Morfina","Chlorhexidine":"Clorexidina",
 "penicillin allergy":"allergia alla penicillina","single dose":"dose singola","adults only":"solo adulti",
 "times/day":"volte/die","once daily":"1 volta al giorno","twice daily":"due volte al giorno","times daily":"volte al giorno",
@@ -1385,7 +1386,7 @@ function applyLang(){
  const sv=$('section').value,rv=$('reason').value,dv=$('antibiotic').value,fv=$('formulation').value;
  $('section').innerHTML=`<option value="">${t('pick_section')}</option>`+SECTIONS.map(s=>`<option value="${s[0]}">${esc(s[LI()+1])}</option>`).join('');
  $('section').value=sv;fillReasons(rv);setPt(pt,dv,fv);
- if(calcBook&&!calcBook.cur)calcBook.cap.textContent=t('book_idle');
+ if(calcBook&&!calcBook.cur){if(calcBook.el.classList.contains('closed'))calcBook.cap.textContent=t('book_idle');else calcBook.navState()}
  mixPal();mixCalc();secNav();itTree(document.body);}
 for(const b of document.querySelectorAll('.lang button'))b.addEventListener('click',()=>{lang=b.dataset.l;try{localStorage.setItem('dosk_lang2',lang)}catch(e){}applyLang()});
 
@@ -1865,7 +1866,8 @@ class Book{
   let sx=null,moved=false;
   this.el.addEventListener('pointerdown',e=>{sx=e.clientX;moved=false});
   this.el.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>40){moved=true;this.page(dx<0?1:-1)}});
-  this.el.addEventListener('click',e=>{if(moved){moved=false;return}this.zoom(e)});
+  this.el.addEventListener('pointercancel',()=>{sx=null});
+  this.el.addEventListener('click',e=>{if(moved){moved=false;return}if(this.el.classList.contains('closed')){this.page(1);return}this.zoom(e)});
   addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,select,textarea'))return;const r=this.el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;if(e.key==='ArrowRight')this.page(1);if(e.key==='ArrowLeft')this.page(-1)});
   this.navState();
  }
@@ -1875,7 +1877,7 @@ class Book{
   this.nav.querySelector('.prev').disabled=this.el.classList.contains('closed');
   this.nav.querySelector('.next').disabled=this.left+2>NPAGES;
   const bk=this.nav.querySelector('.back');bk.classList.toggle('hidden',!this.cur||on);bk.textContent=L?'Back to the highlighted text':'Till markerad text';
-  if(!on&&!this.el.classList.contains('closed'))this.cap.textContent=(L?'Pages ':'Sidorna ')+Math.max(this.left-1,0)+'–'+(this.left)+(L?' – swipe or use the arrows':' – svep eller använd pilarna')}
+  if(!on&&!this.el.classList.contains('closed'))this.cap.textContent=(this.left<2?(L?'Page 1':'Sida 1'):(L?'Pages ':'Sidorna ')+(this.left-1)+'–'+this.left)+(L?' – swipe or use the arrows':' – svep eller använd pilarna')}
  async page(dir){if(this.busy)return;this.busy=true;
   this.el.querySelectorAll('.hl').forEach(h=>h.remove());
   if(this.el.classList.contains('closed')){if(dir<0){this.busy=false;return}this.el.classList.remove('closed');await wait(slow?0:600);this.busy=false;this.navState();return}
