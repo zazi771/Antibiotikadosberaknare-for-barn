@@ -301,6 +301,8 @@
         .book .hand { position: absolute; left: 0; top: 0; display: none; z-index: 6; pointer-events: none; max-width: none; -webkit-mask-image: linear-gradient(to right, #000 75%, transparent 98%); mask-image: linear-gradient(to right, #000 75%, transparent 98%); }
         .bookclip { overflow: hidden; }
         /* Tablettburk och dospåse */
+        #mix { display: none; background: var(--card); border-radius: 18px; box-shadow: var(--sh); padding: 18px 20px 12px; margin-top: 14px; }
+        .mix-t { margin: 6px 0 0; color: var(--tx2); font-size: 15px; line-height: 1.45; }
         #pill { display: none; background: var(--card); border-radius: 18px; box-shadow: var(--sh); padding: 18px 20px 12px; margin-top: 14px; }
         .seq { position: relative; width: 100%; margin-left: auto; margin-right: auto; margin-top: 8px; overflow: hidden; }
         .seq > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -372,6 +374,7 @@
         </div>
         <div id="warning-message"></div>
         <div id="instr"></div>
+        <div id="mix"></div>
         <div id="syr"></div>
         <div id="pill"></div>
         <details id="klinda-disc" style="display:none">
@@ -1106,7 +1109,7 @@ function practical(o,f){
  PRAC=null;if(!f||f.liq||o.mg==null)return '';
  const lo=o.mg,hi=o.mgHi||o.mg,mid=(lo+hi)/2;
  if(f.t==='sach'){const whole=Math.round(mid/f.s);
-  if(whole>4)return '– '+t('pr_many');
+  if(whole>4){PRAC={t:'sach',n:whole,many:true};return '– '+t('pr_many')}
   if(whole>=1&&whole*f.s>=lo*0.9-1e-9&&whole*f.s<=hi*1.1+1e-9){PRAC={t:'sach',n:whole};return '≈ '+t('pr_sachw')(whole)}
   if(mid<f.s){const ml=Math.round(mid/(f.s/5)*2)/2;PRAC={t:'sach',ml};return '≈ '+t('pr_sach')(fmt(ml))}
   return '– '+t('pr_many')}
@@ -1252,10 +1255,10 @@ const needsW=(id,ad)=>ad?NEEDW_AD.includes(id):!NOW_W.includes(id);
 function calculateDose(){
  const id=$('antibiotic').value,out=$('recommended-dose'),wm=$('warning-message'),ad=pt==='vuxen';
  mixCalc();
- out.value='';wm.textContent='';wm.style.display='none';showInstr(null);syringeShow(null);PRAC=null;pillShow(null);
+ out.value='';wm.textContent='';wm.style.display='none';showInstr(null);syringeShow(null);PRAC=null;pillShow(null);mixShow(null);
  const isMid=id==='midaz'||id==='midazr',isSed=isMid||$('reason').value==='sedering';
  $('weight-section').style.display=!id||needsW(id,ad)?'block':'none';
- const nA=id&&noAge(id,ad);
+ const nA=id?noAge(id,ad):ad;
  $('age-section').style.display=isSed||nA?'none':'block';fillWeight();
  $('calc-book').style.display=isSed?'none':'block';
  const w=num($('weight').value),a=isMid?null:nA?(ad?18:6):ageNum($('age').value);
@@ -1273,7 +1276,7 @@ function calculateDose(){
  if(o.block){out.value=t('out_block');return}
  if(o.need){out.value=t(o.need==='a'?'out_a':'out_w');return}
  const f=FORMS[o.drug]&&FORMS[o.drug][$('formulation').value];
- out.value=doseText(o,f);showInstr(instruction(o,f));syringeShow(o,f);if(!PRAC&&f&&!f.liq)practical(o,f);pillShow(PRAC,f)}
+ out.value=doseText(o,f);showInstr(instruction(o,f));syringeShow(o,f);if(!PRAC&&f&&!f.liq)practical(o,f);pillShow(PRAC,f);mixShow(f,o.drug)}
 
 
 // ===================== Boken / Book =====================
@@ -1333,13 +1336,20 @@ function syrFx(){if(!syr)return;const el=$('syr');const vh=innerHeight,bottom=in
   d.querySelector('.s3m').style.opacity=e>.97?1:0}}
 // 3) Tablettburk som välter och 4) dospåse som löses i vatten – bildsekvenser renderade i Blender, styrs av scroll
 const BOT3D={"n": 20, "w": 1000, "h": 365, "mouth": [0.45784, 0.49325], "slots": [[0.40192, 0.55184], [0.34252, 0.53944], [0.28165, 0.55184], [0.2228, 0.53944], [0.16137, 0.55184], [0.4201, 0.6367], [0.35738, 0.65002], [0.29603, 0.6367], [0.23272, 0.65002], [0.17196, 0.6367]], "pill_w": 0.0378, "spw": 0.1528};const SACH3D={"n": 36, "w": 800, "h": 688};
-var PRAC=null,pill=null,sach=null;
+const MIX3D={"n":50,"w":408,"h":766};const MIXD=['pcv','amox','fluko'];
+var PRAC=null,pill=null,sach=null,mix=null;
+function mixShow(f,drug){const el=$('mix');mix=null;el.innerHTML='';el.style.display='none';
+ if(!f||f.t!=='susp'||!MIXD.includes(drug))return;const L=LI();
+ const h=L?'Preparing the suspension':'Beredning av mixturen',
+  txt=L?'The powder is mixed with water – usually done by the pharmacy. Otherwise: fill tap water up to the line, shake well, top up to the line again. Shake before every dose and draw up the dose with the oral syringe.':'Pulvret blandas med vatten – görs oftast av apoteket. Annars: fyll kranvatten till strecket, skaka väl och fyll på till strecket igen. Skaka före varje dos och dra upp dosen med doseringssprutan.';
+ el.innerHTML=`<div class="syr-h"><span class="syr-big" style="font-size:22px">${h}</span></div><p class="mix-t">${esc(txt)}</p><div class="seq" style="max-width:300px;aspect-ratio:${MIX3D.w}/${MIX3D.h}"><img alt="" src="book/mix/m00.webp"></div>`;
+ seqPre(MIX3D.n,i=>`book/mix/m${String(i).padStart(2,'0')}.webp`);mix={i:-1};el.style.display='block';seqFx()}
 const seqPre=(n,f)=>{for(let i=0;i<n;i++){const im=new Image();im.src=f(i)}};
 function pillShow(pr,f){const el=$('pill');pill=null;sach=null;el.innerHTML='';el.style.display='none';
  if(!pr||!f)return;const L=LI();
  if(pr.t==='sach'){
   if(!pr.ml&&!pr.n)return;
-  const txt=pr.ml?(L?`Dissolve the powder in 5 ml of water and give ${fmt(pr.ml)} ml`:`Lös pulvret i 5 ml vatten och ge ${fmt(pr.ml)} ml`):(L?`Dissolve ${pr.n} sachet${pr.n>1?'s':''} in water`:`Lös ${pr.n} ${pr.n>1?'dospåsar':'dospåse'} i vatten`);
+  const txt=pr.ml?(L?`Dissolve the powder in 5 ml of water and give ${fmt(pr.ml)} ml`:`Lös pulvret i 5 ml vatten och ge ${fmt(pr.ml)} ml`):(L?`Dissolve ${pr.n} sachet${pr.n>1?'s':''} in water`:`Lös ${pr.n} ${pr.n>1?'dospåsar':'dospåse'} i vatten`)+(pr.many?(L?' – many sachets: suspension or tablets are easier':' – många dospåsar: mixtur eller tabletter är enklare'):'');
   el.innerHTML=`<div class="syr-h"><span class="syr-big">${pr.ml?fmt(pr.ml)+' ml':pr.n+' ×'}</span><span class="syr-sub">${esc(txt)}</span></div><div class="seq" style="max-width:440px;aspect-ratio:${SACH3D.w}/${SACH3D.h}"><img alt="" src="book/sach/s00.webp"></div>`;
   seqPre(SACH3D.n,i=>`book/sach/s${String(i).padStart(2,'0')}.webp`);
   sach={i:-1};el.style.display='block';seqFx();return}
@@ -1360,9 +1370,11 @@ function dropPills(){const st=$('pill').querySelector('.pstage');if(!st||!pill)r
   im.animate([{transform:`translate(${dx}px,${dy}px) rotate(${rot}deg) scale(.9)`,offset:0},{transform:`translate(${dx*0.45}px,${dy-0.06*H}px) rotate(${rot*0.5}deg)`,offset:0.35},{transform:`translate(0,0) rotate(0)`,offset:0.72,easing:'ease-out'},{transform:`translate(${-0.006*W}px,${-0.03*H}px) rotate(-8deg)`,offset:0.85},{transform:'translate(0,0) rotate(0)',offset:1}],o);
   sh.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.4)'},{opacity:0,offset:0.4},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:0.72},{opacity:1,transform:'translate(-50%,-50%) scale(1)'}],o)})}
 function seqFx(){const vh=innerHeight,bottom=innerHeight+scrollY>=document.documentElement.scrollHeight-4;
- for(const [st,seq,pre,N] of [[pill,'pill','book/pill/b',()=>BOT3D.n],[sach,'pill','book/sach/s',()=>SACH3D.n]]){if(!st)continue;
+ for(const [st,seq,pre,N] of [[pill,'pill','book/pill/b',()=>BOT3D.n],[sach,'pill','book/sach/s',()=>SACH3D.n],[mix,'mix','book/mix/m',()=>MIX3D.n]]){if(!st)continue;
   const box=$(seq).querySelector('.seq');if(!box)continue;const r=box.getBoundingClientRect();
-  let q=RM.matches||bottom?1:clamp01((vh*0.92-r.top)/(vh*0.5));const e=q*q*(3-2*q),n=N(),i=Math.round(e*(n-1));
+  let q=RM.matches?1:clamp01((vh*0.92-r.top)/(vh*0.5));
+  if(!RM.matches&&bottom&&q<1&&r.top<vh*0.9){if(!st.t0)st.t0=performance.now();q=Math.max(q,clamp01((performance.now()-st.t0)/2400));if(q<1)requestAnimationFrame(seqFx)}
+  const e=q*q*(3-2*q),n=N(),i=Math.round(e*(n-1));
   if(i!==st.i){st.i=i;box.querySelector('img').src=`${pre}${String(i).padStart(2,'0')}.webp`}
   if(st===pill){if(i>=n-1&&!pill.dropped)dropPills();if(i<n*0.6&&pill.dropped){pill.dropped=false;box.querySelectorAll('.pl').forEach(x=>x.remove())}}}}
 let fxq=false;
