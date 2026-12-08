@@ -288,6 +288,7 @@
         .s3 img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
         .s3m { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--acc); transition: opacity .3s; }
         .s3m span { position: absolute; bottom: 100%; left: 0; transform: translateX(-50%); font-size: 14px; font-weight: 600; color: var(--acc); white-space: nowrap; }
+        .syr-g { margin-top: 14px; font-weight: 600; }
         .syr-note { margin-top: 6px; font-size: 15px; font-weight: 600; color: #b25000; }
         .syr-n { font-size: 13px; fill: #86868b; font-family: inherit; }
         .syr-m { font-size: 15px; font-weight: 600; fill: var(--acc); font-family: inherit; }
@@ -299,6 +300,13 @@
         .bn.back.hidden { display: none; }
         .book .hand { position: absolute; left: 0; top: 0; display: none; z-index: 6; pointer-events: none; max-width: none; -webkit-mask-image: linear-gradient(to right, #000 75%, transparent 98%); mask-image: linear-gradient(to right, #000 75%, transparent 98%); }
         .bookclip { overflow: hidden; }
+        /* Tablettburk och dospåse */
+        #pill { display: none; background: var(--card); border-radius: 18px; box-shadow: var(--sh); padding: 18px 20px 12px; margin-top: 14px; }
+        .seq { position: relative; width: 100%; margin-left: auto; margin-right: auto; margin-top: 8px; overflow: hidden; }
+        .seq > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+        .pl { position: absolute; aspect-ratio: 4 / 3; transform: translateY(-50%); margin: 0; pointer-events: none; }
+        .pl img { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .psh { position: absolute; left: 50%; top: 58%; width: 26%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.28), transparent); transform: translate(-50%,-50%); }
     </style>
 </head>
 <body>
@@ -365,6 +373,7 @@
         <div id="warning-message"></div>
         <div id="instr"></div>
         <div id="syr"></div>
+        <div id="pill"></div>
         <details id="klinda-disc" style="display:none">
             <summary id="kd-sum"></summary>
             <div id="dalacin-table">
@@ -829,7 +838,7 @@ const RA = {
  amox_prof:fx('amox',2000,'once'), klinda_prof:fx('klinda',600,'once'), amox_sin:fx('amox',2000,'once_sin'), klinda_sin:fx('klinda',600,'once_sin'),
  para_std:w=>{if(w&&w<40){const r=R.para_std(w,null);r.warn.push(['para40']);return r}return {drug:'para',mg:500,mgHi:1000,fq:'para_ad',warn:[]}},
  ibu:fx('ibu',200,'ibu_ad',400), napro:fx('napro',250,'napro_ad',500), morfin:()=>({drug:'morfin',mg:5,mgHi:10,fq:'morf',warn:[['morf18']]}), oxa:fx('oxa',10,'oxa',15), napro_tmd:fx('napro',250,'napro_tmd',500),
- midaz:w=>{if(!w)return {drug:'midaz',warn:[],need:'w'};const u=Math.min(0.2*w,18),o=Math.min(0.1*w,9),f=x=>fmt(Math.round(x*10)/10);return {drug:'midaz',warn:[],fq:'midaz_ad',fixed:[`under 65 år: ${f(u)} ml (${f(u)} mg) – 65 år och äldre: ${f(o)} ml (${f(o)} mg)`,`under 65: ${f(u)} ml (${f(u)} mg) – 65 and older: ${f(o)} ml (${f(o)} mg)`]}},
+ midaz:w=>{if(!w)return {drug:'midaz',warn:[],need:'w'};const u=Math.min(0.2*w,18),o=Math.min(0.1*w,9),f=x=>fmt(Math.round(x*10)/10);return {drug:'midaz',warn:[],fq:'midaz_ad',syr:[{v:Math.round(u*10)/10,l:['under 65 år','under 65 years']},{v:Math.round(o*10)/10,l:['65 år och äldre','65 and older']}],fixed:[`under 65 år: ${f(u)} ml (${f(u)} mg) – 65 år och äldre: ${f(o)} ml (${f(o)} mg)`,`under 65: ${f(u)} ml (${f(u)} mg) – 65 and older: ${f(o)} ml (${f(o)} mg)`]}},
  adr:()=>({drug:'adr',warn:[],fq:'im',fixed:['300 mikrogram (0,3 mg)','300 micrograms (0.3 mg)']}),
  deslor:()=>R.deslor(null,12), beta:()=>R.beta(null,12), syrgas:()=>R.syrgas(), tranex:()=>R.tranex(), druvs:()=>({drug:'druvs',warn:[],fq:'glu',fixed:['3–4 tabletter på 3 g (9–12 g)','3–4 tablets of 3 g (9–12 g)']}), nyst:()=>R.nyst(),
  fl_tk:()=>R.fl_tk(null,18), duraphat:(w,a)=>R.duraphat(null,a??18), naf:()=>{const r=R.naf(null,18);return r}, zendium:()=>R.zendium(null,18), klorhex:()=>{const r=R.klorhex();r.warn=[];return r}, triam:()=>R.triam(), klorhex_gel:()=>R.klorhex_gel(),
@@ -1094,18 +1103,18 @@ function doseText(o,f){
 // Praktisk mängd: tabletter i halvor, kapslar/munsönderfallande hela, dospåsar lösta i 5 ml vatten
 const frac=n=>{const w=Math.floor(n),h=n-w>0.25;return (w?String(w):'')+(h?'½':'')||'0'};
 function practical(o,f){
- if(!f||f.liq||o.mg==null)return '';
+ PRAC=null;if(!f||f.liq||o.mg==null)return '';
  const lo=o.mg,hi=o.mgHi||o.mg,mid=(lo+hi)/2;
  if(f.t==='sach'){const whole=Math.round(mid/f.s);
   if(whole>4)return '– '+t('pr_many');
-  if(whole>=1&&whole*f.s>=lo*0.9-1e-9&&whole*f.s<=hi*1.1+1e-9)return '≈ '+t('pr_sachw')(whole);
-  if(mid<f.s){const ml=Math.round(mid/(f.s/5)*2)/2;return '≈ '+t('pr_sach')(fmt(ml))}
+  if(whole>=1&&whole*f.s>=lo*0.9-1e-9&&whole*f.s<=hi*1.1+1e-9){PRAC={t:'sach',n:whole};return '≈ '+t('pr_sachw')(whole)}
+  if(mid<f.s){const ml=Math.round(mid/(f.s/5)*2)/2;PRAC={t:'sach',ml};return '≈ '+t('pr_sach')(fmt(ml))}
   return '– '+t('pr_many')}
  const st=f.t==='tab'?0.5:1;let best=null;
  for(let n=st;n<=hi/f.s+st;n+=st){const mg=n*f.s,inR=mg>=lo-1e-9&&mg<=hi+1e-9,d=inR?Math.abs(mg-mid):Math.min(Math.abs(mg-lo),Math.abs(mg-hi))/(mg<lo?lo:hi);const whole=n%1===0;if(!best||(inR&&!best.inR)||(inR&&best.inR&&whole&&!best.whole)||(inR===best.inR&&whole===best.whole&&d<best.d)||(!inR&&!best.inR&&d<best.d))best={n,mg,inR,d,whole}}
  if(!best||best.mg>hi*1.25)return '– '+t('pr_low');
  const dev=best.inR?0:Math.round(Math.min(Math.abs(best.mg-lo),Math.abs(best.mg-hi))/(best.mg<lo?lo:hi)*100);
- const u=t('pr_'+f.t)[best.n>1?1:0];
+ const u=t('pr_'+f.t)[best.n>1?1:0];PRAC={t:f.t,n:best.n};
  return `≈ ${frac(best.n)} ${u} (${fmt(best.mg)} mg)`+(dev>10?' – '+t('pr_dev').replace('{0}',dev):'')}
 const ABX_CHILD=['pcv','klinda','metro','amox'];
 // Patientinstruktion: en tydlig mening per tillfälle
@@ -1243,7 +1252,7 @@ const needsW=(id,ad)=>ad?NEEDW_AD.includes(id):!NOW_W.includes(id);
 function calculateDose(){
  const id=$('antibiotic').value,out=$('recommended-dose'),wm=$('warning-message'),ad=pt==='vuxen';
  mixCalc();
- out.value='';wm.textContent='';wm.style.display='none';showInstr(null);syringeShow(null);
+ out.value='';wm.textContent='';wm.style.display='none';showInstr(null);syringeShow(null);PRAC=null;pillShow(null);
  const isMid=id==='midaz'||id==='midazr',isSed=isMid||$('reason').value==='sedering';
  $('weight-section').style.display=!id||needsW(id,ad)?'block':'none';
  const nA=id&&noAge(id,ad);
@@ -1264,7 +1273,7 @@ function calculateDose(){
  if(o.block){out.value=t('out_block');return}
  if(o.need){out.value=t(o.need==='a'?'out_a':'out_w');return}
  const f=FORMS[o.drug]&&FORMS[o.drug][$('formulation').value];
- out.value=doseText(o,f);showInstr(instruction(o,f));syringeShow(o,f)}
+ out.value=doseText(o,f);showInstr(instruction(o,f));syringeShow(o,f);if(!PRAC&&f&&!f.liq)practical(o,f);pillShow(PRAC,f)}
 
 
 // ===================== Boken / Book =====================
@@ -1299,27 +1308,65 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const clamp01=x=>x<0?0:x>1?1:x;
 // 2) Doseringsspruta som fylls upp till beräknad mängd när man scrollar
 const SYR3D={"1": {"w": 1557, "h": 109, "x0": 0.08968, "dx": 0.377193, "xf": 0.07644}, "5": {"w": 1523, "h": 190, "x0": 0.09599, "dx": 0.074471, "xf": 0.07091}, "10": {"w": 1516, "h": 212, "x0": 0.09073, "dx": 0.037812, "xf": 0.06228}};
-const HAND_TIP={x:0.0213,y:0.4090};
 let syr=null;
+// Sprutor: 1 ml för doser ≤ 1 ml, annars 5 ml-sprutor (flera vid större dos)
+function splitSyr(v){if(v<=1)return [[1,v]];const a=[];let r=Math.round(v*100)/100;while(r>5+1e-9){a.push([5,5]);r=Math.round((r-5)*100)/100}a.push([5,r]);return a}
 function syringeShow(o,f){const el=$('syr');syr=null;
- if(!o||!f||!f.liq||o.mg==null||o.la){el.style.display='none';el.innerHTML='';return}
- const lo=Math.round(o.mg/f.c*100)/100,hi=o.mgHi?Math.round(o.mgHi/f.c*100)/100:lo;
- const n=hi>10?Math.ceil(hi/10):1,v=Math.round(lo/n*100)/100,cap=hi/n<=1?1:hi/n<=5?5:10,M=SYR3D[cap];
- syr={v,M};
- const L=LI(),drug=(DN[$('antibiotic').value]||DN[o.drug]||['',''])[L].replace(/ \(.*$/,'');
- const note=n>1?`<div class="syr-note">${L?`Fill the syringe ${n} times: ${n} × ${fmt(v)} ml`:`Fyll sprutan ${n} gånger: ${n} × ${fmt(v)} ml`}</div>`:'';
- el.innerHTML=`<div class="syr-h"><span class="syr-big">${fmt(lo)}${hi!==lo?'–'+fmt(hi):''} ml</span><span class="syr-sub">${esc(drug)} · ${fmt(f.c)} mg/ml · ${L?'syringe':'spruta'} ${cap} ml</span></div>${note}
- <div class="s3" style="aspect-ratio:${M.w}/${M.h}"><img class="s3l" src="book/syr/${cap}l.webp" alt=""><img class="s3p" src="book/syr/${cap}p.webp" alt=""><img class="s3b" src="book/syr/${cap}b.webp" alt="${fmt(v)} ml"><div class="s3m" style="left:${(M.xf+M.dx*v)*100}%"><span>${fmt(v)} ml</span></div></div>`;
- el.style.display='block';syrFx()}
-function syrFx(){if(!syr)return;const el=$('syr'),l=el.querySelector('.s3l'),p=el.querySelector('.s3p');if(!l)return;
- const r=el.getBoundingClientRect(),vh=innerHeight;
- let q=RM.matches?1:clamp01((vh*0.95-r.top)/(vh*0.45));
- if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)q=1;
- const e=q*q*(3-2*q),cur=syr.v*e,M=syr.M;
- l.style.clipPath=`inset(0 ${100-(M.x0+M.dx*cur)*100}% 0 0)`;p.style.transform=`translateX(${M.dx*cur*100}%)`;
- el.querySelector('.s3m').style.opacity=e>.97?1:0}
+ const L=LI();
+ let groups=null,head='',sub='';
+ if(o&&o.syr&&f&&f.liq){groups=o.syr.map(g=>({v:g.v,l:g.l[L]}));head=groups.map(g=>fmt(g.v)+' ml').join(' / ')}
+ else if(o&&f&&f.liq&&o.mg!=null&&!o.la){const lo=Math.round(o.mg/f.c*100)/100,hi=o.mgHi?Math.round(o.mgHi/f.c*100)/100:lo;groups=[{v:lo,l:''}];head=fmt(lo)+(hi!==lo?'–'+fmt(hi):'')+' ml'}
+ if(!groups){el.style.display='none';el.innerHTML='';return}
+ const drug=(DN[$('antibiotic').value]||DN[o.drug]||['',''])[L].replace(/ \(.*$/,'');
+ sub=`${esc(drug)} · ${fmt(f.c)} mg/ml`;
+ const items=[];let html=`<div class="syr-h"><span class="syr-big">${head}</span><span class="syr-sub">${sub}</span></div>`;
+ for(const g of groups){const parts=splitSyr(g.v);
+  if(g.l)html+=`<div class="syr-g">${esc(g.l)}: ${fmt(g.v)} ml</div>`;
+  if(parts.length>1)html+=`<div class="syr-note">${L?`${parts.length} syringes: `:`${parts.length} sprutor: `}${parts.map(p=>fmt(p[1])+' ml').join(' + ')}</div>`;
+  for(const [cap,v] of parts){const M=SYR3D[cap],k=items.length;items.push({v,M});
+   html+=`<div class="s3" data-k="${k}" style="aspect-ratio:${M.w}/${M.h}"><img class="s3l" src="book/syr/${cap}l.webp" alt=""><img class="s3p" src="book/syr/${cap}p.webp" alt=""><img class="s3b" src="book/syr/${cap}b.webp" alt="${fmt(v)} ml"><div class="s3m" style="left:${(M.xf+M.dx*v)*100}%"><span>${fmt(v)} ml</span></div></div>`}}
+ el.innerHTML=html;el.style.display='block';syr=items;syrFx()}
+function syrFx(){if(!syr)return;const el=$('syr');const vh=innerHeight,bottom=innerHeight+scrollY>=document.documentElement.scrollHeight-4;
+ for(const d of el.querySelectorAll('.s3')){const it=syr[+d.dataset.k];if(!it)continue;const r=d.getBoundingClientRect();
+  let q=RM.matches||bottom?1:clamp01((vh*0.95-r.top)/(vh*0.4));const e=q*q*(3-2*q),cur=it.v*e,M=it.M;
+  d.querySelector('.s3l').style.clipPath=`inset(0 ${100-(M.x0+M.dx*cur)*100}% 0 0)`;d.querySelector('.s3p').style.transform=`translateX(${M.dx*cur*100}%)`;
+  d.querySelector('.s3m').style.opacity=e>.97?1:0}}
+// 3) Tablettburk som välter och 4) dospåse som löses i vatten – bildsekvenser renderade i Blender, styrs av scroll
+const BOT3D={"n": 20, "w": 1000, "h": 365, "mouth": [0.45784, 0.49325], "slots": [[0.40192, 0.55184], [0.34252, 0.53944], [0.28165, 0.55184], [0.2228, 0.53944], [0.16137, 0.55184], [0.4201, 0.6367], [0.35738, 0.65002], [0.29603, 0.6367], [0.23272, 0.65002], [0.17196, 0.6367]], "pill_w": 0.0378, "spw": 0.1528};const SACH3D={"n": 36, "w": 800, "h": 688};
+var PRAC=null,pill=null,sach=null;
+const seqPre=(n,f)=>{for(let i=0;i<n;i++){const im=new Image();im.src=f(i)}};
+function pillShow(pr,f){const el=$('pill');pill=null;sach=null;el.innerHTML='';el.style.display='none';
+ if(!pr||!f)return;const L=LI();
+ if(pr.t==='sach'){
+  if(!pr.ml&&!pr.n)return;
+  const txt=pr.ml?(L?`Dissolve the powder in 5 ml of water and give ${fmt(pr.ml)} ml`:`Lös pulvret i 5 ml vatten och ge ${fmt(pr.ml)} ml`):(L?`Dissolve ${pr.n} sachet${pr.n>1?'s':''} in water`:`Lös ${pr.n} ${pr.n>1?'dospåsar':'dospåse'} i vatten`);
+  el.innerHTML=`<div class="syr-h"><span class="syr-big">${pr.ml?fmt(pr.ml)+' ml':pr.n+' ×'}</span><span class="syr-sub">${esc(txt)}</span></div><div class="seq" style="max-width:440px;aspect-ratio:${SACH3D.w}/${SACH3D.h}"><img alt="" src="book/sach/s00.webp"></div>`;
+  seqPre(SACH3D.n,i=>`book/sach/s${String(i).padStart(2,'0')}.webp`);
+  sach={i:-1};el.style.display='block';seqFx();return}
+ const n=pr.n;if(!n||!['tab','cap','odt'].includes(pr.t))return;
+ const items=[];const whole=Math.floor(n+1e-9),half=n-whole>0.25;
+ for(let i=0;i<whole;i++)items.push(pr.t==='tab'?'tab':pr.t);if(half)items.push('half');
+ const show=items.slice(0,10),unit=t('pr_'+pr.t)[n>1?1:0];
+ el.innerHTML=`<div class="syr-h"><span class="syr-big">${frac(n)} ${esc(unit)}</span><span class="syr-sub">${esc((DN[$('antibiotic').value]||['',''])[L].replace(/ \(.*$/,''))} · ${fmt(f.s)} mg</span></div><div class="seq pstage" style="aspect-ratio:${BOT3D.w}/${BOT3D.h}"><img alt="" src="book/pill/b00.webp"></div>`;
+ seqPre(BOT3D.n,i=>`book/pill/b${String(i).padStart(2,'0')}.webp`);['tab','half','cap','odt'].forEach(k=>{const im=new Image();im.src=`book/pill/${k}.webp`});
+ pill={i:-1,items:show,dropped:false};el.style.display='block';seqFx()}
+function dropPills(){const st=$('pill').querySelector('.pstage');if(!st||!pill)return;pill.dropped=true;
+ const B=BOT3D,sw=B.pill_w/B.spw*100;
+ pill.items.forEach((k,i)=>{const s=B.slots[i],d=document.createElement('div');d.className='pl';
+  d.innerHTML=`<i class="psh"></i><img alt="" src="book/pill/${k}.webp">`;d.style.width=sw+'%';d.style.left=(s[0]*100-sw/2)+'%';d.style.top=(s[1]*100)+'%';st.append(d);
+  const W=st.clientWidth,H=st.clientHeight,dx=(B.mouth[0]-s[0])*W,dy=(B.mouth[1]-s[1])*H,rot=(i%2?1:-1)*(200+i*37);
+  const im=d.querySelector('img'),sh=d.querySelector('.psh');
+  const o={duration:RM.matches?1:900,delay:RM.matches?0:i*170,fill:'both',easing:'linear'};
+  im.animate([{transform:`translate(${dx}px,${dy}px) rotate(${rot}deg) scale(.9)`,offset:0},{transform:`translate(${dx*0.45}px,${dy-0.06*H}px) rotate(${rot*0.5}deg)`,offset:0.35},{transform:`translate(0,0) rotate(0)`,offset:0.72,easing:'ease-out'},{transform:`translate(${-0.006*W}px,${-0.03*H}px) rotate(-8deg)`,offset:0.85},{transform:'translate(0,0) rotate(0)',offset:1}],o);
+  sh.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.4)'},{opacity:0,offset:0.4},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:0.72},{opacity:1,transform:'translate(-50%,-50%) scale(1)'}],o)})}
+function seqFx(){const vh=innerHeight,bottom=innerHeight+scrollY>=document.documentElement.scrollHeight-4;
+ for(const [st,seq,pre,N] of [[pill,'pill','book/pill/b',()=>BOT3D.n],[sach,'pill','book/sach/s',()=>SACH3D.n]]){if(!st)continue;
+  const box=$(seq).querySelector('.seq');if(!box)continue;const r=box.getBoundingClientRect();
+  let q=RM.matches||bottom?1:clamp01((vh*0.92-r.top)/(vh*0.5));const e=q*q*(3-2*q),n=N(),i=Math.round(e*(n-1));
+  if(i!==st.i){st.i=i;box.querySelector('img').src=`${pre}${String(i).padStart(2,'0')}.webp`}
+  if(st===pill){if(i>=n-1&&!pill.dropped)dropPills();if(i<n*0.6&&pill.dropped){pill.dropped=false;box.querySelectorAll('.pl').forEach(x=>x.remove())}}}}
 let fxq=false;
-function scrollFx(){if(fxq)return;fxq=true;requestAnimationFrame(()=>{fxq=false;syrFx()})}
+function scrollFx(){if(fxq)return;fxq=true;requestAnimationFrame(()=>{fxq=false;syrFx();seqFx()})}
 addEventListener('scroll',scrollFx,{passive:true});addEventListener('resize',scrollFx);
 class Book{
  constructor(host){
@@ -1338,7 +1385,6 @@ class Book{
   this.nav.querySelector('.prev').addEventListener('click',()=>this.page(-1));
   this.nav.querySelector('.next').addEventListener('click',()=>this.page(1));
   this.nav.querySelector('.back').addEventListener('click',()=>{if(this.cur&&!this.busy)this.show(this.cur)});
-  this.hand=document.createElement('img');this.hand.className='hand';this.hand.src='book/hand.png';this.hand.alt='';this.el.append(this.hand);
   let sx=null,moved=false;
   this.el.addEventListener('pointerdown',e=>{sx=e.clientX;moved=false});
   this.el.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>40){moved=true;this.page(dx<0?1:-1)}});
@@ -1363,20 +1409,7 @@ class Book{
   await this.handFlip(next,dir>0);
   if(this.cur&&leftOf(this.cur.p)===this.left)this.mark(this.cur);
   this.busy=false;this.navState();if(this.cur&&leftOf(this.cur.p)===this.left)this.cap.textContent=t('book_cap').replace('{0}',this.cur.p-1)}
- async handFlip(next,fwd){const h=this.hand,ms=slow?1:900;
-  if(slow||!h.complete||!h.naturalWidth){await this.flip(next,ms);return}
-  // fingertoppen (TIP) följer bladets ytterkant
-  const T=HAND_TIP,W=this.el.clientWidth,hw=W*0.95,tipX=k=>fwd?50+50*Math.cos(Math.PI*k):50-50*Math.cos(Math.PI*k);
-  h.style.width=hw+'px';h.style.transform=fwd?'':'scaleX(-1)';
-  const pos=(xp,yp,extra='')=>{const x=W*xp/100,y=this.el.clientHeight*yp/100;const dx=fwd?x-T.x*hw:x-(1-T.x)*hw;return `translate(${dx}px, ${y-T.y*h.clientHeight}px)${fwd?'':' scaleX(-1)'}${extra}`};
-  h.style.display='block';
-  const y0=86,ease='cubic-bezier(.45,.05,.4,1)';
-  await h.animate([{transform:pos(fwd?118:-18,y0+6),opacity:0},{transform:pos(fwd?100:0,y0),opacity:1}],{duration:380,easing:'ease-out',fill:'forwards'}).finished;
-  const ks=[];for(let i=0;i<=10;i++){const k=i/10;ks.push({offset:k,transform:pos(tipX(k),y0-14*Math.sin(Math.PI*k))})}
-  const a=h.animate(ks,{duration:ms,easing:ease,fill:'forwards'});
-  await Promise.all([this.flip(next,ms),a.finished]);
-  await h.animate([{transform:pos(fwd?0:100,y0),opacity:1},{transform:pos(fwd?-14:114,y0+8),opacity:0}],{duration:320,easing:'ease-in',fill:'forwards'}).finished;
-  h.getAnimations().forEach(x=>x.cancel());h.style.display='none'}
+ async handFlip(next,fwd){await this.flip(next,slow?1:750)}
  async run(){
   this.busy=true;
   while(this.want){
