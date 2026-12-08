@@ -275,6 +275,18 @@
         .hd-logo { width: 72px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.12)); }
         #top #banner { display: block; width: 100%; height: auto; border-radius: 22px; box-shadow: var(--sh); background: #fff; margin: 0 0 22px; }
         @media (max-width: 700px) { .hd { padding: 44px 0 16px; } #top .hd .lang { top: 6px; } .hd-logo { width: 56px; grid-row: auto; grid-column: auto; } }
+        /* Scrolleffekter */
+        .bookclip { max-width: 760px; margin: 12px auto 4px; overflow: hidden; border-radius: 6px; }
+        .bookz { transform-origin: 50% 50%; transition: transform .1s linear; }
+        .bookz .book { margin: 0 auto; }
+        #calc-book.zfx { padding-bottom: 22vh; }
+        #syr { display: none; background: var(--card); border-radius: 18px; box-shadow: var(--sh); padding: 18px 20px 10px; margin-top: 14px; }
+        .syr-h { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 0; }
+        .syr-big { font-size: 34px; font-weight: 700; letter-spacing: -.03em; }
+        .syr-sub { color: var(--tx2); font-size: 15px; }
+        .syr-svg { width: 100%; height: auto; display: block; margin: 8px 0 0; }
+        .syr-n { font-size: 13px; fill: #86868b; font-family: inherit; }
+        .syr-m { font-size: 15px; font-weight: 600; fill: var(--acc); font-family: inherit; }
     </style>
 </head>
 <body>
@@ -283,7 +295,6 @@
         <div class="lang"><button type="button" data-l="sv">SV</button> <button type="button" data-l="en">EN</button></div>
         <div class="hd-logo"></div>
     </div>
-    <img id="banner" src="banner2.jpg" alt="" width="1300" height="470">
     <h1 data-t="title" class="vh"></h1>
     <nav id="secnav" aria-label="Område"></nav></header>
     <h2 id="sec-title"></h2>
@@ -341,6 +352,7 @@
         </div>
         <div id="warning-message"></div>
         <div id="instr"></div>
+        <div id="syr"></div>
         <details id="klinda-disc" style="display:none">
             <summary id="kd-sum"></summary>
             <div id="dalacin-table">
@@ -420,7 +432,7 @@ sv: {
  tab_metro:'Metronidazol', tab_metro_a:'400 mg 3 gånger/dygn, 5-7 dagar', tab_metro_c:'7,5 mg/kg 3 gånger/dygn, 5-7 dagar',
  tab_klinda:'Klindamycin', tab_klinda_a:'150 mg 3 gånger/dygn, 5-7 dagar', tab_klinda_c:'5 mg/kg 3 gånger/dygn, 5-7 dagar',
  l_section:'Område:', pick_section:'Välj område...', l_reason:'Anledning:', l_drug:'Läkemedel:', l_form:'Formulering:', l_rec:'Rekommenderad dos:',
- l_age_ad:'Ålder:', dal_h:'Sedering av barn och ungdomar – Folktandvården Dalarna (godkänt 2023-12-07)', vgr_pdf:'Öppna originaldokumentet (PDF)', vgr_p1:'Visa sida 1 (bakgrund, kontraindikationer, interaktioner)', need:'Fyll i: ', need_w:'vikt', need_a:'ålder', need_f:'formulering', instr_h:'Doseringsanvisning för receptet', rx_dur:'Behandlingstid:', rx_amt:'Mängd per dos:', rx_freq:'Antal gånger per dygn:', rx_pick:'– välj –', rx_need:'Välj ovan för att få den färdiga texten.', rx_copy:'Kopiera', rx_copied:'Kopierat ✓', instr_ml:(ml,sp)=>`Ge ${ml} ml${sp?' ('+sp+')':''} med doseringsspruta`, instr_drops:ml=>`Ge ${ml} ml med pipetten/sprutan som följer med flaskan`, instr_tab:(n,u)=>`Ge ${n} ${u}`, instr_half:'Dela tabletten på mitten vid skåran (en tablettdelare finns på apoteket).', instr_whole:'Svälj hel – får inte delas.', instr_notab:'Tabletter passar inte för den här dosen – välj flytande beredning.', instr_near:'Närmaste möjliga med tabletter:', instr_syr:'Ingen doseringsspruta hemma? Be om en på apoteket när medicinen hämtas ut. Använd inte en vanlig sked – den mäter fel.', spoon:n=>`${n} måttsked på 5 ml`, vgr_h:'Sedering med midazolam – regional riktlinje (Västra Götaland, fastställd 2019)', vgr_child:'Barn över 1 år och minst 10 kg', vgr_adult:'Vuxna', vgr_oral:'Oral lösning 1 mg/ml – 0,4 mg/kg, max 10 mg (10 ml)', vgr_rect:'Rektalgel 3 mg/ml – 0,3 mg/kg, max 7,5 mg (2,5 ml)', vgr_u65:'Under 65 år: oral lösning 1 mg/ml – 0,2 mg/kg, max 18 mg (18 ml)', vgr_o65:'65 år och äldre: oral lösning 1 mg/ml – 0,1 mg/kg, max 9 mg (9 ml)', vgr_w:'Vikt (kg)', vgr_v:'Volym (ml)', vgr_and:'och över',
+ l_age_ad:'Ålder:', dalsed_h:'Sedering av barn och ungdomar – Folktandvården Dalarna (godkänt 2023-12-07)', vgr_pdf:'Öppna originaldokumentet (PDF)', vgr_p1:'Visa sida 1 (bakgrund, kontraindikationer, interaktioner)', need:'Fyll i: ', need_w:'vikt', need_a:'ålder', need_f:'formulering', instr_h:'Doseringsanvisning för receptet', rx_dur:'Behandlingstid:', rx_amt:'Mängd per dos:', rx_freq:'Antal gånger per dygn:', rx_pick:'– välj –', rx_need:'Välj ovan för att få den färdiga texten.', rx_copy:'Kopiera', rx_copied:'Kopierat ✓', instr_ml:(ml,sp)=>`Ge ${ml} ml${sp?' ('+sp+')':''} med doseringsspruta`, instr_drops:ml=>`Ge ${ml} ml med pipetten/sprutan som följer med flaskan`, instr_tab:(n,u)=>`Ge ${n} ${u}`, instr_half:'Dela tabletten på mitten vid skåran (en tablettdelare finns på apoteket).', instr_whole:'Svälj hel – får inte delas.', instr_notab:'Tabletter passar inte för den här dosen – välj flytande beredning.', instr_near:'Närmaste möjliga med tabletter:', instr_syr:'Ingen doseringsspruta hemma? Be om en på apoteket när medicinen hämtas ut. Använd inte en vanlig sked – den mäter fel.', spoon:n=>`${n} måttsked på 5 ml`, vgr_h:'Sedering med midazolam – regional riktlinje (Västra Götaland, fastställd 2019)', vgr_child:'Barn över 1 år och minst 10 kg', vgr_adult:'Vuxna', vgr_oral:'Oral lösning 1 mg/ml – 0,4 mg/kg, max 10 mg (10 ml)', vgr_rect:'Rektalgel 3 mg/ml – 0,3 mg/kg, max 7,5 mg (2,5 ml)', vgr_u65:'Under 65 år: oral lösning 1 mg/ml – 0,2 mg/kg, max 18 mg (18 ml)', vgr_o65:'65 år och äldre: oral lösning 1 mg/ml – 0,1 mg/kg, max 9 mg (9 ml)', vgr_w:'Vikt (kg)', vgr_v:'Volym (ml)', vgr_and:'och över',
  l_pt:'Patient:', pt_child:'Barn (under 12 år)', pt_adult:'Vuxen (från 12 år)', l_weight_ad:'Vikt (kg):',
  in_h:'Interaktioner – kontrollera i Janusmed', in_l:'Patientens övriga läkemedel (t.ex. Waran, sertralin):', in_open:'Öppna Janusmed interaktioner i nytt fönster ↗', in_note:'Janusmed visas ovan. Fungerar inte rutan, använd länken.', in_note_claude:'I Claude-visningen kan andra webbplatser inte visas inuti sidan. Öppnad via GitHub Pages visas Janusmed direkt här – nu: använd länken ovan.', in_book:'Enligt boken', in_warn:'⚠ Möjlig interaktion enligt boken:', in_ok:'✓ Ingen av dessa nämns i boken för detta läkemedel. Kontrollera ändå i Janusmed.', in_check:'kontrollera i Janusmed',
  l_weight:'Barnets vikt (kg):', cost_pay:'Ingår inte i högkostnadsskyddet – patienten betalar hela priset, även barn under 18 år.', cost_sfx:' – betalas av patienten', cost_naf_ad:'Förskriv Dentan 0,2 % 1000 ml: receptbelagd, ingår i högkostnadsskyddet. 500 ml-flaskan och 0,05 % är receptfria och ingår inte.', cost_pack:'Ingår i högkostnadsskyddet bara i receptbelagda förpackningar – kontrollera förpackningen i FASS.', mix_h:'Flera bedövningsmedel – sammanlagd dos', mix_help:'Dra ampullerna till rutan (eller tryck på dem). Tryck på en ampull i rutan för att ta bort den. Doserna adderas: varje medel räknas som andel av sin egen maxdos.', mix_drop:'Släpp ampullerna här', mix_clear:'Töm rutan', mix_needw:'Välj vikt (och ålder) ovan för att räkna.', mix_now:'Utan vikt: absolut maxdos för vuxna används.', mix_tot:'Sammanlagt {0} % av maxdos', mix_over:'Maxdosen överskrids!', mix_rm:'Ta bort', mix_left:'Kvar till maxdos: ', mix_or:' eller ', mix_full:'Maxdosen är nådd – ingen ampull till.', mix_adr:'Adrenalin totalt: {0} mikrogram', mix_arti:'Septocaine (artikain) ges inte under 4 år eller under 20 kg – ta bort den.', mix_of:'av max', l_age:'Barnets ålder:', pick_age:'Välj ålder...', pick_w:'Välj vikt...', mon:'månader', yr:'år', yr_up:'år och äldre', l_calc:'Beräknad dos:',
@@ -459,7 +471,7 @@ en: {
  tab_metro:'Metronidazole', tab_metro_a:'400 mg 3 times/day, 5-7 days', tab_metro_c:'7.5 mg/kg 3 times/day, 5-7 days',
  tab_klinda:'Clindamycin', tab_klinda_a:'150 mg 3 times/day, 5-7 days', tab_klinda_c:'5 mg/kg 3 times/day, 5-7 days',
  l_section:'Area:', pick_section:'Choose an area...', l_reason:'Reason:', l_drug:'Drug:', l_form:'Formulation:', l_rec:'Recommended dose:',
- l_age_ad:'Age:', dal_h:'Sedation of children and adolescents – Folktandvården Dalarna (adopted 2023-12-07)', vgr_pdf:'Open the original document (PDF, Swedish)', vgr_p1:'Show page 1 (background, contraindications, interactions)', need:'Fill in: ', need_w:'weight', need_a:'age', need_f:'formulation', instr_h:'Dosage instructions for the prescription', rx_dur:'Treatment length:', rx_amt:'Amount per dose:', rx_freq:'Times per day:', rx_pick:'– choose –', rx_need:'Choose above to get the finished text.', rx_copy:'Copy', rx_copied:'Copied ✓', instr_ml:(ml,sp)=>`Give ${ml} ml${sp?' ('+sp+')':''} with an oral syringe`, instr_drops:ml=>`Give ${ml} ml with the dropper/syringe that comes with the bottle`, instr_tab:(n,u)=>`Give ${n} ${u}`, instr_half:'Split the tablet in half along the score line (tablet splitters are sold at the pharmacy).', instr_whole:'Swallow whole – do not split.', instr_notab:'Tablets do not suit this dose – choose a liquid formulation.', instr_near:'Closest possible with tablets:', instr_syr:'No oral syringe at home? Ask for one at the pharmacy when collecting the medicine. Do not use an ordinary spoon – it measures wrongly.', spoon:n=>`${n} measuring spoon of 5 ml`, vgr_h:'Sedation with midazolam – regional guideline (Västra Götaland, adopted 2019)', vgr_child:'Children over 1 year and at least 10 kg', vgr_adult:'Adults', vgr_oral:'Oral solution 1 mg/ml – 0.4 mg/kg, max 10 mg (10 ml)', vgr_rect:'Rectal gel 3 mg/ml – 0.3 mg/kg, max 7.5 mg (2.5 ml)', vgr_u65:'Under 65 years: oral solution 1 mg/ml – 0.2 mg/kg, max 18 mg (18 ml)', vgr_o65:'65 years and older: oral solution 1 mg/ml – 0.1 mg/kg, max 9 mg (9 ml)', vgr_w:'Weight (kg)', vgr_v:'Volume (ml)', vgr_and:'and over',
+ l_age_ad:'Age:', dalsed_h:'Sedation of children and adolescents – Folktandvården Dalarna (adopted 2023-12-07)', vgr_pdf:'Open the original document (PDF, Swedish)', vgr_p1:'Show page 1 (background, contraindications, interactions)', need:'Fill in: ', need_w:'weight', need_a:'age', need_f:'formulation', instr_h:'Dosage instructions for the prescription', rx_dur:'Treatment length:', rx_amt:'Amount per dose:', rx_freq:'Times per day:', rx_pick:'– choose –', rx_need:'Choose above to get the finished text.', rx_copy:'Copy', rx_copied:'Copied ✓', instr_ml:(ml,sp)=>`Give ${ml} ml${sp?' ('+sp+')':''} with an oral syringe`, instr_drops:ml=>`Give ${ml} ml with the dropper/syringe that comes with the bottle`, instr_tab:(n,u)=>`Give ${n} ${u}`, instr_half:'Split the tablet in half along the score line (tablet splitters are sold at the pharmacy).', instr_whole:'Swallow whole – do not split.', instr_notab:'Tablets do not suit this dose – choose a liquid formulation.', instr_near:'Closest possible with tablets:', instr_syr:'No oral syringe at home? Ask for one at the pharmacy when collecting the medicine. Do not use an ordinary spoon – it measures wrongly.', spoon:n=>`${n} measuring spoon of 5 ml`, vgr_h:'Sedation with midazolam – regional guideline (Västra Götaland, adopted 2019)', vgr_child:'Children over 1 year and at least 10 kg', vgr_adult:'Adults', vgr_oral:'Oral solution 1 mg/ml – 0.4 mg/kg, max 10 mg (10 ml)', vgr_rect:'Rectal gel 3 mg/ml – 0.3 mg/kg, max 7.5 mg (2.5 ml)', vgr_u65:'Under 65 years: oral solution 1 mg/ml – 0.2 mg/kg, max 18 mg (18 ml)', vgr_o65:'65 years and older: oral solution 1 mg/ml – 0.1 mg/kg, max 9 mg (9 ml)', vgr_w:'Weight (kg)', vgr_v:'Volume (ml)', vgr_and:'and over',
  l_pt:'Patient:', pt_child:'Child (under 12 years)', pt_adult:'Adult (from 12 years)', l_weight_ad:'Weight (kg):',
  in_h:'Interactions – check in Janusmed', in_l:'Patient’s other medicines (e.g. Waran, sertraline):', in_open:'Open Janusmed interactions in a new window ↗', in_note:'Janusmed is shown above. If the box does not work, use the link.', in_note_claude:'In the Claude viewer other websites cannot be shown inside the page. Opened via GitHub Pages, Janusmed appears right here – for now, use the link above.', in_book:'According to the book', in_warn:'⚠ Possible interaction according to the book:', in_ok:'✓ None of these is mentioned in the book for this drug. Still check in Janusmed.', in_check:'check in Janusmed',
  l_weight:'Child’s weight (kg):', cost_pay:'Not covered by the high-cost protection – the patient pays the full price, children under 18 too.', cost_sfx:' – paid by the patient', cost_naf_ad:'Prescribe Dentan 0.2 % 1000 ml: prescription-only, covered by the high-cost protection. The 500 ml bottle and 0.05 % are over the counter and not covered.', cost_pack:'Covered by the high-cost protection only in prescription-only packages – check the package in FASS.', mix_h:'Several anaesthetics – combined dose', mix_help:'Drag the cartridges into the box (or tap them). Tap a cartridge in the box to remove it. Doses add up: each drug counts as a share of its own maximum dose.', mix_drop:'Drop the cartridges here', mix_clear:'Empty the box', mix_needw:'Choose weight (and age) above to calculate.', mix_now:'Without weight: the absolute adult maximum dose is used.', mix_tot:'Total {0} % of the maximum dose', mix_over:'The maximum dose is exceeded!', mix_rm:'Remove', mix_left:'Left to the maximum dose: ', mix_or:' or ', mix_full:'Maximum dose reached – no more cartridges.', mix_adr:'Adrenaline in total: {0} micrograms', mix_arti:'Septocaine (articaine) is not given under 4 years or under 20 kg – remove it.', mix_of:'of max', l_age:'Child’s age:', pick_age:'Choose age...', pick_w:'Choose weight...', mon:'months', yr:'years', yr_up:'years and older', l_calc:'Calculated dose:',
@@ -1159,7 +1171,7 @@ function showDal(el,id,w){
    const i=R.reduce((k,v,j)=>v<=w?j:k,0),y=200.9+12*i;
    h4.push(P4(65.3,y,79.2,y+11.1),P4(128.8,y,162.2,y+11.1),P4(col[0],y,col[0]+30,y+11.1))}}
  const box=(src,alt,hl)=>`<div class="vdoc"><img src="${src}" alt="${alt}">${hl.map(b=>`<div class="hl on" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%"></div>`).join('')}</div>`;
- el.innerHTML=`<h3>${esc(t('dal_h'))}</h3><p class="small"><a href="book/dalarna.pdf" target="_blank" rel="noopener">${esc(t('vgr_pdf'))}</a></p>`+box('book/dal4.jpg','Region Dalarna – doseringstabell midazolam',h4);
+ el.innerHTML=`<h3>${esc(t('dalsed_h'))}</h3><p class="small"><a href="book/dalarna.pdf" target="_blank" rel="noopener">${esc(t('vgr_pdf'))}</a></p>`+box('book/dal4.jpg','Region Dalarna – doseringstabell midazolam',h4);
  el.style.display='block';const h=el.querySelector('.hl');if(h&&!slow)setTimeout(()=>h.scrollIntoView({block:'center',behavior:'smooth'}),100)}
 // ===================== Flera bedövningsmedel / mixing cartridges =====================
 // k = nyckel i LA; adr = adrenalin mikrogram/ml
@@ -1219,7 +1231,7 @@ const needsW=(id,ad)=>ad?NEEDW_AD.includes(id):!NOW_W.includes(id);
 function calculateDose(){
  const id=$('antibiotic').value,out=$('recommended-dose'),wm=$('warning-message'),ad=pt==='vuxen';
  mixCalc();
- out.value='';wm.textContent='';wm.style.display='none';showInstr(null);
+ out.value='';wm.textContent='';wm.style.display='none';showInstr(null);syringeShow(null);
  const isMid=id==='midaz'||id==='midazr',isSed=isMid||$('reason').value==='sedering';
  $('weight-section').style.display=!id||needsW(id,ad)?'block':'none';
  const nA=id&&noAge(id,ad);
@@ -1240,7 +1252,7 @@ function calculateDose(){
  if(o.block){out.value=t('out_block');return}
  if(o.need){out.value=t(o.need==='a'?'out_a':'out_w');return}
  const f=FORMS[o.drug]&&FORMS[o.drug][$('formulation').value];
- out.value=doseText(o,f);showInstr(instruction(o,f))}
+ out.value=doseText(o,f);showInstr(instruction(o,f));syringeShow(o,f)}
 
 
 // ===================== Boken / Book =====================
@@ -1270,6 +1282,56 @@ const leftOf=n=>n%2?n-1:n; // vänstersida i uppslaget (jämn sida)
 const slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
+// ===================== Scrolleffekter / Scroll effects =====================
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const clamp01=x=>x<0?0:x>1?1:x;
+// 1) Boken zoomar in mot den gula markeringen när man scrollar
+function bookOrigin(s){if(!s||!s.b||!s.b.length)return null;
+ const off=s.p%2?50:0;let x0=100,x1=0,y0=100,y1=0;
+ for(const [x,y,w,h] of s.b){x0=Math.min(x0,x-1);x1=Math.max(x1,x+w+1);y0=Math.min(y0,y-0.3);y1=Math.max(y1,y+h+0.3)}
+ const ox=off+(x0+x1)/4,oy=(y0+y1)/2,wb=(x1-x0)/2,hb=y1-y0;
+ return {ox,oy,S:Math.max(1.3,Math.min(2.6,82/wb,80/hb))}}
+function bookFx(){if(!calcBook)return;const z=calcBook.z,o=calcBook.org;
+ if(!o||RM.matches||calcBook.busy||$('calc-book').style.display==='none'){z.style.transform='';return}
+ const r=z.getBoundingClientRect(),vh=innerHeight,c=r.top+r.height/2;
+ let p=clamp01((vh*0.78-c)/(vh*0.36));const rem=document.documentElement.scrollHeight-(scrollY+vh);if(scrollY>0)p=Math.max(p,clamp01(1-rem/(r.height*0.6)));const e=p*p*(3-2*p);
+ z.style.transformOrigin=`${o.ox}% ${o.oy}%`;
+ z.style.transform=e?`translate(${(50-o.ox)*e}%, ${(50-o.oy)*e}%) scale(${1+(o.S-1)*e})`:'';
+ calcBook.el.style.cursor=e>.5?'zoom-out':'';}
+// 2) Doseringsspruta som fylls upp till beräknad mängd när man scrollar
+let syr=null;
+function syringeShow(o,f){const el=$('syr');syr=null;
+ if(!o||!f||!f.liq||o.mg==null||o.la){el.style.display='none';el.innerHTML='';return}
+ const lo=Math.round(o.mg/f.c*100)/100,hi=o.mgHi?Math.round(o.mgHi/f.c*100)/100:lo;
+ const cap=[1,2,3,5,10,20].find(c=>hi<=c)||Math.ceil(hi/10)*10;
+ syr={lo,hi,cap};
+ const X0=60,BW=360,mx=v=>X0+BW*v/cap,step=cap<=1?0.1:cap<=3?0.1:cap<=5?0.2:cap<=10?0.5:1,lab=cap<=1?0.2:cap<=3?0.5:cap<=5?1:cap<=10?1:5;
+ let ticks='';for(let i=0;i<=Math.round(cap/step);i++){const v=i*step,x=mx(v),big=Math.abs(v/lab-Math.round(v/lab))<1e-6;
+  ticks+=`<line x1="${x}" y1="31" x2="${x}" y2="${big?46:39}" stroke="#636366" stroke-width="${big?1.4:1}"/>`+(big?`<text x="${x}" y="96" text-anchor="middle" class="syr-n">${fmt(Math.round(v*10)/10)}</text>`:'')}
+ const L=LI(),drug=(DN[$('antibiotic').value]||DN[o.drug]||['',''])[L].replace(/ \(.*$/,'');
+ el.innerHTML=`<div class="syr-h"><span class="syr-big">${fmt(lo)}${hi!==lo?'–'+fmt(hi):''} ml</span><span class="syr-sub">${esc(drug)} · ${fmt(f.c)} mg/ml</span></div>
+ <svg viewBox="0 0 900 104" class="syr-svg" role="img" aria-label="${fmt(lo)} ml">
+  <rect x="${X0}" y="30" width="${BW}" height="44" rx="6" fill="#fff" stroke="#c7c7cc" stroke-width="1.5"/>
+  <rect id="syr-liq" x="${X0}" y="31" width="0" height="42" fill="url(#syrG)"/>
+  ${hi!==lo?`<rect x="${mx(lo)}" y="31" width="${mx(hi)-mx(lo)}" height="42" fill="#0071e3" opacity=".12"/>`:''}
+  <defs><linearGradient id="syrG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#2f8cff"/></linearGradient></defs>
+  <path d="M${X0} 44h-26a4 4 0 0 0-4 4v8a4 4 0 0 0 4 4h26z" fill="#fff" stroke="#c7c7cc" stroke-width="1.5"/>
+  ${ticks}
+  <line x1="${mx(lo)}" y1="18" x2="${mx(lo)}" y2="86" stroke="#0071e3" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="${mx(lo)}" y="12" text-anchor="middle" class="syr-m">${fmt(lo)} ml</text>
+  <rect x="${X0+BW}" y="24" width="8" height="56" rx="3" fill="#c7c7cc"/>
+  <g id="syr-pl"><rect x="0" y="33" width="10" height="38" rx="3" fill="#3a3a3c"/><rect x="10" y="48" width="${BW+40}" height="8" rx="3" fill="#d1d1d6"/><rect x="${BW+46}" y="26" width="10" height="52" rx="4" fill="#d1d1d6"/></g>
+ </svg>`;
+ el.style.display='block';syrFx()}
+function syrFx(){if(!syr)return;const el=$('syr'),liq=$('syr-liq'),pl=$('syr-pl');if(!liq)return;
+ const r=el.getBoundingClientRect(),vh=innerHeight;
+ let p=RM.matches?1:clamp01((vh*0.92-r.top)/(vh*0.45));
+ if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)p=1;
+ const e=p*p*(3-2*p),v=syr.lo*e,X0=60,BW=360,w=BW*v/syr.cap;
+ liq.setAttribute('width',w);pl.setAttribute('transform',`translate(${X0+w} 0)`)}
+let fxq=false;
+function scrollFx(){if(fxq)return;fxq=true;requestAnimationFrame(()=>{fxq=false;bookFx();syrFx()})}
+addEventListener('scroll',scrollFx,{passive:true});addEventListener('resize',scrollFx);
 class Book{
  constructor(host){
   this.el=document.createElement('div');this.el.className='book';
@@ -1277,7 +1339,8 @@ class Book{
   this.R=document.createElement('div');this.R.className='pg R';
   this.el.append(this.L,this.R);
   this.cap=document.createElement('div');this.cap.className='bookcap';
-  host.append(this.el,this.cap);
+  this.clip=document.createElement('div');this.clip.className='bookclip';this.z=document.createElement('div');this.z.className='bookz';
+  this.z.append(this.el);this.clip.append(this.z);host.append(this.clip,this.cap);
   this.left=0;this.set(this.L,0);this.set(this.R,1); // stängd bok: omslaget till höger
   this.el.classList.add('closed');this.cap.textContent=t('book_idle');
   this.el.addEventListener('click',()=>this.zoom());
@@ -1287,7 +1350,7 @@ class Book{
  async run(){
   this.busy=true;
   while(this.want){
-   const s=this.want;this.want=null;this.target=s.p;this.cur=s;
+   const s=this.want;this.want=null;this.target=s.p;this.cur=s;this.org=null;
    this.el.querySelectorAll('.hl').forEach(h=>h.remove());
    this.cap.textContent=t('book_cap').replace('{0}',s.p-1);
    const goal=leftOf(s.p);
@@ -1304,7 +1367,7 @@ class Book{
    }
    this.mark(s);
   }
-  this.busy=false;
+  this.busy=false;scrollFx();
  }
  flip(next,ms){return new Promise(res=>{
   const fwd=next>this.left,leaf=document.createElement('div');
@@ -1323,8 +1386,9 @@ class Book{
   for(const [bs,pg] of [[s.b,s.p%2?this.R:this.L],[s.b2||[],s.p%2?this.L:this.R]])
   for(const [x,y,w,h] of bs){const d=document.createElement('div');d.className='hl';
    Object.assign(d.style,{left:(x-1)+'%',top:(y-0.3)+'%',width:(w+2)+'%',height:(h+0.6)+'%'});pg.append(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('on')))}
+  this.org=bookOrigin(s);$('calc-book').classList.add('zfx');
  }
- zoom(){const s=this.cur;if(!s)return;
+ zoom(){const s=this.cur;if(!s)return;if(this.z.style.transform){scrollTo({top:scrollY+this.clip.getBoundingClientRect().top-80,behavior:'smooth'});return}
   const o=document.createElement('div');o.id='zoom';const pg=document.createElement('div');pg.style.backgroundImage=`url(${IMG(s.p,true)})`;o.append(pg);
   for(const [x,y,w,h] of s.b){const d=document.createElement('div');d.className='hl on';Object.assign(d.style,{left:(x-1)+'%',top:(y-0.3)+'%',width:(w+2)+'%',height:(h+0.6)+'%'});pg.append(d)}
   o.addEventListener('click',()=>o.remove());document.body.append(o)}
