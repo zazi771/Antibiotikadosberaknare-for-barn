@@ -101,6 +101,9 @@
         .mix-bar div { height: 100%; transition: width 1.2s cubic-bezier(.3,.7,.3,1), background-color .4s; }
         #la3d { position: relative; width: 84%; margin: 4px 0 2px -3%; display: none; }
         #la3d.on { display: block; }
+        #la3d::after { content: attr(data-hint); position: absolute; left: 34%; top: 80%; font-size: 14px; color: var(--tx2); pointer-events: none; transition: opacity .3s; }
+        #la3d.busy::after { opacity: 0; }
+        #la3d.over { outline: 2px dashed #c9a400; outline-offset: 4px; border-radius: 12px; background: rgba(255,240,170,.25); }
         #la3d img, #la3d .cg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
         #la3d img { display: block; } #la3d .cg img { will-change: transform, clip-path; }
         #la3d .liq { filter: saturate(1.9) contrast(1.15); }
@@ -159,8 +162,15 @@
         .bookcap { position: relative; z-index: 1; margin-top: 8px; font-size: 13px; color: #666; text-align: center; }
         .bookchips button { width: auto; margin: 2px; padding: 2px 8px; cursor: pointer; background: #fff; border: 1px solid #ccc; }
         .bookchips button.on { background: #fff3a0; }
-        #zoom { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: flex; align-items: center; justify-content: center; z-index: 10; cursor: zoom-out; margin: 0; }
-        #zoom > div { position: relative; height: 94vh; aspect-ratio: 383 / 567; max-width: 96vw; background: #fff center / 100% 100% no-repeat; margin: 0; }
+        #zoom { position: fixed; inset: 0; background: rgba(0,0,0,.78); display: flex; align-items: center; justify-content: center; z-index: 30; margin: 0; }
+        #zoom .zw { position: relative; height: 94vh; max-height: 94vh; aspect-ratio: 383 / 567; max-width: 96vw; overflow: hidden; touch-action: none; cursor: grab; border-radius: 4px; }
+        #zoom .zp { position: absolute; inset: 0; background: #fff center / 100% 100% no-repeat; transform-origin: 50% 50%; will-change: transform; }
+        #zoom button { position: absolute; border: 0; background: rgba(255,255,255,.92); color: #111; border-radius: 50%; width: 44px; height: 44px; font-size: 22px; line-height: 44px; padding: 0; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.3); }
+        #zoom .zx { top: 12px; right: 12px; }
+        #zoom .zn { top: 50%; margin-top: -22px; font-size: 28px; }
+        #zoom .zl { left: 10px; } #zoom .zr { right: 10px; }
+        #zoom button:disabled { opacity: .3; cursor: default; }
+        #zoom .zc { position: absolute; bottom: 10px; left: 0; right: 0; text-align: center; color: #fff; font-size: 13px; opacity: .85; pointer-events: none; }
         /* ===== Apple-inspirerad stil ===== */
         :root { --bg: #f5f5f7; --card: #fff; --tx: #1d1d1f; --tx2: #6e6e73; --line: #d2d2d7; --seg: #e8e8ed; --acc: #0071e3; --link: #0066cc; --sh: 0 2px 14px rgba(0,0,0,.06); }
         html { -webkit-text-size-adjust: 100%; }
@@ -321,7 +331,7 @@
 <body>
 <div class="container">
     <header id="top"><div class="hd">
-        <div class="lang"><button type="button" data-l="sv">SV</button> <button type="button" data-l="en">EN</button></div>
+        <div class="lang"><button type="button" data-l="sv">SV</button> <button type="button" data-l="en">EN</button> <button type="button" data-l="it">IT</button></div>
     </div>
     <h1 data-t="title" class="vh"></h1>
     <nav id="secnav" aria-label="Område"></nav></header>
@@ -424,7 +434,7 @@
             <h3 data-t="mix_h"></h3>
             <p class="small" data-t="mix_help"></p>
             <div id="mix-pal"></div>
-            <div id="la3d" aria-hidden="true"></div>
+            <div id="la3d"></div>
             <div id="mix-tray"></div>
             <div id="mix-res"></div>
             <button type="button" id="mix-clear" data-t="mix_clear"></button>
@@ -466,7 +476,7 @@ sv: {
  l_age_ad:'Ålder:', dalsed_h:'Sedering av barn och ungdomar – Folktandvården Dalarna (godkänt 2023-12-07)', vgr_pdf:'Öppna originaldokumentet (PDF)', vgr_p1:'Visa sida 1 (bakgrund, kontraindikationer, interaktioner)', need:'Fyll i: ', need_w:'vikt', need_a:'ålder', need_f:'formulering', instr_h:'Doseringsanvisning för receptet', rx_dur:'Behandlingstid:', rx_amt:'Mängd per dos:', rx_freq:'Antal gånger per dygn:', rx_pick:'– välj –', rx_need:'Välj ovan för att få den färdiga texten.', rx_copy:'Kopiera', rx_copied:'Kopierat ✓', instr_ml:(ml,sp)=>`Ge ${ml} ml${sp?' ('+sp+')':''} med doseringsspruta`, instr_drops:ml=>`Ge ${ml} ml med pipetten/sprutan som följer med flaskan`, instr_tab:(n,u)=>`Ge ${n} ${u}`, instr_half:'Dela tabletten på mitten vid skåran (en tablettdelare finns på apoteket).', instr_whole:'Svälj hel – får inte delas.', instr_notab:'Tabletter passar inte för den här dosen – välj flytande beredning.', instr_near:'Närmaste möjliga med tabletter:', instr_syr:'Ingen doseringsspruta hemma? Be om en på apoteket när medicinen hämtas ut. Använd inte en vanlig sked – den mäter fel.', spoon:n=>`${n} måttsked på 5 ml`, vgr_h:'Sedering med midazolam – regional riktlinje (Västra Götaland, fastställd 2019)', vgr_child:'Barn över 1 år och minst 10 kg', vgr_adult:'Vuxna', vgr_oral:'Oral lösning 1 mg/ml – 0,4 mg/kg, max 10 mg (10 ml)', vgr_rect:'Rektalgel 3 mg/ml – 0,3 mg/kg, max 7,5 mg (2,5 ml)', vgr_u65:'Under 65 år: oral lösning 1 mg/ml – 0,2 mg/kg, max 18 mg (18 ml)', vgr_o65:'65 år och äldre: oral lösning 1 mg/ml – 0,1 mg/kg, max 9 mg (9 ml)', vgr_w:'Vikt (kg)', vgr_v:'Volym (ml)', vgr_and:'och över',
  l_pt:'Patient:', pt_child:'Barn (under 12 år)', pt_adult:'Vuxen (från 12 år)', l_weight_ad:'Vikt (kg):',
  in_h:'Interaktioner – kontrollera i Janusmed', in_l:'Patientens övriga läkemedel (t.ex. Waran, sertralin):', in_open:'Öppna Janusmed interaktioner i nytt fönster ↗', in_note:'Janusmed visas ovan. Fungerar inte rutan, använd länken.', in_note_claude:'I Claude-visningen kan andra webbplatser inte visas inuti sidan. Öppnad via GitHub Pages visas Janusmed direkt här – nu: använd länken ovan.', in_book:'Enligt boken', in_warn:'⚠ Möjlig interaktion enligt boken:', in_ok:'✓ Ingen av dessa nämns i boken för detta läkemedel. Kontrollera ändå i Janusmed.', in_check:'kontrollera i Janusmed',
- l_weight:'Barnets vikt (kg):', cost_pay:'Ingår inte i högkostnadsskyddet – patienten betalar hela priset, även barn under 18 år.', cost_sfx:' – betalas av patienten', cost_naf_ad:'Förskriv Dentan 0,2 % 1000 ml: receptbelagd, ingår i högkostnadsskyddet. 500 ml-flaskan och 0,05 % är receptfria och ingår inte.', cost_pack:'Ingår i högkostnadsskyddet bara i receptbelagda förpackningar – kontrollera förpackningen i FASS.', mix_h:'Flera bedövningsmedel – sammanlagd dos', mix_help:'Dra ampullerna till rutan (eller tryck på dem). Tryck på en ampull i rutan för att ta bort den. Doserna adderas: varje medel räknas som andel av sin egen maxdos.', mix_drop:'Släpp ampullerna här', mix_clear:'Töm rutan', mix_needw:'Välj vikt (och ålder) ovan för att räkna.', mix_now:'Utan vikt: absolut maxdos för vuxna används.', mix_tot:'Sammanlagt {0} % av maxdos', mix_over:'Maxdosen överskrids!', mix_rm:'Ta bort', mix_left:'Kvar till maxdos: ', mix_or:' eller ', mix_full:'Maxdosen är nådd – ingen ampull till.', mix_adr:'Adrenalin totalt: {0} mikrogram', mix_arti:'Septocaine (artikain) ges inte under 4 år eller under 20 kg – ta bort den.', mix_of:'av max', l_age:'Barnets ålder:', pick_age:'Välj ålder...', pick_w:'Välj vikt...', mon:'månader', yr:'år', yr_up:'år och äldre', l_calc:'Beräknad dos:',
+ l_weight:'Barnets vikt (kg):', cost_pay:'Ingår inte i högkostnadsskyddet – patienten betalar hela priset, även barn under 18 år.', cost_sfx:' – betalas av patienten', cost_naf_ad:'Förskriv Dentan 0,2 % 1000 ml: receptbelagd, ingår i högkostnadsskyddet. 500 ml-flaskan och 0,05 % är receptfria och ingår inte.', cost_pack:'Ingår i högkostnadsskyddet bara i receptbelagda förpackningar – kontrollera förpackningen i FASS.', mix_h:'Flera bedövningsmedel – sammanlagd dos', mix_help:'Dra en ampull till sprutan (eller tryck på den). Efter injektionen hamnar den använda ampullen i rutan och dosen läggs till. Tryck på en ampull i rutan för att ta bort den. Varje medel räknas som andel av sin egen maxdos.', mix_sy:'Dra en ampull hit ↑', mix_drop:'Använda ampuller hamnar här', mix_clear:'Töm rutan', mix_needw:'Välj vikt (och ålder) ovan för att räkna.', mix_now:'Utan vikt: absolut maxdos för vuxna används.', mix_tot:'Sammanlagt {0} % av maxdos', mix_over:'Maxdosen överskrids!', mix_rm:'Ta bort', mix_left:'Kvar till maxdos: ', mix_or:' eller ', mix_full:'Maxdosen är nådd – ingen ampull till.', mix_adr:'Adrenalin totalt: {0} mikrogram', mix_arti:'Septocaine (artikain) ges inte under 4 år eller under 20 kg – ta bort den.', mix_of:'av max', l_age:'Barnets ålder:', pick_age:'Välj ålder...', pick_w:'Välj vikt...', mon:'månader', yr:'år', yr_up:'år och äldre', l_calc:'Beräknad dos:',
  pick_reason:'Välj anledning...', pick_drug:'Välj läkemedel...', pick_form:'Välj formulering...',
  dal_h:'Doseringstabell för Dalacin (klindamycin)', dal_w:'Vikt kg', dal_a:'Ålder år', dal_d:'Dygnsdos', dal_p:'Antal förpackningar per 10 dagar',
  dal_txt:'Pediatrisk population: 15 mg/kg (=1 ml/kg) och dygn uppdelat på 3 doser. Maximal dos är 20 mg/kg/dygn och vid denna dos bör dosering ske 4 gånger dagligen. Absorptionen påverkas ej av samtidigt födointag.',
@@ -505,7 +515,7 @@ en: {
  l_age_ad:'Age:', dalsed_h:'Sedation of children and adolescents – Folktandvården Dalarna (adopted 2023-12-07)', vgr_pdf:'Open the original document (PDF, Swedish)', vgr_p1:'Show page 1 (background, contraindications, interactions)', need:'Fill in: ', need_w:'weight', need_a:'age', need_f:'formulation', instr_h:'Dosage instructions for the prescription', rx_dur:'Treatment length:', rx_amt:'Amount per dose:', rx_freq:'Times per day:', rx_pick:'– choose –', rx_need:'Choose above to get the finished text.', rx_copy:'Copy', rx_copied:'Copied ✓', instr_ml:(ml,sp)=>`Give ${ml} ml${sp?' ('+sp+')':''} with an oral syringe`, instr_drops:ml=>`Give ${ml} ml with the dropper/syringe that comes with the bottle`, instr_tab:(n,u)=>`Give ${n} ${u}`, instr_half:'Split the tablet in half along the score line (tablet splitters are sold at the pharmacy).', instr_whole:'Swallow whole – do not split.', instr_notab:'Tablets do not suit this dose – choose a liquid formulation.', instr_near:'Closest possible with tablets:', instr_syr:'No oral syringe at home? Ask for one at the pharmacy when collecting the medicine. Do not use an ordinary spoon – it measures wrongly.', spoon:n=>`${n} measuring spoon of 5 ml`, vgr_h:'Sedation with midazolam – regional guideline (Västra Götaland, adopted 2019)', vgr_child:'Children over 1 year and at least 10 kg', vgr_adult:'Adults', vgr_oral:'Oral solution 1 mg/ml – 0.4 mg/kg, max 10 mg (10 ml)', vgr_rect:'Rectal gel 3 mg/ml – 0.3 mg/kg, max 7.5 mg (2.5 ml)', vgr_u65:'Under 65 years: oral solution 1 mg/ml – 0.2 mg/kg, max 18 mg (18 ml)', vgr_o65:'65 years and older: oral solution 1 mg/ml – 0.1 mg/kg, max 9 mg (9 ml)', vgr_w:'Weight (kg)', vgr_v:'Volume (ml)', vgr_and:'and over',
  l_pt:'Patient:', pt_child:'Child (under 12 years)', pt_adult:'Adult (from 12 years)', l_weight_ad:'Weight (kg):',
  in_h:'Interactions – check in Janusmed', in_l:'Patient’s other medicines (e.g. Waran, sertraline):', in_open:'Open Janusmed interactions in a new window ↗', in_note:'Janusmed is shown above. If the box does not work, use the link.', in_note_claude:'In the Claude viewer other websites cannot be shown inside the page. Opened via GitHub Pages, Janusmed appears right here – for now, use the link above.', in_book:'According to the book', in_warn:'⚠ Possible interaction according to the book:', in_ok:'✓ None of these is mentioned in the book for this drug. Still check in Janusmed.', in_check:'check in Janusmed',
- l_weight:'Child’s weight (kg):', cost_pay:'Not covered by the high-cost protection – the patient pays the full price, children under 18 too.', cost_sfx:' – paid by the patient', cost_naf_ad:'Prescribe Dentan 0.2 % 1000 ml: prescription-only, covered by the high-cost protection. The 500 ml bottle and 0.05 % are over the counter and not covered.', cost_pack:'Covered by the high-cost protection only in prescription-only packages – check the package in FASS.', mix_h:'Several anaesthetics – combined dose', mix_help:'Drag the cartridges into the box (or tap them). Tap a cartridge in the box to remove it. Doses add up: each drug counts as a share of its own maximum dose.', mix_drop:'Drop the cartridges here', mix_clear:'Empty the box', mix_needw:'Choose weight (and age) above to calculate.', mix_now:'Without weight: the absolute adult maximum dose is used.', mix_tot:'Total {0} % of the maximum dose', mix_over:'The maximum dose is exceeded!', mix_rm:'Remove', mix_left:'Left to the maximum dose: ', mix_or:' or ', mix_full:'Maximum dose reached – no more cartridges.', mix_adr:'Adrenaline in total: {0} micrograms', mix_arti:'Septocaine (articaine) is not given under 4 years or under 20 kg – remove it.', mix_of:'of max', l_age:'Child’s age:', pick_age:'Choose age...', pick_w:'Choose weight...', mon:'months', yr:'years', yr_up:'years and older', l_calc:'Calculated dose:',
+ l_weight:'Child’s weight (kg):', cost_pay:'Not covered by the high-cost protection – the patient pays the full price, children under 18 too.', cost_sfx:' – paid by the patient', cost_naf_ad:'Prescribe Dentan 0.2 % 1000 ml: prescription-only, covered by the high-cost protection. The 500 ml bottle and 0.05 % are over the counter and not covered.', cost_pack:'Covered by the high-cost protection only in prescription-only packages – check the package in FASS.', mix_h:'Several anaesthetics – combined dose', mix_help:'Drag a cartridge onto the syringe (or tap it). After the injection the used cartridge drops into the box and its dose is added. Tap a cartridge in the box to remove it. Each drug counts as a share of its own maximum dose.', mix_sy:'Drag a cartridge here ↑', mix_drop:'Used cartridges end up here', mix_clear:'Empty the box', mix_needw:'Choose weight (and age) above to calculate.', mix_now:'Without weight: the absolute adult maximum dose is used.', mix_tot:'Total {0} % of the maximum dose', mix_over:'The maximum dose is exceeded!', mix_rm:'Remove', mix_left:'Left to the maximum dose: ', mix_or:' or ', mix_full:'Maximum dose reached – no more cartridges.', mix_adr:'Adrenaline in total: {0} micrograms', mix_arti:'Septocaine (articaine) is not given under 4 years or under 20 kg – remove it.', mix_of:'of max', l_age:'Child’s age:', pick_age:'Choose age...', pick_w:'Choose weight...', mon:'months', yr:'years', yr_up:'years and older', l_calc:'Calculated dose:',
  pick_reason:'Choose a reason...', pick_drug:'Choose a drug...', pick_form:'Choose a formulation...',
  dal_h:'Dosing table for Dalacin (clindamycin)', dal_w:'Weight kg', dal_a:'Age years', dal_d:'Daily dose', dal_p:'Number of packs per 10 days',
  dal_txt:'Paediatric population: 15 mg/kg (=1 ml/kg) per day divided into 3 doses. The maximum dose is 20 mg/kg/day, and at this dose it should be given 4 times daily. Absorption is not affected by food.',
@@ -533,7 +543,47 @@ en: {
  src:'Source: Tandvårdens läkemedel 2024–2025 (Swedish dental drug guide). Support tool only: always check FASS/ePed and regional guidelines.',
  out_block:'Not appropriate – see warning', out_w:'Enter weight', out_a:'Enter age', out_pickform:'choose a formulation',
  out_la:(mg,ml,c)=>`Max ${mg} mg = ${ml} ml ≈ ${c} cartridges`, unit:{tab:['tablet','tablets'],odt:['tablet','tablets'],cap:['capsule','capsules'],sach:['sachet','sachets']}, of:'of', ai_morf:'Morphine is not given to children in dental care. Severe pain despite paracetamol + ibuprofen – contact a doctor.', ai_adult:'Adult', carp:(c,v)=>`${c} mg/ml, cartridge ${v} ml`, wt:'kg', yrs:'years',
-}};
+},
+it: {
+ title:'Calcolatore delle dosi dei farmaci in odontoiatria', hd_t:'Calcolatore di dosi', hd_s:'Calcolo semplice e sicuro delle dosi dei farmaci odontoiatrici.',
+ th_prep:'Farmaco', th_adult:'Adulti', th_child:'Bambini',
+ tab_pcv_a:'1,6 g 3 volte/die, 5-7 giorni', tab_pcv_c:'25 mg/kg 3 volte/die, 5-7 giorni',
+ tab_metro:'Metronidazolo', tab_metro_a:'400 mg 3 volte/die, 5-7 giorni', tab_metro_c:'7,5 mg/kg 3 volte/die, 5-7 giorni',
+ tab_klinda:'Clindamicina', tab_klinda_a:'150 mg 3 volte/die, 5-7 giorni', tab_klinda_c:'5 mg/kg 3 volte/die, 5-7 giorni',
+ l_section:'Area:', pick_section:'Scegli un\'area...', l_reason:'Motivo:', l_drug:'Farmaco:', l_form:'Formulazione:', l_rec:'Dose raccomandata:',
+ l_age_ad:'Età:', dalsed_h:'Sedazione di bambini e adolescenti – Folktandvården Dalarna (adottata il 2023-12-07)', vgr_pdf:'Apri il documento originale (PDF, in svedese)', vgr_p1:'Mostra pagina 1 (premessa, controindicazioni, interazioni)', need:'Compila: ', need_w:'peso', need_a:'età', need_f:'formulazione', instr_h:'Posologia per la ricetta', rx_dur:'Durata del trattamento:', rx_amt:'Quantità per dose:', rx_freq:'Volte al giorno:', rx_pick:'– scegli –', rx_need:'Scegli sopra per ottenere il testo completo.', rx_copy:'Copia', rx_copied:'Copiato ✓', instr_ml:(ml,sp)=>`Somministrare ${ml} ml${sp?' ('+sp+')':''} con una siringa dosatrice orale`, instr_drops:ml=>`Somministrare ${ml} ml con il contagocce/la siringa fornita con il flacone`, instr_tab:(n,u)=>`Somministrare ${n} ${u}`, instr_half:'Dividere la compressa a metà lungo la linea di frattura (i divisori di compresse si trovano in farmacia).', instr_whole:'Deglutire intera – non dividere.', instr_notab:'Le compresse non sono adatte a questa dose – scegli una formulazione liquida.', instr_near:'Il più vicino possibile con le compresse:', instr_syr:'Nessuna siringa dosatrice a casa? Chiedila in farmacia al ritiro del farmaco. Non usare un cucchiaio normale – dosa in modo errato.', spoon:n=>`${n} cucchiaino dosatore da 5 ml`, vgr_h:'Sedazione con midazolam – linea guida regionale (Västra Götaland, adottata nel 2019)', vgr_child:'Bambini sopra 1 anno e di almeno 10 kg', vgr_adult:'Adulti', vgr_oral:'Soluzione orale 1 mg/ml – 0,4 mg/kg, max 10 mg (10 ml)', vgr_rect:'Gel rettale 3 mg/ml – 0,3 mg/kg, max 7,5 mg (2,5 ml)', vgr_u65:'Sotto i 65 anni: soluzione orale 1 mg/ml – 0,2 mg/kg, max 18 mg (18 ml)', vgr_o65:'65 anni e oltre: soluzione orale 1 mg/ml – 0,1 mg/kg, max 9 mg (9 ml)', vgr_w:'Peso (kg)', vgr_v:'Volume (ml)', vgr_and:'e oltre',
+ l_pt:'Paziente:', pt_child:'Bambino (sotto i 12 anni)', pt_adult:'Adulto (dai 12 anni)', l_weight_ad:'Peso (kg):',
+ in_h:'Interazioni – verifica su Janusmed', in_l:'Altri farmaci del paziente (es. Waran, sertralina):', in_open:'Apri le interazioni Janusmed in una nuova finestra ↗', in_note:'Janusmed è mostrato sopra. Se il riquadro non funziona, usa il link.', in_note_claude:'Nel visualizzatore Claude non è possibile mostrare altri siti nella pagina. Aperto tramite GitHub Pages, Janusmed compare qui – per ora usa il link qui sopra.', in_book:'Secondo il libro', in_warn:'⚠ Possibile interazione secondo il libro:', in_ok:'✓ Nessuno di questi è citato nel libro per questo farmaco. Verifica comunque su Janusmed.', in_check:'verifica su Janusmed',
+ l_weight:'Peso del bambino (kg):', cost_pay:'Non coperto dal tetto di spesa (högkostnadsskydd) – il paziente paga il prezzo pieno, anche sotto i 18 anni.', cost_sfx:' – a carico del paziente', cost_naf_ad:'Prescrivi Dentan 0,2 % 1000 ml: solo su ricetta, coperto dal tetto di spesa. Il flacone da 500 ml e lo 0,05 % sono da banco e non coperti.', cost_pack:'Coperto dal tetto di spesa solo nelle confezioni con obbligo di ricetta – verifica la confezione su FASS.', mix_h:'Più anestetici – dose combinata', mix_help:'Trascina una carpula sulla siringa (o toccala). Dopo l\'iniezione la carpula usata cade nel riquadro e la sua dose si somma. Tocca una carpula nel riquadro per toglierla. Ogni farmaco conta come quota della propria dose massima.', mix_sy:'Trascina qui una carpula ↑', mix_drop:'Qui finiscono le carpule usate', mix_clear:'Svuota il riquadro', mix_needw:'Scegli peso (ed età) sopra per calcolare.', mix_now:'Senza peso: si usa la dose massima assoluta dell\'adulto.', mix_tot:'Totale {0} % della dose massima', mix_over:'La dose massima è superata!', mix_rm:'Rimuovi', mix_left:'Rimanente fino alla dose massima: ', mix_or:' oppure ', mix_full:'Dose massima raggiunta – nessun\'altra carpula.', mix_adr:'Adrenalina totale: {0} microgrammi', mix_arti:'Septocaine (articaina) non si somministra sotto i 4 anni o sotto i 20 kg – rimuovila.', mix_of:'del max', l_age:'Età del bambino:', pick_age:'Scegli l\'età...', pick_w:'Scegli il peso...', mon:'mesi', yr:'anni', yr_up:'anni e oltre', l_calc:'Dose calcolata:',
+ pick_reason:'Scegli un motivo...', pick_drug:'Scegli un farmaco...', pick_form:'Scegli una formulazione...',
+ dal_h:'Tabella posologica di Dalacin (clindamicina)', dal_w:'Peso kg', dal_a:'Età anni', dal_d:'Dose giornaliera', dal_p:'Numero di confezioni per 10 giorni',
+ dal_txt:'Popolazione pediatrica: 15 mg/kg (=1 ml/kg) al giorno suddivisi in 3 dosi. La dose massima è 20 mg/kg/die, e a questa dose va somministrata 4 volte al giorno. L\'assorbimento non è influenzato dal cibo.',
+ fx_h:'Spiegazione delle formule di dosaggio', preg_r:'Gravidanza – non usare:', preg_y:'Gravidanza – usare con cautela:', kd_sum:'Dalacin (clindamicina): tabella posologica e spiegazione',
+ fx_p1:'Le formule per calcolare le dosi di antibiotico si basano sul peso del bambino e sulla concentrazione del farmaco. Si calcolano così:',
+ fx_ml:'Dose in ml (per le formulazioni liquide):', fx_ml2:'(Peso del bambino (kg) × Dose raccomandata (mg/kg)) ÷ Concentrazione del farmaco (mg/ml)',
+ fx_p2:'Esempi specifici per antibiotico:', fx_pcv:'25 mg/kg × peso del bambino', fx_metro:'Metronidazolo:', fx_metro2:'7,5 mg/kg × peso del bambino',
+ fx_klinda:'Clindamicina:', fx_klinda2:'5 mg/kg 3 volte/die, 5-7 giorni', fx_round:'La dose calcolata in ml è arrotondata a due decimali.',
+ fx_obs:'Nota: per Dalacin (clindamicina) si usa una tabella posologica specifica basata su peso ed età del bambino.',
+ d_h:'Spiegazione della discrepanza nel dosaggio della clindamicina (Dalacin)',
+ d_p1:'C\'è una differenza evidente tra la raccomandazione posologica generale e la tabella per la clindamicina (Dalacin). Ecco un\'analisi di questa discrepanza:',
+ d_p2:'La raccomandazione generale è 15 mg/kg/die suddivisi in 3 dosi, cioè 5 mg/kg 3 volte al giorno. Per un bambino di 20 kg questo significherebbe in teoria: 20 kg × 5 mg/kg = 100 mg per dose, cioè 6,67 ml alla concentrazione di 15 mg/ml. La tabella invece indica 5 ml × 3 per i bambini tra 15 e 20 kg.',
+ d_p3:'Questa differenza può dipendere da diversi fattori:',
+ d_l1:'Margine di sicurezza: la tabella può dare una dose leggermente inferiore per lasciare spazio a un aggiustamento se necessario.',
+ d_l2:'Dosaggio pratico: 5 ml possono essere più facili da misurare e somministrare di 6,67 ml.',
+ d_l3:'Aggiustamento per età: la tabella considera sia il peso sia l\'età, il che può portare a piccoli aggiustamenti della dose.',
+ d_l4:'Dose massima: la tabella può essere costruita in modo che la dose non superi mai il massimo di 20 mg/kg/die, anche per i bambini al limite superiore della fascia di peso.',
+ d_p4:'Nota che la tabella fornisce una dose standardizzata, più facile da seguire nella pratica, mentre la raccomandazione generale fornisce un calcolo più preciso basato sul peso reale del bambino.',
+ d_p5:'Per un uso sicuro, medici e caregiver devono sempre seguire le linee guida ufficiali e usare il giudizio clinico per adattare la dose alle esigenze e circostanze del singolo paziente.',
+ book_cap:'Fonte: Tandvårdens läkemedel 2024–2025, pagina {0} – clicca per ingrandire', book_idle:'',
+ pr_tab:['compressa','compresse'], pr_cap:['capsula','capsule'], pr_odt:['compressa','compresse'], pr_low:'dose troppo bassa per una compressa – scegli una formulazione liquida', pr_dev:'differisce del {0} %', pr_sach:ml=>`${ml} ml di 1 bustina sciolta in 5 ml d'acqua (eliminare il resto)`, pr_many:'Le bustine non sono adatte a questa dose – scegli una sospensione o le compresse.', pr_sachw:n=>`${n} ${n>1?'bustine':'bustina'}`, ai_h:'Fai una domanda', ai_send:'Invia', ai_ph:'Es. ascesso, 16 kg, 4 anni, allergia alla penicillina',
+ ai_hello:'Scrivi condizione o farmaco, peso ed età, es. "abscess 16 kg 4 years penicillin allergy" o "ibuprofen 12 kg 2 years" (parole chiave in inglese o svedese). La risposta è calcolata qui nella pagina con le stesse regole del calcolatore – nessun servizio di IA, nessun token.',
+ ai_none:'Non ho trovato nessuna condizione o farmaco nella domanda. Prova ad es. (in inglese): abscess, pericoronitis, prophylaxis, pain, anaesthesia, sedation, anaphylaxis, candida, herpes, shingles – o il nome di un farmaco (penicillin, clindamycin, paracetamol, ibuprofen, articaine …).',
+ ai_need:'Indica peso (kg) e/o età (anni) per ottenere una dose.', ai_watch:'Attenzione a:', ai_allergy:'Allergia alla penicillina: penicillina/amoxicillina escluse.', ai_used:'Uso',
+ src:'Fonte: Tandvårdens läkemedel 2024–2025 (prontuario odontoiatrico svedese). Solo strumento di supporto: verifica sempre su FASS/ePed e nelle linee guida regionali.',
+ out_block:'Non appropriato – vedi avvertenza', out_w:'Inserisci il peso', out_a:'Inserisci l\'età', out_pickform:'scegli una formulazione',
+ out_la:(mg,ml,c)=>`Max ${mg} mg = ${ml} ml ≈ ${c} carpule`, unit:{tab:['compressa','compresse'],odt:['compressa','compresse'],cap:['capsula','capsule'],sach:['bustina','bustine']}, of:'da', ai_morf:'La morfina non si somministra ai bambini in odontoiatria. Dolore intenso nonostante paracetamolo + ibuprofene – contatta un medico.', ai_adult:'Adulto', carp:(c,v)=>`${c} mg/ml, carpula ${v} ml`, wt:'kg', yrs:'anni',
+}
+};
 
 // Anledningar: [nyckel, sv, en, meddelande sv, meddelande en, läkemedel]
 // Menyns områden: [id, sv, en, [[grupp sv, grupp en, [anledningar]], ...]]
@@ -982,11 +1032,226 @@ function drugsFor(r,ad){if(!r)return [];let l=r[5].slice();
 
 // ===================== Gränssnitt / UI =====================
 let pt='barn';
+const ITM={"tablets of":"compresse da","tablet of":"compressa da","and 20 kg":"e 20 kg","1–2 times daily":"1–2 volte al giorno","4 times/day for 4-6 weeks":"4 volte/die per 4-6 settimane","once daily, 7-14 days":"1 volta al giorno, 7-14 giorni","3 times daily":"3 volte al giorno","5 mg (10 tabl of 0.5 mg)":"5 mg (10 compresse da 0,5 mg)","10-15 mg at least 1 hour before":"10-15 mg almeno 1 ora prima","0.2 mg/kg (65 and older 0.1 mg/kg)":"0,2 mg/kg (65 anni e oltre 0,1 mg/kg)","1 effervescent tablet 1 g dissolved in about 10 ml water (10 %)":"1 compressa effervescente da 1 g sciolta in circa 10 ml d'acqua (10 %)","Dissolve 1 effervescent tablet in about 10 ml of water. If bleeding: bite on a gauze soaked in the solution until the bleeding stops, at least 30 minutes. Do not swallow the solution":"Sciogliere 1 compressa effervescente in circa 10 ml d'acqua. In caso di sanguinamento: mordere una garza imbevuta della soluzione finché il sanguinamento si arresta, almeno 30 minuti. Non deglutire la soluzione","10 litres/minute by mask or 5 litres/minute by nasal cannula":"10 litri/minuto con maschera o 5 litri/minuto con cannula nasale","3 mg = 6 tablets of 0.5 mg dissolved in water":"3 mg = 6 compresse da 0,5 mg sciolte in acqua","5 mg = 10 tablets of 0.5 mg dissolved in water":"5 mg = 10 compresse da 0,5 mg sciolte in acqua","2 cm of toothpaste with 1450 ppm fluoride":"2 cm di dentifricio con 1450 ppm di fluoro","an amount of toothpaste with 1000 ppm fluoride the size of the child’s little fingernail":"una quantità di dentifricio con 1000 ppm di fluoro grande come l'unghia del mignolo del bambino","a thin smear of toothpaste with 1000 ppm fluoride":"un velo sottile di dentifricio con 1000 ppm di fluoro","Brush the teeth twice daily for 2 minutes (after breakfast and in the evening) with 2 cm of toothpaste, instead of ordinary toothpaste. Spit out, do not rinse with water. Avoid food and drink for 2 hours after brushing":"Spazzolare i denti due volte al giorno per 2 minuti (dopo colazione e la sera) con 2 cm di dentifricio, al posto del dentifricio normale. Sputare, non sciacquare con acqua. Evitare cibo e bevande per 2 ore dopo lo spazzolamento","2 cm of Zendium toothpaste with 1450 ppm fluoride (no sodium lauryl sulfate)":"2 cm di dentifricio Zendium con 1450 ppm di fluoro (senza sodio laurilsolfato)","an amount of Zendium Kids toothpaste with 1000 ppm fluoride (no sodium lauryl sulfate) the size of the child’s little fingernail":"una quantità di dentifricio Zendium Kids con 1000 ppm di fluoro (senza sodio laurilsolfato) grande come l'unghia del mignolo del bambino","a thin smear of Zendium Kids toothpaste with 1000 ppm fluoride (no sodium lauryl sulfate)":"un velo sottile di dentifricio Zendium Kids con 1000 ppm di fluoro (senza sodio laurilsolfato)","10 ml mouth rinse 0.1 %":"10 ml di collutorio 0,1 %","10 ml oral solution 0.2 %":"10 ml di soluzione orale 0,2 %","about 2 cm of oral gel 1 %":"circa 2 cm di gel orale 1 %","thin layer of oral paste 0.1 %":"strato sottile di pasta orale 0,1 %","1-4 ml (100,000 IU/ml), rinse and swallow":"1-4 ml (100.000 UI/ml), sciacquare e deglutire","65 and older":"65 anni e oltre","3–4 tablets of 3 g (9–12 g)":"3–4 compresse da 3 g (9–12 g)","at most 4 g oral paste per use and 8 g per day":"al massimo 4 g di pasta orale per applicazione e 8 g al giorno","As needed: apply a pea-sized amount (0.1 g) to the ulcers. At most 4 g per use and 8 g per day":"Al bisogno: applicare una quantità grande come un pisello (0,1 g) sulle ulcere. Al massimo 4 g per applicazione e 8 g al giorno","time":"volta","times":"volte",
+
+"Prescription drugs":"Farmaci su ricetta","Antibiotics":"Antibiotici","Pain relief":"Analgesia","Antifungals":"Antimicotici","Antivirals":"Antivirali","Emergencies":"Emergenze","Bleeding risk":"Rischio emorragico","Local anaesthesia":"Anestesia locale",
+"Oral care – toothpaste, mouth rinse and gel":"Igiene orale – dentifricio, collutorio e gel","Caries prevention (fluoride)":"Prevenzione della carie (fluoro)","Plaque and gingivitis":"Placca e gengivite","Aphthae and mouth ulcers":"Afte e ulcere orali","Sedation":"Sedazione","Jaw function (TMD)":"Funzione mandibolare (DTM)","Fistula":"Fistola",
+"A fistula is not an indication for antibiotic treatment.":"Una fistola non è un'indicazione alla terapia antibiotica.","Abscess":"Ascesso","Sinus communication after extraction":"Comunicazione oro-antrale dopo estrazione",
+"Healthy sinus: close the communication and give a single antibiotic dose at closure (the book; VGR regional guideline 2025; Public Dental Service Region Uppsala 2026). The national guideline 2026 however states there is no evidence for prophylaxis with immediate closure. A small communication without signs of infection may heal spontaneously. Chronic maxillary sinusitis: treat the sinus infection before closure, together with an oral surgeon/ENT – antibiotics have no effect in chronic rhinosinusitis (national ENT programme 2025).":"Seno sano: chiudere la comunicazione e somministrare una dose singola di antibiotico alla chiusura (il libro; linea guida regionale VGR 2025; Folktandvården Region Uppsala 2026). La linea guida nazionale 2026 afferma però che non ci sono evidenze per la profilassi con chiusura immediata. Una piccola comunicazione senza segni di infezione può guarire spontaneamente. Sinusite mascellare cronica: trattare l'infezione del seno prima della chiusura, insieme a un chirurgo orale/otorinolaringoiatra – gli antibiotici non hanno effetto nella rinosinusite cronica (programma nazionale ORL 2025).",
+"Replantation of an avulsed tooth":"Reimpianto di un dente avulso","Necrotising gingivitis":"Gengivite necrotizzante","Mechanical cleaning. Metronidazole if the general condition is affected.":"Detersione meccanica. Metronidazolo se le condizioni generali sono compromesse.","Alveolitis (dry socket)":"Alveolite (alveolo secco)",
+"Irrigate the socket with saline under local anaesthesia and suction clean. Pain relief according to the analgesic ladder. A dressing with a topical anaesthetic may be considered. Dressings with antibiotics must not be used (risk of resistance). Systemic antibiotics only with signs of postoperative infection with affected general condition or spreading.":"Irrigare l'alveolo con soluzione fisiologica in anestesia locale e aspirare. Analgesia secondo la scala analgesica. Si può considerare una medicazione con anestetico topico. Non usare medicazioni con antibiotici (rischio di resistenze). Antibiotici sistemici solo con segni di infezione postoperatoria con condizioni generali compromesse o diffusione.",
+"Antibiotic prophylaxis before a procedure":"Profilassi antibiotica prima di un intervento",
+"Not recommended routinely (national guideline approved 2026-08-13). Recommended for: defective granulocyte function, neutropenia < 1.0 × 10⁹/L, antiresorptive treatment for cancer (bone-damaging procedures), irradiated jaw bone > 30 Gy, total risk weighting ≥ 4; may be considered at risk weighting 3 (e.g. organ/bone-marrow transplant, immunosuppression, severe rheumatic disease). Endocarditis: only after assessment by the patient’s cardiologist at high risk (e.g. severe congenital heart disease, aortic valve prosthesis/TAVI). Not for implants, wisdom tooth surgery, joint prostheses, pacemakers etc. Single dose 60 minutes before the procedure.":"Non raccomandata di routine (linea guida nazionale approvata il 2026-08-13). Raccomandata in caso di: funzione granulocitaria difettosa, neutropenia < 1,0 × 10⁹/L, terapia antiriassorbitiva per tumore (interventi lesivi per l'osso), osso mascellare irradiato > 30 Gy, punteggio di rischio totale ≥ 4; da considerare con punteggio di rischio 3 (es. trapianto d'organo/midollo, immunosoppressione, grave malattia reumatica). Endocardite: solo dopo valutazione del cardiologo del paziente in caso di rischio elevato (es. grave cardiopatia congenita, protesi valvolare aortica/TAVI). Non per impianti, chirurgia del dente del giudizio, protesi articolari, pacemaker ecc. Dose singola 60 minuti prima dell'intervento.",
+"Pain":"Dolore","Paracetamol first. Ibuprofen if there is inflammation; they can be combined.":"Prima il paracetamolo. Ibuprofene se c'è infiammazione; si possono combinare.",
+"Local anaesthesia – maximum dose":"Anestesia locale – dose massima","Maximum dose. Doses of several anaesthetics add up.":"Dose massima. Le dosi di più anestetici si sommano.","Sedation (midazolam)":"Sedazione (midazolam)",
+"No grapefruit or grapefruit juice for 72 hours before: grapefruit inhibits the breakdown of midazolam (CYP3A4), which can give deeper and longer sedation with a risk of breathing problems.":"Niente pompelmo o succo di pompelmo nelle 72 ore precedenti: il pompelmo inibisce il metabolismo del midazolam (CYP3A4), con sedazione più profonda e prolungata e rischio di problemi respiratori.",
+"Jaw joint pain (TMD)":"Dolore all'articolazione temporo-mandibolare (DTM)","Anaphylaxis – breathing or circulation affected":"Anafilassi – respiro o circolo compromessi",
+"Stop treatment and do not leave the patient alone.\n1. Call 112. Lay the patient down with the legs raised (do not lower the head with breathing difficulty). Do not sit the patient up quickly – risk of life-threatening drop in blood pressure.\n2. Adrenaline i.m. into the outer thigh. Repeat after 5–10 minutes if there is no effect.\n3. Oxygen if saturation is below 95 %.\n4. While waiting for the ambulance, if the patient can swallow safely: antihistamine and betamethasone by mouth (effect only after 30–60 minutes and 2–3 hours). With breathlessness, vomiting or reduced consciousness – give nothing by mouth.\nThe patient must always be observed in hospital after anaphylaxis, even if the symptoms have resolved.":"Interrompere il trattamento e non lasciare solo il paziente.\n1. Chiamare il 112. Far sdraiare il paziente con le gambe sollevate (non abbassare la testa se respira con difficoltà). Non farlo sedere rapidamente – rischio di caduta pressoria letale.\n2. Adrenalina i.m. nella faccia esterna della coscia. Ripetere dopo 5–10 minuti se non c'è effetto.\n3. Ossigeno se la saturazione è sotto il 95 %.\n4. In attesa dell'ambulanza, se il paziente può deglutire in sicurezza: antistaminico e betametasone per bocca (effetto solo dopo 30–60 minuti e 2–3 ore). Con dispnea, vomito o coscienza ridotta – nulla per bocca.\nDopo un'anafilassi il paziente deve sempre essere osservato in ospedale, anche se i sintomi sono scomparsi.",
+"Moderate allergic reaction – breathing and circulation not affected":"Reazione allergica moderata – respiro e circolo non compromessi",
+"For example urticaria alone, itching, swollen lips, tingling in the mouth or runny nose/eyes.\n1. Stop treatment and do not leave the patient alone.\n2. Give an antihistamine (desloratadine). No adrenaline and no corticosteroid needed.\n3. Observe the patient and re-assess after 1 hour.\nDeterioration – hoarseness, swollen tongue or throat, breathlessness, wheezing, dizziness, pallor or a drop in blood pressure – is anaphylaxis: call 112 and give adrenaline at once.":"Ad esempio solo orticaria, prurito, labbra gonfie, formicolio in bocca o rinorrea/lacrimazione.\n1. Interrompere il trattamento e non lasciare solo il paziente.\n2. Somministrare un antistaminico (desloratadina). Non servono adrenalina né corticosteroide.\n3. Osservare il paziente e rivalutare dopo 1 ora.\nUn peggioramento – raucedine, lingua o gola gonfie, dispnea, sibili, vertigini, pallore o calo pressorio – è anafilassi: chiamare il 112 e somministrare subito l'adrenalina.",
+"Procedures with increased bleeding risk":"Interventi con rischio emorragico aumentato","Hypoglycaemia (low blood sugar) in diabetes":"Ipoglicemia (glicemia bassa) nel diabete",
+"Awake patient who can swallow:\n1. Stop treatment. Give glucose with a little water (dose below).\n2. Wait 15 minutes. If symptoms persist, give the same dose again.\n3. When the patient feels better: give something to eat (e.g. a sandwich). The patient should not drive straight away.\nUnconscious or unable to swallow: give nothing by mouth. Call 112 and place the patient in the recovery position.\nNot sure it is hypoglycaemia? Glucose does no harm – give it.":"Paziente sveglio che può deglutire:\n1. Interrompere il trattamento. Dare glucosio con un po' d'acqua (dose sotto).\n2. Attendere 15 minuti. Se i sintomi persistono, ripetere la stessa dose.\n3. Quando il paziente sta meglio: dargli qualcosa da mangiare (es. un panino). Non deve mettersi subito alla guida.\nIncosciente o incapace di deglutire: nulla per bocca. Chiamare il 112 e mettere il paziente in posizione laterale di sicurezza.\nNon sei sicuro che sia ipoglicemia? Il glucosio non fa danni – dallo.",
+"Aphthous ulcers and sore oral mucosa":"Afte e mucosa orale dolente","Treatment relieves symptoms and shortens healing. Recommend a toothpaste without sodium lauryl sulfate (e.g. Zendium). Chlorhexidine rinse may have some effect.":"Il trattamento allevia i sintomi e accorcia la guarigione. Consigliare un dentifricio senza sodio laurilsolfato (es. Zendium). Il collutorio alla clorexidina può avere qualche effetto.",
+"Fluoride toothpaste and fluoride rinse (over the counter)":"Dentifricio e collutorio al fluoro (da banco)","Fluoride toothpaste twice daily is basic prevention. Fluoride rinse as an add-on with raised caries risk.":"Il dentifricio al fluoro due volte al giorno è la prevenzione di base. Collutorio al fluoro in aggiunta con rischio di carie aumentato.",
+"High-fluoride on prescription (5000 ppm, from 16 years)":"Alto contenuto di fluoro su ricetta (5000 ppm, dai 16 anni)","With raised caries risk or high caries activity when other fluoride products have not been enough. Over the counter, but on prescription it is covered by the high-cost protection.":"Con rischio di carie aumentato o alta attività cariosa quando altri prodotti al fluoro non sono bastati. Da banco, ma su ricetta è coperto dal tetto di spesa.",
+"Chlorhexidine (Hexident, Corsodyl)":"Clorexidina (Hexident, Corsodyl)","Short-term plaque control when ordinary oral hygiene is not enough or cannot be carried out. Toothpaste with sodium lauryl sulfate reduces the effect. May stain teeth and tongue.":"Controllo della placca a breve termine quando l'igiene orale abituale non basta o non è possibile. Il dentifricio con sodio laurilsolfato ne riduce l'effetto. Può macchiare denti e lingua.",
+"Fungal infection (candida)":"Infezione micotica (candida)","Nystatin (local) first in otherwise healthy patients. Fluconazole (systemic) with severely reduced immune defence or if local treatment does not help. Treat the cause (denture hygiene, dry mouth).":"Prima nistatina (locale) nei pazienti altrimenti sani. Fluconazolo (sistemico) con difese immunitarie gravemente ridotte o se il trattamento locale non aiuta. Trattare la causa (igiene della protesi, bocca secca).",
+"Herpes / herpetic gingivostomatitis":"Herpes / gengivostomatite erpetica","Antivirals only in severe infection. Pain relief (paracetamol or a COX inhibitor) and make sure the patient drinks enough to avoid dehydration. Contact a doctor with obvious feeding difficulties or a markedly affected general condition.":"Antivirali solo nelle infezioni gravi. Analgesia (paracetamolo o un inibitore COX) e assicurarsi che il paziente beva a sufficienza per evitare la disidratazione. Contattare un medico in caso di evidenti difficoltà ad alimentarsi o condizioni generali molto compromesse.",
+"Herpes zoster (shingles)":"Herpes zoster (fuoco di Sant'Antonio)","Start within 72 hours. Facial zoster: refer to a doctor.":"Iniziare entro 72 ore. Zoster facciale: inviare a un medico.",
+"Fluoride toothpaste (basic prevention)":"Dentifricio al fluoro (prevenzione di base)","twice daily: over 6 years 2 cm 1450 ppm, 2–6 years little-fingernail amount 1000 ppm, 0–2 years thin smear 1000 ppm":"due volte al giorno: sopra i 6 anni 2 cm 1450 ppm, 2–6 anni quantità pari all'unghia del mignolo 1000 ppm, 0–2 anni velo sottile 1000 ppm",
+"Duraphat toothpaste 5 mg/g (5000 ppm F)":"Dentifricio Duraphat 5 mg/g (5000 ppm F)","2 cm twice daily instead of ordinary toothpaste – from 16 years":"2 cm due volte al giorno al posto del dentifricio normale – dai 16 anni",
+"Dentan mouth rinse (sodium fluoride 0.2 % / 0.05 %)":"Collutorio Dentan (fluoruro di sodio 0,2 % / 0,05 %)","10 ml for 1 minute 1–2 times daily: over 12 years 0.2 %, 6–12 years 0.05 %":"10 ml per 1 minuto 1–2 volte al giorno: sopra i 12 anni 0,2 %, 6–12 anni 0,05 %",
+"Fluoride tablets (lozenges, e.g. Fludent)":"Compresse di fluoro (da sciogliere in bocca, es. Fludent)","daily dose: 3–6 years 0.5 mg, 7–12 years 0.75 mg, over 12 years 1.5 mg":"dose giornaliera: 3–6 anni 0,5 mg, 7–12 anni 0,75 mg, sopra i 12 anni 1,5 mg",
+"Zendium toothpaste (no sodium lauryl sulfate)":"Dentifricio Zendium (senza sodio laurilsolfato)","instead of ordinary toothpaste, twice daily":"al posto del dentifricio normale, due volte al giorno",
+"Lidocaine oral paste 5 % (APL)":"Pasta orale di lidocaina 5 % (APL)","as needed on the ulcers; children over 3 years max 0.06 g/kg/day, adults max 4 g per use and 8 g/day":"al bisogno sulle ulcere; bambini sopra i 3 anni max 0,06 g/kg/die, adulti max 4 g per applicazione e 8 g/die",
+"Chlorhexidine oral gel 1 % (Corsodyl)":"Gel orale di clorexidina 1 % (Corsodyl)","about 2 cm of gel 1–2 times daily as toothpaste":"circa 2 cm di gel 1–2 volte al giorno come dentifricio",
+"Hexident mouth rinse 1 mg/ml (chlorhexidine 0.1 %)":"Collutorio Hexident 1 mg/ml (clorexidina 0,1 %)","10 ml for at least 1 minute twice daily, spat out":"10 ml per almeno 1 minuto due volte al giorno, da sputare",
+"Corsodyl oral solution 2 mg/ml (chlorhexidine 0.2 %)":"Soluzione orale Corsodyl 2 mg/ml (clorexidina 0,2 %)","10 ml for 1 minute twice daily, spat out – from 12 years":"10 ml per 1 minuto due volte al giorno, da sputare – dai 12 anni",
+"Triamcinolone oral paste 0.1 % (APL) – difficult cases":"Pasta orale di triamcinolone 0,1 % (APL) – casi difficili","2–3 times daily for a couple of weeks, then slow tapering":"2–3 volte al giorno per un paio di settimane, poi riduzione lenta",
+"Clindamycin (Dalacin) – penicillin allergy":"Clindamicina (Dalacin) – allergia alla penicillina","Metronidazole (Flagyl) – add-on":"Metronidazolo (Flagyl) – in aggiunta","Amoxicillin – single dose":"Amoxicillina – dose singola","Clindamycin (Dalacin) – single dose, penicillin allergy":"Clindamicina (Dalacin) – dose singola, allergia alla penicillina",
+"Paracetamol (Alvedon)":"Paracetamolo (Alvedon)","Paracetamol – higher dose, max 2 days":"Paracetamolo – dose più alta, max 2 giorni","Ibuprofen (Ipren)":"Ibuprofene (Ipren)","Naproxen – jaw joint":"Naprossene – articolazione temporo-mandibolare","Naproxen":"Naprossene",
+"Lidocaine (Xylocain Dental Adrenalin)":"Lidocaina (Xylocain Dental Adrenalin)","Articaine 40 mg/ml + adrenaline 5 µg/ml (Septocaine)":"Articaina 40 mg/ml + adrenalina 5 µg/ml (Septocaine)","Articaine 40 mg/ml + adrenaline 10 µg/ml (Septocaine forte)":"Articaina 40 mg/ml + adrenalina 10 µg/ml (Septocaine forte)","Prilocaine (Citanest Octapressin)":"Prilocaina (Citanest Octapressin)",
+"Midazolam oral solution":"Midazolam soluzione orale","Midazolam rectal":"Midazolam rettale","Adrenaline (EpiPen/Jext)":"Adrenalina (EpiPen/Jext)","Desloratadine":"Desloratadina","Betamethasone (Betapred)":"Betametasone (Betapred)",
+"Tranexamic acid 1 g effervescent tablet – local":"Acido tranexamico 1 g compressa effervescente – uso locale","1 tablet dissolved in about 10 ml water (10 %) on gauze":"1 compressa sciolta in circa 10 ml d'acqua (10 %) su garza",
+"Glucose (tablets of 3 g)":"Glucosio (compresse da 3 g)","1 tablet per 10 kg body weight (0.3 g/kg)":"1 compressa ogni 10 kg di peso corporeo (0,3 g/kg)","Oxygen":"Ossigeno","10 L/min by mask or 5 L/min by nasal cannula if saturation < 95 %":"10 L/min con maschera o 5 L/min con cannula nasale se saturazione < 95 %",
+"Nystatin":"Nistatina","Fluconazole":"Fluconazolo","Aciclovir":"Aciclovir","Valaciclovir (from 12 years)":"Valaciclovir (dai 12 anni)","Morphine (adults only)":"Morfina (solo adulti)",
+"Methotrexate, (probenecid).":"Metotrexato, (probenecid).","Avoid combination with disulfiram (Antabus), phenobarbital, lithium, ciclosporin and warfarin (Waran). Avoid alcohol (disulfiram-like effect).":"Evitare l'associazione con disulfiram (Antabus), fenobarbital, litio, ciclosporina e warfarin (Waran). Evitare l'alcol (effetto antabuse).",
+"Avoid combination with neuromuscular blockers (muscle relaxants).":"Evitare l'associazione con bloccanti neuromuscolari (miorilassanti).","None relevant for a single dose.":"Nessuna rilevante per una dose singola.",
+"Probenecid may require dose adjustment. The effect of warfarin may increase with about 2 g paracetamol/day or more for at least 3 days.":"Il probenecid può richiedere un aggiustamento della dose. L'effetto del warfarin può aumentare con circa 2 g di paracetamolo/die o più per almeno 3 giorni.",
+"Avoid combination with anticoagulants (warfarin, apixaban, edoxaban, dabigatran, rivaroxaban), other COX inhibitors, ASA, ticagrelor, clopidogrel and prasugrel. SSRIs may increase bleeding risk. Beta blockers, ciclosporin, ACE inhibitors, loop diuretics and thiazides may need dose adjustment.":"Evitare l'associazione con anticoagulanti (warfarin, apixaban, edoxaban, dabigatran, rivaroxaban), altri inibitori COX, ASA, ticagrelor, clopidogrel e prasugrel. Gli SSRI possono aumentare il rischio emorragico. Betabloccanti, ciclosporina, ACE-inibitori, diuretici dell'ansa e tiazidici possono richiedere un aggiustamento della dose.",
+"Dose adjustment may be needed with non-selective beta blockers, tricyclic antidepressants, inhalation anaesthetics and non-selective MAO inhibitors.":"Può essere necessario un aggiustamento della dose con betabloccanti non selettivi, antidepressivi triciclici, anestetici inalatori e IMAO non selettivi.","None known.":"Nessuna nota.",
+"CYP3A4 inhibitors give a stronger/longer effect – avoid or adjust the dose: diltiazem, verapamil, erythromycin, clarithromycin, ketoconazole, fluconazole, itraconazole, some HIV drugs. Grapefruit juice: wait 72 hours. CYP3A4 inducers may remove the effect: rifampicin, carbamazepine, phenytoin, efavirenz. Other sedatives, opioids and alcohol: more sedation and respiratory depression. (Book + VGR guideline)":"Gli inibitori del CYP3A4 danno un effetto più forte/prolungato – evitare o aggiustare la dose: diltiazem, verapamil, eritromicina, claritromicina, ketoconazolo, fluconazolo, itraconazolo, alcuni farmaci anti-HIV. Succo di pompelmo: attendere 72 ore. Gli induttori del CYP3A4 possono annullare l'effetto: rifampicina, carbamazepina, fenitoina, efavirenz. Altri sedativi, oppioidi e alcol: maggiore sedazione e depressione respiratoria. (Libro + linea guida VGR)",
+"Opioids, alcohol.":"Oppioidi, alcol.","Avoid combination with barbiturates. Alcohol increases the risk of respiratory depression. Sedatives (e.g. midazolam, oxazepam) add to respiratory depression.":"Evitare l'associazione con barbiturici. L'alcol aumenta il rischio di depressione respiratoria. I sedativi (es. midazolam, oxazepam) si sommano nella depressione respiratoria.",
+"Many important interactions – always check in Janusmed. Avoid combination with warfarin and midazolam. Dose adjustment needed for several combinations.":"Molte interazioni importanti – verificare sempre su Janusmed. Evitare l'associazione con warfarin e midazolam. Aggiustamento della dose necessario per diverse associazioni.",
+"Theophylline.":"Teofillina.","Nephrotoxic drugs with caution, especially in reduced kidney function.":"Farmaci nefrotossici con cautela, soprattutto con funzione renale ridotta.","None given in the book.":"Nessuna indicata nel libro.","Probably none with local use.":"Probabilmente nessuna con uso locale.",
+"Toothpaste with sodium lauryl sulfate reduces the effect – wait at least 30 minutes.":"Il dentifricio con sodio laurilsolfato riduce l'effetto – attendere almeno 30 minuti.","Toxic effects add up with injected local anaesthetic.":"Gli effetti tossici si sommano a quelli dell'anestetico locale iniettato.",
+"twice daily, up to 2 weeks":"due volte al giorno, fino a 2 settimane","1–2 times daily, spat out":"1–2 volte al giorno, da sputare","spread over the day":"distribuito nella giornata","as needed":"al bisogno",
+"2–3 times daily for a couple of weeks, then tapering":"2–3 volte al giorno per un paio di settimane, poi a scalare","single dose 1 hour before the procedure":"dose singola 1 ora prima dell'intervento","single dose at closure":"dose singola alla chiusura",
+"every 4-6 hours, max 4 times/day":"ogni 4-6 ore, max 4 volte/die","1-4 times/day, max 4 g/day (elderly 3 g)":"1-4 volte/die, max 4 g/die (anziani 3 g)","4 times/day, max 2 days":"4 volte/die, max 2 giorni","2 times/day, often for 2 weeks (sometimes 3-4)":"2 volte/die, spesso per 2 settimane (a volte 3-4)",
+"single oral dose, effect after 20-30 min":"dose orale singola, effetto dopo 20-30 min","may be repeated 1-3 times/day":"ripetibile 1-3 volte/die","at least 1 hour before treatment":"almeno 1 ora prima del trattamento","max 30 mg/kg/day":"max 30 mg/kg/die",
+"single oral dose, effect after 15-25 min":"dose orale singola, effetto dopo 15-25 min","single rectal dose, effect after 7-15 min":"dose rettale singola, effetto dopo 7-15 min","locally on gauze against the wound until the bleeding stops":"localmente su garza contro la ferita finché il sanguinamento si arresta",
+"with a little water, repeat after 15 min if symptoms persist":"con un po' d'acqua, ripetere dopo 15 min se i sintomi persistono","i.m. in the thigh, may be repeated after 5-10 min":"i.m. nella coscia, ripetibile dopo 5-10 min",
+"if saturation is below 95 %. In COPD: aim for 88–92 % (risk of CO₂ retention)":"se la saturazione è sotto il 95 %. Nella BPCO: obiettivo 88–92 % (rischio di ritenzione di CO₂)",
+"High-fluoride toothpaste must not be used by children and adolescents under 16 – use ordinary fluoride toothpaste.":"Il dentifricio ad alto contenuto di fluoro non deve essere usato da bambini e adolescenti sotto i 16 anni – usare un normale dentifricio al fluoro.",
+"Only with raised caries risk or high caries activity. Pregnancy/breastfeeding: only after careful risk–benefit assessment. Over the counter, but can be prescribed and is then covered by the high-cost protection.":"Solo con rischio di carie aumentato o alta attività cariosa. Gravidanza/allattamento: solo dopo attenta valutazione rischio–beneficio. Da banco, ma può essere prescritto ed è allora coperto dal tetto di spesa.",
+"Fluoride tablets only from 3 years.":"Compresse di fluoro solo dai 3 anni.","Before 7 years: first check the fluoride content of the drinking water (risk of enamel fluorosis).":"Prima dei 7 anni: verificare prima il contenuto di fluoro dell'acqua potabile (rischio di fluorosi dello smalto).",
+"Fluoride tablets add little to daily brushing with fluoride toothpaste.":"Le compresse di fluoro aggiungono poco allo spazzolamento quotidiano con dentifricio al fluoro.","Fluoride rinse only from 6 years.":"Collutorio al fluoro solo dai 6 anni.","Younger school children should be helped to spit out the rinse.":"I bambini in età scolare più piccoli vanno aiutati a sputare il collutorio.",
+"Lidocaine oral paste must not be given to children under 3 years.":"La pasta orale di lidocaina non deve essere data ai bambini sotto i 3 anni.","Toxic effects add up with injected local anaesthetic on the same day.":"Gli effetti tossici si sommano a quelli dell'anestetico locale iniettato nello stesso giorno.",
+"Children: first choice is Hexident 0.1 %.":"Bambini: prima scelta Hexident 0,1 %.","The child must be able to rinse and spit out.":"Il bambino deve saper sciacquare e sputare.","Requires oral medicine experience. Not with concurrent infection (bacterial, viral, fungal).":"Richiede esperienza in medicina orale. Non in presenza di infezione concomitante (batterica, virale, micotica).",
+"Under 3 months: contact a doctor.":"Sotto i 3 mesi: contattare un medico.","Under 5 kg: contact a doctor.":"Sotto i 5 kg: contattare un medico.","The higher dose applies only from 2 years.":"La dose più alta vale solo dai 2 anni.","Ibuprofen only from 3 months.":"Ibuprofene solo dai 3 mesi.","3-5 months: max 30 mg/kg/day.":"3-5 mesi: max 30 mg/kg/die.",
+"Max 400 mg per dose.":"Max 400 mg per dose.","Naproxen only over 5 years.":"Naprossene solo sopra i 5 anni.","Articaine not under 4 years.":"Articaina non sotto i 4 anni.","Articaine not under 20 kg.":"Articaina non sotto i 20 kg.",
+"Under 1 year: specialist clinic with a doctor only.":"Sotto 1 anno: solo in clinica specialistica con un medico.","Under 2 years or under 12 kg: refer to paediatric dentistry.":"Sotto i 2 anni o sotto i 12 kg: inviare all'odontoiatria pediatrica.","Weight close to the 20 kg limit.":"Peso vicino al limite di 20 kg.",
+"Valaciclovir only from 12 years: use aciclovir.":"Valaciclovir solo dai 12 anni: usare aciclovir.","Under 2 years: contact a doctor.":"Sotto i 2 anni: contattare un medico.","Max 800 mg per dose.":"Max 800 mg per dose.","65 and older: 0.1 mg/kg, max 9 mg.":"65 anni e oltre: 0,1 mg/kg, max 9 mg.",
+"Adults from 18 years only – not for children and adolescents.":"Solo adulti dai 18 anni – non per bambini e adolescenti.","Under 40 kg: weight-based dose.":"Sotto i 40 kg: dose in base al peso.","Enter weight for the per-kg maximum.":"Inserisci il peso per il massimo per kg.",
+"Re-assess after 2–3 days. Penicillin allergy: clindamycin. Stop and contact a doctor if rash or swelling.":"Rivalutare dopo 2–3 giorni. Allergia alla penicillina: clindamicina. Sospendere e contattare un medico in caso di eruzione cutanea o gonfiore.",
+"Risk of diarrhoea/C. difficile – stop if severe or persistent diarrhoea. Only for penicillin allergy.":"Rischio di diarrea/C. difficile – sospendere in caso di diarrea grave o persistente. Solo per allergia alla penicillina.",
+"Only as an add-on to penicillin in severe infection, or in necrotising gingivitis. Metallic taste and dark urine may occur.":"Solo in aggiunta alla penicillina nelle infezioni gravi, o nella gengivite necrotizzante. Possono comparire sapore metallico e urine scure.",
+"Risk patients only. Give 1 hour before the procedure. Penicillin allergy: clindamycin.":"Solo pazienti a rischio. Somministrare 1 ora prima dell'intervento. Allergia alla penicillina: clindamicina.",
+"Count all paracetamol (including over-the-counter). Overdose damages the liver – contact Poison Information.":"Conteggiare tutto il paracetamolo (compreso quello da banco). Il sovradosaggio danneggia il fegato – contattare il Centro antiveleni.",
+"Avoid in dehydration, kidney disease, NSAID-sensitive asthma, chickenpox and bleeding risk.":"Evitare in caso di disidratazione, malattia renale, asma sensibile ai FANS, varicella e rischio emorragico.","As for ibuprofen: avoid in dehydration, kidney disease, NSAID-sensitive asthma and bleeding risk.":"Come per l'ibuprofene: evitare in caso di disidratazione, malattia renale, asma sensibile ai FANS e rischio emorragico.",
+"Aspirate and inject slowly. Doses of several anaesthetics add up. Warn about biting injuries afterwards.":"Aspirare e iniettare lentamente. Le dosi di più anestetici si sommano. Avvertire del rischio di morsicature dopo.",
+"Effect after 15–20 min (children) or 20–30 min (adults), lasts 20–40 min. Light food no later than 2 hours before. If the patient falls asleep: stop and check the airway. Monitor about 1½ hours afterwards. A child must have an adult beside them on the way home; adults must not drive for 12 hours. Antidote: flumazenil.":"Effetto dopo 15–20 min (bambini) o 20–30 min (adulti), dura 20–40 min. Pasto leggero non oltre 2 ore prima. Se il paziente si addormenta: interrompere e controllare le vie aeree. Monitorare per circa 1 ora e mezza dopo. Un bambino deve essere accompagnato da un adulto nel tragitto verso casa; gli adulti non devono guidare per 12 ore. Antidoto: flumazenil.",
+"Monitor breathing and alertness. Antidote: flumazenil. Not together with other sedatives.":"Monitorare respiro e vigilanza. Antidoto: flumazenil. Non insieme ad altri sedativi.","Call 112. Inject into the outer thigh. Lay the child down with legs raised. Repeat after 5–10 min if needed.":"Chiamare il 112. Iniettare nella faccia esterna della coscia. Far sdraiare il bambino con le gambe sollevate. Ripetere dopo 5–10 min se necessario.",
+"Add-on after adrenaline – does not replace adrenaline.":"In aggiunta dopo l'adrenalina – non la sostituisce.","Give after meals, keep in the mouth before swallowing. Clean dummy/denture.":"Dare dopo i pasti, tenere in bocca prima di deglutire. Pulire ciuccio/protesi.","Many interactions – check FASS/Janusmed.":"Molte interazioni – verificare su FASS/Janusmed.",
+"Works best if started early. Fluids and pain relief matter most.":"Funziona meglio se iniziato presto. Liquidi e analgesia sono la cosa più importante.","Only from 12 years.":"Solo dai 12 anni.","Addictive – shortest possible time. Risk of respiratory depression. Elderly: start with 2.5-5 mg.":"Dà dipendenza – per il tempo più breve possibile. Rischio di depressione respiratoria. Anziani: iniziare con 2,5-5 mg.",
+"Drowsiness and dizziness. Caution in the elderly and in reduced liver/kidney function.":"Sonnolenza e vertigini. Cautela negli anziani e con funzione epatica/renale ridotta.",
+"Oral suspension":"Sospensione orale","Oral drops":"Gocce orali","Oral solution":"Soluzione orale","Tablet":"Compressa","Capsule":"Capsula","Sachet":"Bustina","Orodispersible tablet":"Compressa orodispersibile","Rectal solution":"Soluzione rettale","Rectal gel":"Gel rettale",
+"Adrenaline, auto-injector i.m.":"Adrenalina, autoiniettore i.m.","< 20 kg 0.15 mg · ≥ 20 kg and adults 0.3 mg. Remove the safety cap, press the tip against the outer thigh (through clothing is fine) and hold for a few seconds. May be repeated after 5–10 min.":"< 20 kg 0,15 mg · ≥ 20 kg e adulti 0,3 mg. Togliere il cappuccio di sicurezza, premere la punta contro la faccia esterna della coscia (anche attraverso i vestiti) e tenere per qualche secondo. Ripetibile dopo 5–10 min.",
+"Oxygen if saturation < 95 %":"Ossigeno se saturazione < 95 %","10 L/min by mask or 5 L/min by nasal cannula. In COPD: aim for saturation 88–92 % and reduce the flow once reached – high-flow oxygen can cause CO₂ retention in some COPD patients (reduced breathing, drowsiness, at worst respiratory arrest). Never withhold oxygen when saturation is low.":"10 L/min con maschera o 5 L/min con cannula nasale. Nella BPCO: obiettivo saturazione 88–92 % e ridurre il flusso una volta raggiunta – l'ossigeno ad alto flusso può causare ritenzione di CO₂ in alcuni pazienti con BPCO (respiro ridotto, sonnolenza, nel peggiore dei casi arresto respiratorio). Non negare mai l'ossigeno quando la saturazione è bassa.",
+"Betamethasone 0.5 mg tablets, dissolved in a little water":"Betametasone compresse da 0,5 mg, sciolte in un po' d'acqua","< 6 years 6 tablets (3 mg) · ≥ 6 years and adults 10 tablets (5 mg).":"< 6 anni 6 compresse (3 mg) · ≥ 6 anni e adulti 10 compresse (5 mg).",
+"Desloratadine, orodispersible tablet":"Desloratadina, compressa orodispersibile","< 6 years 2.5 mg · 6–11 years 5 mg · ≥ 12 years and adults 10 mg (2 × 5 mg).":"< 6 anni 2,5 mg · 6–11 anni 5 mg · ≥ 12 anni e adulti 10 mg (2 × 5 mg).",
+"Anaphylaxis":"Anafilassi","Quickly after a drug/latex. Skin or mucosal symptoms + breathlessness, wheezing, hoarseness or dizziness/low blood pressure.":"Subito dopo un farmaco/lattice. Sintomi cutanei o mucosi + dispnea, sibili, raucedine o vertigini/pressione bassa.","→ 112 + adrenaline at once":"→ 112 + adrenalina subito",
+"Moderate allergic reaction":"Reazione allergica moderata","Hives, itching, swollen lips. Breathing normal, not unwell.":"Orticaria, prurito, labbra gonfie. Respiro normale, non sta male.","→ Antihistamine":"→ Antistaminico","Hypoglycaemia":"Ipoglicemia",
+"Diabetic (insulin/tablets), often fasting. Sweaty, pale, shaky, hungry, confused or irritable. No rash, no swelling, no wheezing.":"Diabetico (insulina/compresse), spesso a digiuno. Sudato, pallido, tremante, affamato, confuso o irritabile. Niente eruzione, niente gonfiore, niente sibili.","→ Glucose":"→ Glucosio",
+"Must not be used in the second half of pregnancy – risk to the fetus. Choose paracetamol.":"Non usare nella seconda metà della gravidanza – rischio per il feto. Scegliere il paracetamolo.","Should not be given in the first and last trimester – risk to the fetus. Choose paracetamol.":"Non somministrare nel primo e nell'ultimo trimestre – rischio per il feto. Scegliere il paracetamolo.",
+"Not recommended in pregnancy or breastfeeding – data on fetal effects and passage into breast milk are scarce.":"Non raccomandato in gravidanza o allattamento – i dati sugli effetti fetali e sul passaggio nel latte materno sono scarsi.","Not recommended in pregnancy or breastfeeding – may cause respiratory depression in the newborn.":"Non raccomandato in gravidanza o allattamento – può causare depressione respiratoria nel neonato.",
+"May be used, but some caution in early pregnancy pending controlled studies.":"Può essere usato, ma con una certa cautela all'inizio della gravidanza in attesa di studi controllati.","Should preferably be avoided in pregnancy but may be used occasionally – data are sparse.":"Da evitare preferibilmente in gravidanza ma usabile occasionalmente – i dati sono scarsi.",
+"Limited experience – give only after careful consideration, if the benefit outweighs the risk. Caution when breastfeeding.":"Esperienza limitata – somministrare solo dopo attenta valutazione, se il beneficio supera il rischio. Cautela durante l'allattamento.","Limited experience – give only after careful consideration, if the benefit outweighs the risk.":"Esperienza limitata – somministrare solo dopo attenta valutazione, se il beneficio supera il rischio.",
+"Avoid extensive use during pregnancy.":"Evitare un uso esteso in gravidanza.","Reliable data are lacking – only after a careful risk–benefit assessment.":"Mancano dati affidabili – solo dopo un'attenta valutazione rischio–beneficio.",
+"Anticoagulants":"Anticoagulanti","Fragmin/Klexane/Innohep (heparin injections)":"Fragmin/Klexane/Innohep (iniezioni di eparina)","Antiplatelet drugs":"Antiaggreganti piastrinici","Trombyl (low-dose aspirin)":"Trombyl (aspirina a basso dosaggio)","Other medicines":"Altri farmaci","SSRI (e.g. sertraline, citalopram)":"SSRI (es. sertralina, citalopram)",
+"Diseases":"Malattie","Severe liver failure / cirrhosis":"Grave insufficienza epatica / cirrosi","Severe kidney failure / dialysis":"Grave insufficienza renale / dialisi","Bleeding disorder (haemophilia, von Willebrand)":"Disturbo della coagulazione (emofilia, von Willebrand)","Low platelet count / chemotherapy":"Piastrine basse / chemioterapia",
+"Prescriptions":"Ricette","Emergency":"Emergenza","Bleeding":"Sanguinamento","Anaesthesia":"Anestesia","Oral care":"Igiene orale","Jaw (TMD)":"ATM (DTM)",
+"under 2 years":"sotto i 2 anni","2–6 years":"2–6 anni","over 6 years":"sopra i 6 anni","under 6 years":"sotto i 6 anni","6–11 years":"6–11 anni","under 3 years":"sotto i 3 anni","3–6 years":"3–6 anni","7–11 years":"7–11 anni","under 12 years":"sotto i 12 anni",
+"Single dose 1 hour before the dental treatment:":"Dose singola 1 ora prima del trattamento odontoiatrico:","– taken once only":"– da assumere una sola volta","Single dose at closure of the sinus communication:":"Dose singola alla chiusura della comunicazione oro-antrale:",
+"as needed, at most 4 times daily, at least 4 hours between doses":"al bisogno, al massimo 4 volte al giorno, almeno 4 ore tra le dosi","4 times daily (every 6 hours) for at most 2 days":"4 volte al giorno (ogni 6 ore) per al massimo 2 giorni",
+"at most 3 times daily, at least 8 hours between doses":"al massimo 3 volte al giorno, almeno 8 ore tra le dosi","at most 4 times daily, at least 6 hours between doses":"al massimo 4 volte al giorno, almeno 6 ore tra le dosi","as needed, at most 2 times daily, at least 12 hours between doses":"al bisogno, al massimo 2 volte al giorno, almeno 12 ore tra le dosi",
+"as needed for severe pain, at most 3 times daily, at least 4 hours between doses":"al bisogno per dolore intenso, al massimo 3 volte al giorno, almeno 4 ore tra le dosi",
+"5 times daily (every 4 hours while awake) for 5 days":"5 volte al giorno (ogni 4 ore da sveglio) per 5 giorni","4 times daily (every 6 hours) for 5 days":"4 volte al giorno (ogni 6 ore) per 5 giorni",
+"Rinse around the mouth and swallow":"Sciacquare la bocca e deglutire","with a meal":"durante un pasto",
+"3 times daily (every 8 hours)":"3 volte al giorno (ogni 8 ore)","2 times daily (every 12 hours)":"2 volte al giorno (ogni 12 ore)","once daily (every 24 hours)":"1 volta al giorno (ogni 24 ore)","4 times daily after meals":"4 volte al giorno dopo i pasti","5 times daily (every 4 hours while awake)":"5 volte al giorno (ogni 4 ore da sveglio)",
+"Step":"Passo","Schematic drawings – the look varies between brands. Practise with the pen your clinic has.":"Disegni schematici – l'aspetto varia tra le marche. Esercitati con la penna che ha il tuo studio.","How to tell them apart":"Come distinguerli",
+"Anaphylaxis, moderate allergic reaction and hypoglycaemia – typical signs":"Anafilassi, reazione allergica moderata e ipoglicemia – segni tipici","Fainting (vasovagal reaction) is the most common: pale and sweaty but recovers within a minute lying down with the legs raised.":"Lo svenimento (reazione vasovagale) è il più comune: pallido e sudato ma si riprende entro un minuto sdraiato con le gambe sollevate.",
+"Combination: ":"Associazione: ","Warfarin with INR above 3":"Warfarin con INR sopra 3","Waran: choose the INR value above.":"Waran: scegli il valore di INR qui sopra.","SSRI alone: slightly increased bleeding tendency":"Solo SSRI: tendenza al sanguinamento lievemente aumentata",
+"Planned surgery: refer to specialist dental care. Emergency: as atraumatic as possible, careful local haemostasis (sutures, haemostatic agent, tranexamic acid gauze 30–60 min).":"Chirurgia programmata: inviare all'odontoiatria specialistica. Urgenza: il più atraumatico possibile, accurata emostasi locale (suture, emostatico, garza con acido tranexamico 30–60 min).",
+"Can be treated in general dental practice with local haemostasis (sutures, haemostatic agent, tranexamic acid gauze).":"Può essere trattato in uno studio odontoiatrico generale con emostasi locale (suture, emostatico, garza con acido tranexamico).",
+"Warfarin: the INR test must be no more than 24 hours old.":"Warfarin: l'INR non deve avere più di 24 ore.","DOAC: no blood test needed.":"DOAC: nessun esame del sangue necessario.","Pain relief: paracetamol – avoid NSAIDs.":"Analgesia: paracetamolo – evitare i FANS.",
+"High bleeding risk":"Rischio emorragico alto","Increased bleeding risk":"Rischio emorragico aumentato","Low bleeding risk":"Rischio emorragico basso","Recognised: ":"Riconosciuto: ","Not recognised: ":"Non riconosciuto: ",
+"No known bleeding risk among the recognised words – check the words that were not recognised.":"Nessun rischio emorragico noto tra le parole riconosciute – controlla le parole non riconosciute.","Type the patient’s medicines and diseases above.":"Scrivi sopra i farmaci e le malattie del paziente.","Select the patient’s medicines and diseases above.":"Seleziona sopra i farmaci e le malattie del paziente.",
+"Select from list":"Scegli dall'elenco","Type freely":"Scrivi liberamente","e.g. Waran, Plavix, kidney failure":"es. Waran, Plavix, insufficienza renale","– choose –":"– scegli –","INR above 3":"INR sopra 3",
+"Preparing the suspension":"Preparazione della sospensione","The powder is mixed with water – usually done by the pharmacy. Otherwise: fill tap water up to the line, shake well, top up to the line again. Shake before every dose and draw up the dose with the oral syringe.":"La polvere si mescola con acqua – di solito lo fa la farmacia. Altrimenti: riempire con acqua del rubinetto fino alla tacca, agitare bene, rabboccare di nuovo fino alla tacca. Agitare prima di ogni dose e prelevare la dose con la siringa dosatrice.",
+" – many sachets: suspension or tablets are easier":" – molte bustine: sospensione o compresse sono più semplici","Back to the highlighted text":"Torna al testo evidenziato","Pages ":"Pagine "," – swipe or use the arrows":" – scorri o usa le frecce",
+"Clindamycin":"Clindamicina","Metronidazole":"Metronidazolo","Amoxicillin":"Amoxicillina","Paracetamol":"Paracetamolo","Ibuprofen":"Ibuprofene","Lidocaine":"Lidocaina","Articaine":"Articaina","Prilocaine":"Prilocaina","Adrenaline":"Adrenalina","Betamethasone":"Betametasone","Glucose":"Glucosio","Morphine":"Morfina","Chlorhexidine":"Clorexidina",
+"penicillin allergy":"allergia alla penicillina","single dose":"dose singola","adults only":"solo adulti",
+"times/day":"volte/die","once daily":"1 volta al giorno","twice daily":"due volte al giorno","times daily":"volte al giorno",
+"at least":"almeno","at most":"al massimo","often":"spesso","per dose":"per dose","per use":"per applicazione","/day":"/die",
+"tablet":"compressa","tablets":"compresse","capsule":"capsula","capsules":"capsule","sachet":"bustina","sachets":"bustine","cartridge":"carpula","cartridges":"carpule","syringes: ":"siringhe: ","syringe":"siringa","dose":"dose","children":"bambini","adults":"adulti","max":"max","may be repeated":"ripetibile",
+"Give":"Somministrare","with an oral syringe":"con una siringa dosatrice orale","Dissolve the powder in 5 ml of water and give":"Sciogliere la polvere in 5 ml d'acqua e somministrare","Dissolve":"Sciogliere","in water":"in acqua"
+};
+// Mallar med platshållare: engelska → italienska ({0},{c} …)
+const ITP=[
+["for 1 weeks", "per 1 settimana", "g"],
+["for 1 days", "per 1 giorno", "g"],
+["for {n} days", "per {n} giorni", "g"],
+["from {n} days", "dai {n} giorni", "g"],
+["over {n} days", "sopra i {n} giorni", "g"],
+["under {n} days", "sotto i {n} giorni", "g"],
+["{n} days", "{n} giorni", "g"],
+["for {n} weeks", "per {n} settimane", "g"],
+["from {n} weeks", "dai {n} settimane", "g"],
+["over {n} weeks", "sopra i {n} settimane", "g"],
+["under {n} weeks", "sotto i {n} settimane", "g"],
+["{n} weeks", "{n} settimane", "g"],
+["for {n} years", "per {n} anni", "g"],
+["from {n} years", "dai {n} anni", "g"],
+["over {n} years", "sopra i {n} anni", "g"],
+["under {n} years", "sotto i {n} anni", "g"],
+["{n} years", "{n} anni", "g"],
+["for {n} yrs", "per {n} anni", "g"],
+["from {n} yrs", "dai {n} anni", "g"],
+["over {n} yrs", "sopra i {n} anni", "g"],
+["under {n} yrs", "sotto i {n} anni", "g"],
+["{n} yrs", "{n} anni", "g"],
+["for {n} months", "per {n} mesi", "g"],
+["from {n} months", "dai {n} mesi", "g"],
+["over {n} months", "sopra i {n} mesi", "g"],
+["under {n} months", "sotto i {n} mesi", "g"],
+["{n} months", "{n} mesi", "g"],
+["for {n} hours", "per {n} ore", "g"],
+["from {n} hours", "dai {n} ore", "g"],
+["over {n} hours", "sopra i {n} ore", "g"],
+["under {n} hours", "sotto i {n} ore", "g"],
+["{n} hours", "{n} ore", "g"],
+
+["Brush the teeth twice daily for 2 minutes (after breakfast and in the evening) with {0}. Do not rinse with water afterwards. Avoid food and drink for 2 hours after brushing", "Spazzolare i denti due volte al giorno per 2 minuti (dopo colazione e la sera) con {0}. Non sciacquare con acqua dopo. Evitare cibo e bevande per 2 ore dopo lo spazzolamento"],
+["Brush the teeth twice daily for 2 minutes with {0}, instead of ordinary toothpaste", "Spazzolare i denti due volte al giorno per 2 minuti con {0}, al posto del dentifricio normale"],
+["10 ml sodium fluoride solution {0}", "10 ml di soluzione di fluoruro di sodio {0}"],
+["Rinse the mouth with 10 ml ({0}) for 1 minute {1}. Spit out the solution", "Sciacquare la bocca con 10 ml ({0}) per 1 minuto {1}. Sputare la soluzione"],
+["{n} lozenges of {0} mg F per day ({1} mg F)", "{n} compresse da sciogliere in bocca da {0} mg F al giorno ({1} mg F)"],
+["1 lozenge ({0} mg F) {n} times daily, spread over the day. Let the lozenge dissolve slowly in the mouth", "1 compressa ({0} mg F) {n} volte al giorno, distribuite nella giornata. Lasciarla sciogliere lentamente in bocca"],
+["1 lozenge ({0} mg F) {n} time daily, spread over the day. Let the lozenge dissolve slowly in the mouth", "1 compressa ({0} mg F) {n} volta al giorno. Lasciarla sciogliere lentamente in bocca"],
+["at most {0} g oral paste per day (= {n} pea-sized amounts of 0.1 g)", "al massimo {0} g di pasta orale al giorno (= {n} quantità grandi come un pisello da 0,1 g)"],
+["As needed: apply a pea-sized amount (0.1 g) to the ulcers, at most {n} times daily", "Al bisogno: applicare una quantità grande come un pisello (0,1 g) sulle ulcere, al massimo {n} volte al giorno"],
+["Rinse the mouth with 10 ml for at least 1 minute twice daily {0}. Spit out. Wait at least 30 minutes after brushing with a toothpaste containing sodium lauryl sulfate", "Sciacquare la bocca con 10 ml per almeno 1 minuto due volte al giorno {0}. Sputare. Attendere almeno 30 minuti dopo lo spazzolamento con un dentifricio contenente sodio laurilsolfato"],
+["Rinse the mouth with 10 ml for 1 minute twice daily {0}. Spit out. Wait at least 30 minutes after brushing with a toothpaste containing sodium lauryl sulfate", "Sciacquare la bocca con 10 ml per 1 minuto due volte al giorno {0}. Sputare. Attendere almeno 30 minuti dopo lo spazzolamento con un dentifricio contenente sodio laurilsolfato"],
+["Rinse the mouth with 10 ml for 1 minute {0}. Spit out", "Sciacquare la bocca con 10 ml per 1 minuto {0}. Sputare"],
+["Brush the teeth {0} with about 2 cm of gel instead of toothpaste. Spit out", "Spazzolare i denti {0} con circa 2 cm di gel al posto del dentifricio. Sputare"],
+["Apply a thin layer to the ulcers {0} for 2 weeks, then less and less often until treatment ends. Do not swallow – spit out excess paste", "Applicare uno strato sottile sulle ulcere {0} per 2 settimane, poi sempre meno spesso fino alla fine del trattamento. Non deglutire – sputare la pasta in eccesso"],
+["{0} 4 times daily after meals {1}. Rinse around the mouth and swallow", "{0} 4 volte al giorno dopo i pasti {1}. Sciacquare la bocca e deglutire"],
+["as needed, at most {n} times daily, at least {h} hours between doses, with a meal", "al bisogno, al massimo {n} volte al giorno, almeno {h} ore tra le dosi, durante un pasto"],
+["as needed, at most {n} time daily, at least {h} hours between doses, with a meal", "al bisogno, al massimo {n} volta al giorno, almeno {h} ore tra le dosi, durante un pasto"],
+["for {n} days", "per {n} giorni", "g"],
+["for {n} weeks", "per {n} settimane", "g"],
+["for {n} week", "per {n} settimana", "g"],
+["for {n} minutes", "per {n} minuti", "g"],
+["for {n} minute", "per {n} minuto", "g"],
+["from {n} years", "dai {n} anni", "g"],
+["over {n} years", "sopra i {n} anni", "g"],
+["under {n} years", "sotto i {n} anni", "g"],
+["under {n} kg", "sotto i {n} kg", "g"],
+["{n} and older", "{n} anni e oltre", "g"],
+["under {n}:", "sotto i {n} anni:", "g"],
+["at least {n} hours", "almeno {n} ore", "g"],
+["at least {n} hour", "almeno {n} ora", "g"],
+["{n} times/day", "{n} volte/die", "g"],
+["{n} times daily", "{n} volte al giorno", "g"],
+["{n} tablets of", "{n} compresse da", "g"],
+["{n} tablet of", "{n} compressa da", "g"],
+
+["Capped at the adult dose ({0} mg).","Limitato alla dose dell'adulto ({0} mg)."],
+["The maximum daily dose ({0} mg) limits the dose.","La dose massima giornaliera ({0} mg) limita la dose."],
+["Absolute maximum dose {0} mg.","Dose massima assoluta {0} mg."],
+["as needed, {c}, with a meal","al bisogno, {c}, durante un pasto"],
+["under 65: {0} – 65 and older: {1}","sotto i 65 anni: {0} – 65 anni e oltre: {1}"]
+];
+
+// Italienska: sidan räknar på engelska data och översätter texten i DOM:en
+const reEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const ITR=new RegExp('(?<![A-Za-zÀ-ÿ])(?:'+Object.keys(ITM).sort((a,b)=>b.length-a.length).map(reEsc).join('|')+')(?![A-Za-zÀ-ÿ])','g');
+const ITPR=ITP.map(([e,it,g])=>{const ps=e.split(/\{(\w+)\}/),nm=[];let src='';ps.forEach((p,k)=>{if(k%2){nm.push(p);src+=/^[nh]$/.test(p)?'([\\d.,–½¼-]+)':(k===ps.length-2&&ps[k+1]==='')?'(.+)':'(.+?)'}else src+=reEsc(p)});
+ return [new RegExp('(?<![A-Za-z])'+src,'g'),(...m)=>nm.reduce((o,n,j)=>o.replace('{'+n+'}',m[j+1]),it),g]});
+function itx(v){if(!v||!/[A-Za-z]{2}/.test(v))return v;for(const [r,f,g] of ITPR)if(!g)v=v.replace(r,f);v=v.replace(ITR,m=>ITM[m]);for(const [r,f,g] of ITPR)if(g)v=v.replace(r,f);return v.replace(/(\d)\.(\d)/g,'$1,$2')}
+const ITL=v=>lang==='it'&&typeof v==='string'?itx(v):v;
+const itSeen=new WeakMap(),IT_AT=['placeholder','title','alt','aria-label','label'];
+function itNode(n){if(n.nodeType===3){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName))return;const v=n.nodeValue;if(itSeen.get(n)===v)return;const o=itx(v);itSeen.set(n,o);if(o!==v)n.nodeValue=o}
+ else if(n.nodeType===1){let m=itSeen.get(n);if(!m){m={};itSeen.set(n,m)}for(const a of IT_AT){const v=n.getAttribute(a);if(v==null||m[a]===v)continue;const o=itx(v);m[a]=o;if(o!==v)n.setAttribute(a,o)}}}
+function itTree(r){if(lang!=='it'||!r)return;itNode(r);if(r.nodeType!==1)return;const w=document.createTreeWalker(r,5);let n;while(n=w.nextNode())itNode(n)}
+new MutationObserver(ms=>{if(lang!=='it')return;for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(itTree);else itNode(m.target)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:IT_AT});
+
 let lang='sv';try{lang=localStorage.getItem('dosk_lang2')||'sv'}catch(e){}
 if(!TX[lang])lang='sv';
 const LI=()=>lang==='sv'?0:1;
-const t=k=>TX[lang][k];
-const fmt=x=>(Math.round(x*100)/100).toLocaleString(lang==='sv'?'sv-SE':'en-GB',{useGrouping:false});
+const t=k=>TX[lang][k]??TX.en[k];
+const fmt=x=>(Math.round(x*100)/100).toLocaleString(lang==='sv'?'sv-SE':lang==='it'?'it-IT':'en-GB',{useGrouping:false});
 const r1=x=>Math.round(x*10)/10;
 const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)&&x>0?x:null};
 const ageNum=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)&&x>=0?x:null};
@@ -1107,7 +1372,7 @@ function applyLang(){
  $('section').innerHTML=`<option value="">${t('pick_section')}</option>`+SECTIONS.map(s=>`<option value="${s[0]}">${esc(s[LI()+1])}</option>`).join('');
  $('section').value=sv;fillReasons(rv);setPt(pt,dv,fv);
  if(calcBook&&!calcBook.cur)calcBook.cap.textContent=t('book_idle');
- mixPal();mixCalc();secNav();}
+ mixPal();mixCalc();secNav();itTree(document.body);}
 for(const b of document.querySelectorAll('.lang button'))b.addEventListener('click',()=>{lang=b.dataset.l;try{localStorage.setItem('dosk_lang2',lang)}catch(e){}applyLang()});
 
 function setPt(v,keepDrug,keepForm){pt=v;
@@ -1154,7 +1419,7 @@ function onDrug(keepForm){
  if(forms&&forms.length===1)fs.value='0';
  if(keepForm!=null&&[...fs.options].some(o=>o.value===keepForm))fs.value=keepForm;
  $('formulation-section').style.display=forms||la?'block':'none';
- $('recommended-dose-mg-kg').value=id?dnRec(id,pt==='vuxen'):'';
+ $('recommended-dose-mg-kg').value=id?ITL(dnRec(id,pt==='vuxen')):'';
  fillAge();calculateDose()}
 $('antibiotic').addEventListener('change',()=>onDrug());
 // Ålder och vikt: menyer med rimliga intervall (vikt efter ålder, upp till kraftig övervikt)
@@ -1327,22 +1592,18 @@ function la3Init(){const el=$('la3d');if(!el)return;la3.el=el;el.style.aspectRat
 function la3Rod(to,ms){const r=la3.el.querySelector('.rod'),from=la3.rodX;la3.rodX=to;
  return r.animate([{transform:la3T(from)},{transform:la3T(to)}],{duration:la3D(ms),easing:'cubic-bezier(.45,0,.25,1)',fill:'forwards'}).finished}
 function la3Load(id){la3.q.push(id);if(!la3.busy)la3Next()}
-async function la3Next(){const id=la3.q.shift();if(id==null){la3.busy=false;return}la3.busy=true;
- const el=la3.el,X=LA3.cm,C=CARPS.find(c=>c.id===id);if(!el||!C){mixList.push(id);mixCalc();la3.busy=false;return}
- el.classList.add('on');
- // 1) dra tillbaka kolven och kasta ut den gamla ampullen
- if(la3.cg){const old=la3.cg;la3.cg=null;await la3Rod(0,380);
-  await old.animate([{transform:'none',opacity:1},{transform:'translate(1%,-40%) rotate(-3deg)',opacity:1,offset:.45},{transform:'translate(4%,-110%) rotate(-10deg)',opacity:0}],{duration:la3D(620),easing:'cubic-bezier(.3,0,.6,1)',fill:'forwards'}).finished;old.remove()}
- else if(la3.rodX)await la3Rod(0,300);
- // 2) ny ampull flyger in från paletten
+async function la3Next(){const id=la3.q.shift();if(id==null){la3.busy=false;la3.el&&la3.el.classList.remove('busy');return}la3.busy=true;
+ const el=la3.el,X=LA3.cm,C=CARPS.find(c=>c.id===id);if(!el||!el.clientWidth||!C){mixList.push(id);mixCalc();la3.busy=false;return}
+ el.classList.add('on','busy');if(la3.rodX)await la3Rod(0,300);
+ // 1) ampullen flyger in från paletten (eller från där den släpptes)
  const W=el.clientWidth,H=el.clientHeight,cg=document.createElement('div');cg.className='cg';
  cg.innerHTML=`<img class="liq" alt="" src="book/la3d/liq.webp"><img class="stop" alt="" src="book/la3d/stop.webp"><img class="gl" alt="" src="book/la3d/g_${C.id}.webp">`;
  el.prepend(cg);la3.cg=cg;const lq=cg.querySelector('.liq');lq.style.clipPath=la3Poly(X.liq0,W,H);
- const er=el.getBoundingClientRect(),pb=$('mix-pal').querySelector(`[data-id="${id}"]`),br=pb?pb.getBoundingClientRect():null,c=la3P((X.c0+X.c1)/2,W,H);
- const dx=br?br.left+br.width/2-er.left-c[0]:0,dy=br?br.top+br.height/2-er.top-c[1]:-H;
+ const er=el.getBoundingClientRect(),c=la3P((X.c0+X.c1)/2,W,H);let from=la3.from;la3.from=null;
+ if(!from){const pb=$('mix-pal').querySelector(`[data-id="${id}"]`),br=pb&&pb.getBoundingClientRect();from=br?[br.left+br.width/2,br.top+br.height/2]:[er.left+c[0],er.top-H*.5]}
+ const dx=from[0]-er.left-c[0],dy=from[1]-er.top-c[1];
  await cg.animate([{transform:`translate(${dx}px,${dy}px) scale(.7) rotate(${dx>0?8:-8}deg)`,opacity:.4},{transform:'translate(0,-5%)',opacity:1,offset:.8},{transform:'none',opacity:1}],{duration:la3D(700),easing:'cubic-bezier(.2,.7,.2,1)',fill:'forwards'}).finished;
- // 3) räkna dosen och tryck fram kolven
- const before=mixPct();mixList.push(id);mixCalc(before);
+ // 2) kolven trycks fram och vätskan sprutas ut
  const contact=X.c0-X.tipRet,end=contact+LA3.stroke,cf=contact/end,T=la3D(1500),opt={duration:T,easing:'cubic-bezier(.45,0,.25,1)',fill:'forwards'};
  la3Rod(end,T);
  cg.querySelector('.stop').animate([{transform:'none'},{transform:'none',offset:cf},{transform:la3T(LA3.stroke)}],opt);
@@ -1353,6 +1614,14 @@ async function la3Next(){const id=la3.q.shift();if(id==null){la3.busy=false;retu
    if(k>0.02){const r=la3Jet(k,now);jg.setAttribute('d',r.g);jc.setAttribute('d',r.d);if(Math.random()<0.6)la3Drop(r.end,r.vel)}else{jg.setAttribute('d','');jc.setAttribute('d','')}
    requestAnimationFrame(loop)};requestAnimationFrame(loop)}
  await new Promise(r=>setTimeout(r,T+80));
+ // 3) kolven dras tillbaka och den tomma ampullen hamnar i rutan – då räknas dosen
+ await la3Rod(0,420);
+ const tr=$('mix-tray'),last=tr.querySelector('button:last-of-type'),trr=tr.getBoundingClientRect(),er2=el.getBoundingClientRect();
+ const tg=last?(()=>{const b=last.getBoundingClientRect();return b.right+4+b.width/2>trr.right-8?[trr.left+70,b.bottom+34]:[b.right+64,b.top+b.height/2]})():[trr.left+70,trr.top+38];
+ const sc=Math.min(1,124/(W*Math.abs(LA3.ax[0])*(X.c1-X.c0+1.2))),ex=tg[0]-er2.left-c[0],ey=tg[1]-er2.top-c[1];
+ await cg.animate([{transform:'none',opacity:1},{transform:'translate(0,-12%) rotate(-2deg)',opacity:1,offset:.25},{transform:`translate(${ex}px,${ey}px) scale(${sc.toFixed(3)}) rotate(${(Math.atan2(-LA3.ax[1]*H,LA3.ax[0]*W)*180/Math.PI).toFixed(1)}deg)`,opacity:.15}],{duration:la3D(750),easing:'cubic-bezier(.4,0,.3,1)',fill:'forwards'}).finished;
+ cg.remove();if(la3.cg===cg)la3.cg=null;
+ const before=mixPct();mixList.push(id);mixCalc(before);const nb=tr.querySelector('button:last-of-type');nb&&nb.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.7},{transform:'none'}],{duration:la3D(380),easing:'ease-out'});
  la3Next()}
 // Strålen ur kanylen (bildpixlar): parabel med avsmalnande bredd, tryck k 0–1
 function la3Jet(k,now){const w=LA3.w,h=LA3.h,tp=[(LA3.p0[0]+LA3.ax[0]*LA3.cm.tip)*w,(LA3.p0[1]+LA3.ax[1]*LA3.cm.tip)*h];
@@ -1367,9 +1636,7 @@ function la3Drop(end,vel){const el=la3.el,d=document.createElement('i');d.classN
  const du=420+Math.random()*300,tt=du/1000,j=0.75+Math.random()*0.5,vx=vel[0]*sx*j*0.35,vy=vel[1]*sx*j*0.8+(Math.random()-.5)*40*sx,g=1.1*LA3.w*sx,s=0.4+Math.random()*0.8;
  const kf=[];for(let i=0;i<=8;i++){const t=i/8*tt;kf.push({transform:`translate(${vx*t}px,${vy*t+0.5*g*t*t}px) scale(${s*(1-i/16)})`,opacity:1-(i/8)**2})}
  d.animate(kf,{duration:du,easing:'linear'}).finished.then(()=>d.remove())}
-function la3Clear(){if(!la3.el)return;la3.q=[];const old=la3.cg;la3.cg=null;
- if(old)old.animate([{opacity:1},{transform:'translate(4%,-110%) rotate(-10deg)',opacity:0}],{duration:la3D(500),fill:'forwards'}).finished.then(()=>old.remove());
- la3Rod(0,350).then(()=>la3.el.classList.remove('on'))}
+function la3Clear(){if(!la3.el)return;la3.q=[]}
 function mixPct(){const b=document.querySelector('#mix-res .mix-pct');return b?+b.dataset.v:0}
 function mixPal(){
  $('mix-pal').innerHTML=CARPS.map(c=>`<button type="button" draggable="true" data-id="${c.id}" title="${esc(c.name)}">${carpSVG(c)}</button>`).join('');
@@ -1380,11 +1647,15 @@ function mixInit(){
  const tr=$('mix-tray');
  tr.addEventListener('dragover',e=>{e.preventDefault();tr.classList.add('over')});
  tr.addEventListener('dragleave',()=>tr.classList.remove('over'));
- tr.addEventListener('drop',e=>{e.preventDefault();tr.classList.remove('over');const id=e.dataTransfer.getData('text/plain');if(CARPS.some(c=>c.id===id))mixAdd(id)});
+ tr.addEventListener('drop',e=>{e.preventDefault();tr.classList.remove('over');const id=e.dataTransfer.getData('text/plain');if(CARPS.some(c=>c.id===id)){la3.from=[e.clientX,e.clientY];mixAdd(id)}});
+ const sy=$('la3d');
+ sy.addEventListener('dragover',e=>{e.preventDefault();sy.classList.add('over')});
+ sy.addEventListener('dragleave',()=>sy.classList.remove('over'));
+ sy.addEventListener('drop',e=>{e.preventDefault();sy.classList.remove('over');const id=e.dataTransfer.getData('text/plain');if(CARPS.some(c=>c.id===id)){la3.from=[e.clientX,e.clientY];mixAdd(id)}});
  tr.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){mixList.splice(+b.dataset.i,1);mixCalc()}});
  $('mix-clear').addEventListener('click',()=>{mixList=[];la3Clear();mixCalc()})}
 function mixCalc(from){
- const box=$('mix');box.classList.toggle('hidden',$('section').value!=='la');if(box.classList.contains('hidden'))return;
+ const box=$('mix');box.classList.toggle('hidden',$('section').value!=='la');if(box.classList.contains('hidden'))return;if(la3.el){la3.el.classList.add('on');la3.el.dataset.hint=t('mix_sy')}
  const tr=$('mix-tray'),res=$('mix-res'),ad=pt==='vuxen',C=id=>CARPS.find(c=>c.id===id);
  tr.dataset.empty=t('mix_drop');
  tr.innerHTML=mixList.map((id,i)=>`<button type="button" data-i="${i}" title="${esc(t('mix_rm')+' '+C(id).name)}">${carpSVG(C(id))}</button>`).join('');
@@ -1442,7 +1713,7 @@ function calculateDose(){
  if(o.block){out.value=t('out_block');return}
  if(o.need){out.value=t(o.need==='a'?'out_a':'out_w');return}
  const f=FORMS[o.drug]&&FORMS[o.drug][$('formulation').value];
- out.value=doseText(o,f);showInstr(instruction(o,f));syringeShow(o,f);if(!PRAC&&f&&!f.liq)practical(o,f);pillShow(PRAC,f);mixShow(f,o.drug)}
+ out.value=ITL(doseText(o,f));showInstr(instruction(o,f));syringeShow(o,f);if(!PRAC&&f&&!f.liq)practical(o,f);pillShow(PRAC,f);mixShow(f,o.drug)}
 
 
 // ===================== Boken / Book =====================
@@ -1464,7 +1735,7 @@ SRC.syrgas=SRCA.syrgas={p:22,b:[[35.3,39.48,52.88,2.74],[35.3,43.22,28.84,2.74]]
 SRC.fl_tab={p:49,b:[[35.8,75.63,42.5,2.8],[35.8,79.21,43.59,2.74],[35.8,80.97,35.93,2.74],[35.8,82.75,20.78,2.74],[35.8,84.53,23.15,2.74],[35.8,86.3,35.04,2.74]]};SRCA.fl_tab={p:49,b:[[35.8,75.63,42.5,2.8],[35.8,79.21,43.59,2.74],[35.8,80.97,35.93,2.74],[35.8,86.3,35.04,2.74]]};
 SRC.napro_tmd=SRCA.napro_tmd={p:86,b:[[11.16,49.95,75.62,2.29],[11.16,51.91,72.36,2.29],[11.16,53.87,77.26,2.29],[11.16,55.83,24.42,2.29]]};
 const NPAGES=185;
-const IMG=(n,hi)=>n<1||n>NPAGES?'':`book/${hi?'h':'l'}${String(n).padStart(3,'0')}.jpg`;
+const IMG=(n,hi)=>n<1||n>NPAGES?'':`book/${hi?'p':'m'}${String(n).padStart(3,'0')}.webp`;
 const HI=new Set([...Object.values(SRC),...Object.values(SRCA)].map(s=>s.p));
 const loaded={};
 function preload(url){if(!url)return Promise.resolve();return loaded[url]||(loaded[url]=new Promise(res=>{const i=new Image();i.onload=i.onerror=()=>res();i.src=url}))}
@@ -1570,7 +1841,7 @@ class Book{
   addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,select,textarea'))return;const r=this.el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;if(e.key==='ArrowRight')this.page(1);if(e.key==='ArrowLeft')this.page(-1)});
   this.navState();
  }
- set(div,n){const hi=HI.has(n)&&n===this.target;const u=IMG(n,hi||HI.has(n));div.style.backgroundImage=u?`url(${u})`:'none';div.classList.toggle('empty',!u);div.dataset.n=n}
+ set(div,n){const hi=HI.has(n)&&n===this.target;const u=IMG(n);div.style.backgroundImage=u?`url(${u})`:'none';div.classList.toggle('empty',!u);div.dataset.n=n}
  show(s){if(!s)return;this.want=s;if(!this.busy)this.run()}
  navState(){const L=LI(),on=this.cur&&leftOf(this.cur.p)===this.left&&!this.el.classList.contains('closed');
   this.nav.querySelector('.prev').disabled=this.el.classList.contains('closed');
@@ -1583,7 +1854,7 @@ class Book{
   const next=this.left+2*dir;
   if(next<0){this.el.classList.add('closed');this.left=0;this.set(this.L,0);this.set(this.R,1);this.busy=false;this.cap.textContent=t('book_idle');this.navState();return}
   if(next>NPAGES){this.busy=false;return}
-  await Promise.race([Promise.all([preload(IMG(next,HI.has(next))),preload(IMG(next+1,HI.has(next+1)))]),wait(3000)]);
+  await Promise.race([Promise.all([preload(IMG(next)),preload(IMG(next+1))]),wait(3000)]);
   await this.handFlip(next,dir>0);
   if(this.cur&&leftOf(this.cur.p)===this.left)this.mark(this.cur);
   this.busy=false;this.navState();if(this.cur&&leftOf(this.cur.p)===this.left)this.cap.textContent=t('book_cap').replace('{0}',this.cur.p-1)}
@@ -1599,7 +1870,7 @@ class Book{
    if(goal!==this.left){
     const n=Math.abs(goal-this.left)/2,k=Math.min(n,slow?1:9),seq=[];
     for(let i=1;i<=k;i++)seq.push(i===k?goal:leftOf(Math.round(this.left+(goal-this.left)*i/k)));
-    await Promise.race([Promise.all(seq.flatMap(l=>[preload(IMG(l,HI.has(l))),preload(IMG(l+1,HI.has(l+1)))]).concat(preload(IMG(this.left,HI.has(this.left))),preload(IMG(this.left+1,HI.has(this.left+1))))),wait(4000)]);
+    await Promise.race([Promise.all(seq.flatMap(l=>[preload(IMG(l)),preload(IMG(l+1))]).concat(preload(IMG(this.left)),preload(IMG(this.left+1)))),wait(4000)]);
     for(let i=0;i<seq.length;i++){
      if(this.want&&i<seq.length-1)continue; // ny fråga: hoppa fram
      const d=slow?1:i===seq.length-1?750:i===0?450:200;
@@ -1628,13 +1899,38 @@ class Book{
   for(const [x,y,w,h] of bs){const d=document.createElement('div');d.className='hl';
    Object.assign(d.style,{left:(x-1)+'%',top:(y-0.3)+'%',width:(w+2)+'%',height:(h+0.6)+'%'});pg.append(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('on')))}
  }
- zoom(e){const s=this.cur,onT=s&&leftOf(s.p)===this.left;
-  if(!onT){if(this.el.classList.contains('closed'))return;const r=this.el.getBoundingClientRect(),n=this.left+((e&&e.clientX>r.left+r.width/2)?1:0);if(!IMG(n,false))return;
-   const o=document.createElement('div');o.id='zoom';const pg=document.createElement('div');pg.style.backgroundImage=`url(${IMG(n,HI.has(n))})`;o.append(pg);o.addEventListener('click',()=>o.remove());document.body.append(o);return}
-  const o=document.createElement('div');o.id='zoom';const pg=document.createElement('div');pg.style.backgroundImage=`url(${IMG(s.p,true)})`;o.append(pg);
-  for(const [x,y,w,h] of s.b){const d=document.createElement('div');d.className='hl on';Object.assign(d.style,{left:(x-1)+'%',top:(y-0.3)+'%',width:(w+2)+'%',height:(h+0.6)+'%'});pg.append(d)}
-  o.addEventListener('click',()=>o.remove());document.body.append(o)}
+ zoom(e){if(this.el.classList.contains('closed'))return;const r=this.el.getBoundingClientRect(),n=this.left+((e&&e.clientX>r.left+r.width/2)?1:0);if(!IMG(n))return;
+  const s=this.cur;pageZoom(n,s&&s.p===n?s.b:[])}
 }
+// Förstorad sida: nyp/hjul för zoom, dra för att flytta, dubbeltryck växlar, pilar byter sida
+function pageZoom(n,boxes){document.getElementById('zoom')?.remove();
+ const o=document.createElement('div');o.id='zoom';o.innerHTML='<div class="zw"><div class="zp"></div></div><button type="button" class="zx" aria-label="Stäng">✕</button><button type="button" class="zn zl" aria-label="‹">‹</button><button type="button" class="zn zr" aria-label="›">›</button><div class="zc"></div>';
+ document.body.append(o);const wv=o.querySelector('.zw'),pg=o.querySelector('.zp');let sc=1,tx=0,ty=0,cur=n;
+ const apply=(anim)=>{pg.style.transition=anim?'transform .25s ease':'none';pg.style.transform=`translate(${tx}px,${ty}px) scale(${sc})`};
+ const clampT=()=>{const W=pg.offsetWidth,H=pg.offsetHeight,mx=Math.max(0,(W*sc-wv.clientWidth)/2),my=Math.max(0,(H*sc-wv.clientHeight)/2);tx=Math.max(-mx,Math.min(mx,tx));ty=Math.max(-my,Math.min(my,ty));if(sc<=1){tx=0;ty=0}};
+ const zoomAt=(ns,cx,cy,anim)=>{ns=Math.max(1,Math.min(4,ns));const rr=wv.getBoundingClientRect(),px=cx-rr.left-rr.width/2,py=cy-rr.top-rr.height/2;tx=px-(px-tx)*ns/sc;ty=py-(py-ty)*ns/sc;sc=ns;clampT();apply(anim)};
+ const load=k=>{if(!IMG(k))return;cur=k;sc=1;tx=0;ty=0;apply(false);pg.style.backgroundImage=`url(${IMG(k,true)})`;pg.innerHTML='';
+  for(const [x,y,w,h] of (k===n?boxes:[])){const d=document.createElement('div');d.className='hl on';Object.assign(d.style,{left:(x-1)+'%',top:(y-0.3)+'%',width:(w+2)+'%',height:(h+0.6)+'%'});pg.append(d)}
+  o.querySelector('.zc').textContent=(lang==='sv'?'Sida ':lang==='it'?'Pagina ':'Page ')+k;o.querySelector('.zl').disabled=k<=1;o.querySelector('.zr').disabled=k>=NPAGES;preload(IMG(k-1,true));preload(IMG(k+1,true))};
+ const close=()=>{o.remove();removeEventListener('keydown',key)};
+ const key=e=>{if(e.key==='Escape')close();if(e.key==='ArrowRight'){e.stopPropagation();load(cur+1)}if(e.key==='ArrowLeft'){e.stopPropagation();load(cur-1)}};
+ addEventListener('keydown',key,true);
+ o.querySelector('.zx').onclick=close;o.querySelector('.zl').onclick=()=>load(cur-1);o.querySelector('.zr').onclick=()=>load(cur+1);
+ const pts=new Map();let last=null,pinch=null,moved=0,lastTap=0,swipe=null;
+ wv.addEventListener('pointerdown',e=>{wv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=0;
+  if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:sc}}else{last=[e.clientX,e.clientY];swipe=[e.clientX,e.clientY]}});
+ wv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===2&&pinch){const [a,b]=[...pts.values()];zoomAt(pinch.s*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d,(a[0]+b[0])/2,(a[1]+b[1])/2,false);moved=99;return}
+  if(last){const dx=e.clientX-last[0],dy=e.clientY-last[1];moved+=Math.abs(dx)+Math.abs(dy);last=[e.clientX,e.clientY];if(sc>1){tx+=dx;ty+=dy;clampT();apply(false)}}});
+ const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(pts.size===1){last=[...pts.values()][0]}
+  if(pts.size===0){last=null;
+   if(sc<=1&&swipe&&moved>20){const dx=e.clientX-swipe[0];if(Math.abs(dx)>60)load(cur+(dx<0?1:-1))}
+   else if(moved<8){const now=performance.now();if(now-lastTap<320){zoomAt(sc>1.2?1:2.5,e.clientX,e.clientY,true);lastTap=0}else lastTap=now}
+   swipe=null}};
+ wv.addEventListener('pointerup',up);wv.addEventListener('pointercancel',up);
+ wv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(sc*Math.exp(-e.deltaY*0.0018),e.clientX,e.clientY,false)},{passive:false});
+ o.addEventListener('click',e=>{if(e.target===o)close()});
+ load(n)}
 let calcBook=null,calcTimer=null;
 function showCalcBook(id){
  clearTimeout(calcTimer);
