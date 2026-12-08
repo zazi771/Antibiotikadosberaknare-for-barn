@@ -279,14 +279,26 @@
         .bookclip { max-width: 760px; margin: 12px auto 4px; overflow: hidden; border-radius: 6px; }
         .bookz { transform-origin: 50% 50%; transition: transform .1s linear; }
         .bookz .book { margin: 0 auto; }
-        #calc-book.zfx { padding-bottom: 22vh; }
         #syr { display: none; background: var(--card); border-radius: 18px; box-shadow: var(--sh); padding: 18px 20px 10px; margin-top: 14px; }
         .syr-h { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 0; }
         .syr-big { font-size: 34px; font-weight: 700; letter-spacing: -.03em; }
         .syr-sub { color: var(--tx2); font-size: 15px; }
         .syr-svg { width: 100%; height: auto; display: block; margin: 8px 0 0; }
+        .s3 { position: relative; width: 100%; margin: 26px 0 10px; filter: drop-shadow(0 10px 12px rgba(0,0,0,.14)); }
+        .s3 img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+        .s3m { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--acc); transition: opacity .3s; }
+        .s3m span { position: absolute; bottom: 100%; left: 0; transform: translateX(-50%); font-size: 14px; font-weight: 600; color: var(--acc); white-space: nowrap; }
+        .syr-note { margin-top: 6px; font-size: 15px; font-weight: 600; color: #b25000; }
         .syr-n { font-size: 13px; fill: #86868b; font-family: inherit; }
         .syr-m { font-size: 15px; font-weight: 600; fill: var(--acc); font-family: inherit; }
+        /* Bläddring */
+        .booknav { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 10px 0 0; }
+        .bn { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--seg); color: var(--tx); font-size: 24px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0 0 3px; transition: background .2s; }
+        .bn:hover:not(:disabled) { background: #dcdce1; } .bn:disabled { opacity: .35; cursor: default; }
+        .bn.back { width: auto; height: 34px; border-radius: 980px; padding: 0 16px; font-size: 14px; font-weight: 600; color: var(--acc); }
+        .bn.back.hidden { display: none; }
+        .book .hand { position: absolute; left: 0; top: 0; display: none; z-index: 6; pointer-events: none; max-width: none; -webkit-mask-image: linear-gradient(to right, #000 75%, transparent 98%); mask-image: linear-gradient(to right, #000 75%, transparent 98%); }
+        .bookclip { overflow: hidden; }
     </style>
 </head>
 <body>
@@ -1285,52 +1297,29 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // ===================== Scrolleffekter / Scroll effects =====================
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const clamp01=x=>x<0?0:x>1?1:x;
-// 1) Boken zoomar in mot den gula markeringen när man scrollar
-function bookOrigin(s){if(!s||!s.b||!s.b.length)return null;
- const off=s.p%2?50:0;let x0=100,x1=0,y0=100,y1=0;
- for(const [x,y,w,h] of s.b){x0=Math.min(x0,x-1);x1=Math.max(x1,x+w+1);y0=Math.min(y0,y-0.3);y1=Math.max(y1,y+h+0.3)}
- const ox=off+(x0+x1)/4,oy=(y0+y1)/2,wb=(x1-x0)/2,hb=y1-y0;
- return {ox,oy,S:Math.max(1.3,Math.min(2.6,82/wb,80/hb))}}
-function bookFx(){if(!calcBook)return;const z=calcBook.z,o=calcBook.org;
- if(!o||RM.matches||calcBook.busy||$('calc-book').style.display==='none'){z.style.transform='';return}
- const r=z.getBoundingClientRect(),vh=innerHeight,c=r.top+r.height/2;
- let p=clamp01((vh*0.78-c)/(vh*0.36));const rem=document.documentElement.scrollHeight-(scrollY+vh);if(scrollY>0)p=Math.max(p,clamp01(1-rem/(r.height*0.6)));const e=p*p*(3-2*p);
- z.style.transformOrigin=`${o.ox}% ${o.oy}%`;
- z.style.transform=e?`translate(${(50-o.ox)*e}%, ${(50-o.oy)*e}%) scale(${1+(o.S-1)*e})`:'';
- calcBook.el.style.cursor=e>.5?'zoom-out':'';}
 // 2) Doseringsspruta som fylls upp till beräknad mängd när man scrollar
+const SYR3D={"1": {"w": 1557, "h": 109, "x0": 0.08968, "dx": 0.377193, "xf": 0.07644}, "5": {"w": 1523, "h": 190, "x0": 0.09599, "dx": 0.074471, "xf": 0.07091}, "10": {"w": 1516, "h": 212, "x0": 0.09073, "dx": 0.037812, "xf": 0.06228}};
+const HAND_TIP={x:0.0213,y:0.4090};
 let syr=null;
 function syringeShow(o,f){const el=$('syr');syr=null;
  if(!o||!f||!f.liq||o.mg==null||o.la){el.style.display='none';el.innerHTML='';return}
  const lo=Math.round(o.mg/f.c*100)/100,hi=o.mgHi?Math.round(o.mgHi/f.c*100)/100:lo;
- const cap=[1,2,3,5,10,20].find(c=>hi<=c)||Math.ceil(hi/10)*10;
- syr={lo,hi,cap};
- const X0=60,BW=360,mx=v=>X0+BW*v/cap,step=cap<=1?0.1:cap<=3?0.1:cap<=5?0.2:cap<=10?0.5:1,lab=cap<=1?0.2:cap<=3?0.5:cap<=5?1:cap<=10?1:5;
- let ticks='';for(let i=0;i<=Math.round(cap/step);i++){const v=i*step,x=mx(v),big=Math.abs(v/lab-Math.round(v/lab))<1e-6;
-  ticks+=`<line x1="${x}" y1="31" x2="${x}" y2="${big?46:39}" stroke="#636366" stroke-width="${big?1.4:1}"/>`+(big?`<text x="${x}" y="96" text-anchor="middle" class="syr-n">${fmt(Math.round(v*10)/10)}</text>`:'')}
+ const n=hi>10?Math.ceil(hi/10):1,v=Math.round(lo/n*100)/100,cap=hi/n<=1?1:hi/n<=5?5:10,M=SYR3D[cap];
+ syr={v,M};
  const L=LI(),drug=(DN[$('antibiotic').value]||DN[o.drug]||['',''])[L].replace(/ \(.*$/,'');
- el.innerHTML=`<div class="syr-h"><span class="syr-big">${fmt(lo)}${hi!==lo?'–'+fmt(hi):''} ml</span><span class="syr-sub">${esc(drug)} · ${fmt(f.c)} mg/ml</span></div>
- <svg viewBox="0 0 900 104" class="syr-svg" role="img" aria-label="${fmt(lo)} ml">
-  <rect x="${X0}" y="30" width="${BW}" height="44" rx="6" fill="#fff" stroke="#c7c7cc" stroke-width="1.5"/>
-  <rect id="syr-liq" x="${X0}" y="31" width="0" height="42" fill="url(#syrG)"/>
-  ${hi!==lo?`<rect x="${mx(lo)}" y="31" width="${mx(hi)-mx(lo)}" height="42" fill="#0071e3" opacity=".12"/>`:''}
-  <defs><linearGradient id="syrG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#2f8cff"/></linearGradient></defs>
-  <path d="M${X0} 44h-26a4 4 0 0 0-4 4v8a4 4 0 0 0 4 4h26z" fill="#fff" stroke="#c7c7cc" stroke-width="1.5"/>
-  ${ticks}
-  <line x1="${mx(lo)}" y1="18" x2="${mx(lo)}" y2="86" stroke="#0071e3" stroke-width="2" stroke-dasharray="4 3"/>
-  <text x="${mx(lo)}" y="12" text-anchor="middle" class="syr-m">${fmt(lo)} ml</text>
-  <rect x="${X0+BW}" y="24" width="8" height="56" rx="3" fill="#c7c7cc"/>
-  <g id="syr-pl"><rect x="0" y="33" width="10" height="38" rx="3" fill="#3a3a3c"/><rect x="10" y="48" width="${BW+40}" height="8" rx="3" fill="#d1d1d6"/><rect x="${BW+46}" y="26" width="10" height="52" rx="4" fill="#d1d1d6"/></g>
- </svg>`;
+ const note=n>1?`<div class="syr-note">${L?`Fill the syringe ${n} times: ${n} × ${fmt(v)} ml`:`Fyll sprutan ${n} gånger: ${n} × ${fmt(v)} ml`}</div>`:'';
+ el.innerHTML=`<div class="syr-h"><span class="syr-big">${fmt(lo)}${hi!==lo?'–'+fmt(hi):''} ml</span><span class="syr-sub">${esc(drug)} · ${fmt(f.c)} mg/ml · ${L?'syringe':'spruta'} ${cap} ml</span></div>${note}
+ <div class="s3" style="aspect-ratio:${M.w}/${M.h}"><img class="s3l" src="book/syr/${cap}l.webp" alt=""><img class="s3p" src="book/syr/${cap}p.webp" alt=""><img class="s3b" src="book/syr/${cap}b.webp" alt="${fmt(v)} ml"><div class="s3m" style="left:${(M.xf+M.dx*v)*100}%"><span>${fmt(v)} ml</span></div></div>`;
  el.style.display='block';syrFx()}
-function syrFx(){if(!syr)return;const el=$('syr'),liq=$('syr-liq'),pl=$('syr-pl');if(!liq)return;
+function syrFx(){if(!syr)return;const el=$('syr'),l=el.querySelector('.s3l'),p=el.querySelector('.s3p');if(!l)return;
  const r=el.getBoundingClientRect(),vh=innerHeight;
- let p=RM.matches?1:clamp01((vh*0.92-r.top)/(vh*0.45));
- if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)p=1;
- const e=p*p*(3-2*p),v=syr.lo*e,X0=60,BW=360,w=BW*v/syr.cap;
- liq.setAttribute('width',w);pl.setAttribute('transform',`translate(${X0+w} 0)`)}
+ let q=RM.matches?1:clamp01((vh*0.95-r.top)/(vh*0.45));
+ if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)q=1;
+ const e=q*q*(3-2*q),cur=syr.v*e,M=syr.M;
+ l.style.clipPath=`inset(0 ${100-(M.x0+M.dx*cur)*100}% 0 0)`;p.style.transform=`translateX(${M.dx*cur*100}%)`;
+ el.querySelector('.s3m').style.opacity=e>.97?1:0}
 let fxq=false;
-function scrollFx(){if(fxq)return;fxq=true;requestAnimationFrame(()=>{fxq=false;bookFx();syrFx()})}
+function scrollFx(){if(fxq)return;fxq=true;requestAnimationFrame(()=>{fxq=false;syrFx()})}
 addEventListener('scroll',scrollFx,{passive:true});addEventListener('resize',scrollFx);
 class Book{
  constructor(host){
@@ -1343,14 +1332,55 @@ class Book{
   this.z.append(this.el);this.clip.append(this.z);host.append(this.clip,this.cap);
   this.left=0;this.set(this.L,0);this.set(this.R,1); // stängd bok: omslaget till höger
   this.el.classList.add('closed');this.cap.textContent=t('book_idle');
-  this.el.addEventListener('click',()=>this.zoom());
+  this.nav=document.createElement('div');this.nav.className='booknav';
+  this.nav.innerHTML='<button type="button" class="bn prev" aria-label="Föregående sida">‹</button><button type="button" class="bn back hidden"></button><button type="button" class="bn next" aria-label="Nästa sida">›</button>';
+  host.append(this.nav);
+  this.nav.querySelector('.prev').addEventListener('click',()=>this.page(-1));
+  this.nav.querySelector('.next').addEventListener('click',()=>this.page(1));
+  this.nav.querySelector('.back').addEventListener('click',()=>{if(this.cur&&!this.busy)this.show(this.cur)});
+  this.hand=document.createElement('img');this.hand.className='hand';this.hand.src='book/hand.png';this.hand.alt='';this.el.append(this.hand);
+  let sx=null,moved=false;
+  this.el.addEventListener('pointerdown',e=>{sx=e.clientX;moved=false});
+  this.el.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>40){moved=true;this.page(dx<0?1:-1)}});
+  this.el.addEventListener('click',e=>{if(moved){moved=false;return}this.zoom(e)});
+  addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,select,textarea'))return;const r=this.el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;if(e.key==='ArrowRight')this.page(1);if(e.key==='ArrowLeft')this.page(-1)});
+  this.navState();
  }
  set(div,n){const hi=HI.has(n)&&n===this.target;const u=IMG(n,hi||HI.has(n));div.style.backgroundImage=u?`url(${u})`:'none';div.classList.toggle('empty',!u);div.dataset.n=n}
  show(s){if(!s)return;this.want=s;if(!this.busy)this.run()}
+ navState(){const L=LI(),on=this.cur&&leftOf(this.cur.p)===this.left&&!this.el.classList.contains('closed');
+  this.nav.querySelector('.prev').disabled=this.el.classList.contains('closed');
+  this.nav.querySelector('.next').disabled=this.left+2>NPAGES;
+  const bk=this.nav.querySelector('.back');bk.classList.toggle('hidden',!this.cur||on);bk.textContent=L?'Back to the highlighted text':'Till markerad text';
+  if(!on&&!this.el.classList.contains('closed'))this.cap.textContent=(L?'Pages ':'Sidorna ')+Math.max(this.left-1,0)+'–'+(this.left)+(L?' – swipe or use the arrows':' – svep eller använd pilarna')}
+ async page(dir){if(this.busy)return;this.busy=true;
+  this.el.querySelectorAll('.hl').forEach(h=>h.remove());
+  if(this.el.classList.contains('closed')){if(dir<0){this.busy=false;return}this.el.classList.remove('closed');await wait(slow?0:600);this.busy=false;this.navState();return}
+  const next=this.left+2*dir;
+  if(next<0){this.el.classList.add('closed');this.left=0;this.set(this.L,0);this.set(this.R,1);this.busy=false;this.cap.textContent=t('book_idle');this.navState();return}
+  if(next>NPAGES){this.busy=false;return}
+  await Promise.race([Promise.all([preload(IMG(next,HI.has(next))),preload(IMG(next+1,HI.has(next+1)))]),wait(3000)]);
+  await this.handFlip(next,dir>0);
+  if(this.cur&&leftOf(this.cur.p)===this.left)this.mark(this.cur);
+  this.busy=false;this.navState();if(this.cur&&leftOf(this.cur.p)===this.left)this.cap.textContent=t('book_cap').replace('{0}',this.cur.p-1)}
+ async handFlip(next,fwd){const h=this.hand,ms=slow?1:900;
+  if(slow||!h.complete||!h.naturalWidth){await this.flip(next,ms);return}
+  // fingertoppen (TIP) följer bladets ytterkant
+  const T=HAND_TIP,W=this.el.clientWidth,hw=W*0.95,tipX=k=>fwd?50+50*Math.cos(Math.PI*k):50-50*Math.cos(Math.PI*k);
+  h.style.width=hw+'px';h.style.transform=fwd?'':'scaleX(-1)';
+  const pos=(xp,yp,extra='')=>{const x=W*xp/100,y=this.el.clientHeight*yp/100;const dx=fwd?x-T.x*hw:x-(1-T.x)*hw;return `translate(${dx}px, ${y-T.y*h.clientHeight}px)${fwd?'':' scaleX(-1)'}${extra}`};
+  h.style.display='block';
+  const y0=86,ease='cubic-bezier(.45,.05,.4,1)';
+  await h.animate([{transform:pos(fwd?118:-18,y0+6),opacity:0},{transform:pos(fwd?100:0,y0),opacity:1}],{duration:380,easing:'ease-out',fill:'forwards'}).finished;
+  const ks=[];for(let i=0;i<=10;i++){const k=i/10;ks.push({offset:k,transform:pos(tipX(k),y0-14*Math.sin(Math.PI*k))})}
+  const a=h.animate(ks,{duration:ms,easing:ease,fill:'forwards'});
+  await Promise.all([this.flip(next,ms),a.finished]);
+  await h.animate([{transform:pos(fwd?0:100,y0),opacity:1},{transform:pos(fwd?-14:114,y0+8),opacity:0}],{duration:320,easing:'ease-in',fill:'forwards'}).finished;
+  h.getAnimations().forEach(x=>x.cancel());h.style.display='none'}
  async run(){
   this.busy=true;
   while(this.want){
-   const s=this.want;this.want=null;this.target=s.p;this.cur=s;this.org=null;
+   const s=this.want;this.want=null;this.target=s.p;this.cur=s;
    this.el.querySelectorAll('.hl').forEach(h=>h.remove());
    this.cap.textContent=t('book_cap').replace('{0}',s.p-1);
    const goal=leftOf(s.p);
@@ -1367,7 +1397,7 @@ class Book{
    }
    this.mark(s);
   }
-  this.busy=false;scrollFx();
+  this.busy=false;this.navState();
  }
  flip(next,ms){return new Promise(res=>{
   const fwd=next>this.left,leaf=document.createElement('div');
@@ -1386,9 +1416,10 @@ class Book{
   for(const [bs,pg] of [[s.b,s.p%2?this.R:this.L],[s.b2||[],s.p%2?this.L:this.R]])
   for(const [x,y,w,h] of bs){const d=document.createElement('div');d.className='hl';
    Object.assign(d.style,{left:(x-1)+'%',top:(y-0.3)+'%',width:(w+2)+'%',height:(h+0.6)+'%'});pg.append(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('on')))}
-  this.org=bookOrigin(s);$('calc-book').classList.add('zfx');
  }
- zoom(){const s=this.cur;if(!s)return;if(this.z.style.transform){scrollTo({top:scrollY+this.clip.getBoundingClientRect().top-80,behavior:'smooth'});return}
+ zoom(e){const s=this.cur,onT=s&&leftOf(s.p)===this.left;
+  if(!onT){if(this.el.classList.contains('closed'))return;const r=this.el.getBoundingClientRect(),n=this.left+((e&&e.clientX>r.left+r.width/2)?1:0);if(!IMG(n,false))return;
+   const o=document.createElement('div');o.id='zoom';const pg=document.createElement('div');pg.style.backgroundImage=`url(${IMG(n,HI.has(n))})`;o.append(pg);o.addEventListener('click',()=>o.remove());document.body.append(o);return}
   const o=document.createElement('div');o.id='zoom';const pg=document.createElement('div');pg.style.backgroundImage=`url(${IMG(s.p,true)})`;o.append(pg);
   for(const [x,y,w,h] of s.b){const d=document.createElement('div');d.className='hl on';Object.assign(d.style,{left:(x-1)+'%',top:(y-0.3)+'%',width:(w+2)+'%',height:(h+0.6)+'%'});pg.append(d)}
   o.addEventListener('click',()=>o.remove());document.body.append(o)}
