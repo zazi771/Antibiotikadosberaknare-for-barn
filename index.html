@@ -23,7 +23,11 @@
         .hidden { display: none; }
         #recommended-dose { background-color: #e6ffe6; }
         #formula-explanation { background-color: #f0f0f0; padding: 15px; margin-top: 20px; border-radius: 5px; }
-        .lang { text-align: right; }
+        #top { position: relative; margin-bottom: 16px; }
+        #top img { display: block; width: 100%; height: auto; border-radius: 14px; }
+        #top .lang { position: absolute; top: 8px; right: 10px; }
+        @media (max-width: 700px) { #top { display: flex; flex-direction: column-reverse; gap: 6px; } #top .lang { position: static; align-self: flex-end; } }
+        .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
         .lang button { width: auto; padding: 4px 10px; cursor: pointer; background: #fff; border: 1px solid #ccc; }
         .lang button.on { background: #333; color: #fff; border-color: #333; }
         details#ai { margin-top: 20px; }
@@ -117,8 +121,9 @@
 </head>
 <body>
 <div class="container">
+    <header id="top"><img src="banner.jpg" alt="" width="1290" height="472">
     <div class="lang"><button type="button" data-l="sv">SV</button> <button type="button" data-l="en">EN</button></div>
-    <h1 data-t="title"></h1>
+    <h1 data-t="title" class="vh"></h1></header>
 
     <div>
         <label for="section" data-t="l_section"></label>
