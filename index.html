@@ -29,6 +29,12 @@
         .bl { padding: 8px 10px; border-radius: 5px; border-left: 6px solid; background: #fff; }
         .bl.r { border-color: #c62828; background: #fde2e2; } .bl.y { border-color: #e0a800; background: #fff4cc; } .bl.n { border-color: #888; }
         .bl ul { margin: 4px 0 0; padding-left: 20px; }
+        .bl.g { border-color: #2e7d32; background: #e3f3e4; }
+        .bchips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .bgrp { flex-basis: 100%; font-weight: bold; margin-top: 4px; }
+        .bchip { width: auto; padding: 6px 10px; border: 1px solid #bbb; border-radius: 16px; background: #fff; color: #1a1a1a; cursor: pointer; font: inherit; font-size: 14px; }
+        .bchip.on { background: #333; color: #fff; border-color: #333; }
+        #bl-inr input { width: 5em; padding: 4px; }
         .emerg { white-space: normal; margin-top: 10px; border-top: 1px solid #e6d98a; padding-top: 6px; }
         .em { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px dashed #e6d98a; }
         .em-img { flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px; background: #fff; border-radius: 6px; padding: 4px; }
@@ -716,21 +722,51 @@ const PREG={
 PREG.midazr=PREG.midaz;
 
 // Blödningsrisk: röd = remiss/kontakt, gul = allmäntandvård med lokal hemostas (1177 2025-11-07, RMR VGR juni 2026)
-const BLEED=[
- ['r',['Remiss till specialisttandvård eller kontakt med behandlande läkare','Refer to specialist dental care or contact the treating doctor'],[
-  ['Antikoagulantia + trombocythämmare, eller dubbel trombocythämning (t.ex. ASA + klopidogrel/tikagrelor)','Anticoagulant + antiplatelet drug, or dual antiplatelet therapy (e.g. aspirin + clopidogrel/ticagrelor)'],
-  ['Warfarin med INR över 3 eller instabilt INR','Warfarin with INR above 3 or unstable INR'],
-  ['Grav lever- eller njursvikt, blödarsjuka (hemofili, von Willebrand), lågt trombocytantal, högdos cytostatika','Severe liver or kidney failure, bleeding disorder (haemophilia, von Willebrand), low platelet count, high-dose cytostatics'],
-  ['Tidigare blödningskomplikation i samband med tandvård','Previous bleeding complication after dental treatment'],
-  ['DOAK eller warfarin inför större ingrepp (visdomstand, flera extraktioner, implantat)','DOAC or warfarin before larger surgery (wisdom tooth, multiple extractions, implants)']]],
- ['y',['Ökad risk – kan behandlas i allmäntandvården','Increased risk – can be treated in general dental practice'],[
-  ['Warfarin (Waran): INR-prov högst 1 dygn gammalt, ska vara ≤ 3. Samordna gärna med patientens ordinarie provtagning.','Warfarin: INR test no older than 24 hours, must be ≤ 3. Preferably coordinate with the patient’s regular test.'],
-  ['DOAK (apixaban/Eliquis, rivaroxaban/Xarelto, edoxaban/Lixiana, dabigatran/Pradaxa): ingen provtagning behövs.','DOAC (apixaban/Eliquis, rivaroxaban/Xarelto, edoxaban/Lixiana, dabigatran/Pradaxa): no blood test needed.'],
-  ['En trombocythämmare (lågdos-ASA/Trombyl, klopidogrel, tikagrelor, prasugrel).','A single antiplatelet drug (low-dose aspirin, clopidogrel, ticagrelor, prasugrel).'],
-  ['SSRI, omega-3, ginkgo, vitlök, johannesört – liten tilläggsrisk.','SSRIs, omega-3, ginkgo, garlic, St John’s wort – small additional risk.']]]];
-const BLEED_DO=[['Boka förmiddag, inte dagen före helg. Vid flera extraktioner: börja med enstaka tänder; depuration några få ytor första gången.','Book a morning, not the day before a weekend. Multiple extractions: start with one or a few teeth; scaling a few surfaces at the first visit.'],
- ['Atraumatiskt ingrepp, hemostatikum i alveolen, tät sutur och kompress med tranexamsyra 10 % i 30–60 minuter.','Atraumatic procedure, haemostatic agent in the socket, tight sutures and gauze with 10 % tranexamic acid for 30–60 minutes.']];
-function bleedBox(){const L=LI();return `<div class="bleed">${BLEED.map(g=>`<div class="bl ${g[0]}"><b>${esc(g[1][L])}</b><ul>${g[2].map(x=>`<li>${esc(x[L])}</li>`).join('')}</ul></div>`).join('')}<div class="bl n"><b>${L?'Planning and local haemostasis':'Planering och lokal hemostas'}</b><ul>${BLEED_DO.map(x=>`<li>${esc(x[L])}</li>`).join('')}</ul></div></div>`}
+// Riskkalkylator: m = antitrombotiskt läkemedel (två eller fler → hög risk), w = warfarin (INR), x = sjukdom/anamnes (hög risk), s = liten tilläggsrisk, big = större ingrepp
+const BITEMS=[
+ ['g',['Antikoagulantia','Anticoagulants']],
+ ['warf','w',['Waran (warfarin)','Waran (warfarin)']],
+ ['apix','m',['Eliquis (apixaban)','Eliquis (apixaban)']],
+ ['riva','m',['Xarelto (rivaroxaban)','Xarelto (rivaroxaban)']],
+ ['edox','m',['Lixiana (edoxaban)','Lixiana (edoxaban)']],
+ ['dabi','m',['Pradaxa (dabigatran)','Pradaxa (dabigatran)']],
+ ['lmh','m',['Fragmin/Klexane/Innohep (heparin-sprutor)','Fragmin/Klexane/Innohep (heparin injections)']],
+ ['g',['Trombocythämmare','Antiplatelet drugs']],
+ ['asa','m',['Trombyl (ASA lågdos)','Trombyl (low-dose aspirin)']],
+ ['klop','m',['Plavix (klopidogrel)','Plavix (clopidogrel)']],
+ ['tika','m',['Brilique (tikagrelor)','Brilique (ticagrelor)']],
+ ['pras','m',['Efient (prasugrel)','Efient (prasugrel)']],
+ ['dipy','m',['Persantin (dipyridamol)','Persantin (dipyridamole)']],
+ ['nsaid','m',['NSAID eller ASA i smärtstillande dos','NSAID or aspirin at analgesic dose']],
+ ['g',['Övrigt','Other']],
+ ['ssri','s',['SSRI','SSRI']],
+ ['nat','s',['Omega-3, ginkgo, vitlök, johannesört','Omega-3, ginkgo, garlic, St John’s wort']],
+ ['lever','x',['Grav lever- eller njursvikt','Severe liver or kidney failure']],
+ ['blod','x',['Blödarsjuka (hemofili, von Willebrand)','Bleeding disorder (haemophilia, von Willebrand)']],
+ ['trc','x',['Lågt trombocytantal / högdos cytostatika','Low platelet count / high-dose cytostatics']],
+ ['prev','x',['Tidigare blödning efter tandvård','Previous bleeding after dental treatment']],
+ ['big','big',['Större ingrepp: visdomstand, flera extraktioner, implantat','Larger surgery: wisdom tooth, multiple extractions, implants']]];
+const bsel=new Set();let binr='';
+function bleedEval(){const L=LI(),it=BITEMS.filter(x=>x[0]!=='g'&&bsel.has(x[0])),nm=x=>x[2][L].replace(/ \(.*$/,''),why=[];
+ const anti=it.filter(x=>x[1]==='m'||x[1]==='w'),sev=it.filter(x=>x[1]==='x'),big=bsel.has('big'),warf=bsel.has('warf'),inr=parseFloat(String(binr).replace(',','.'));
+ let lvl='';
+ if(sev.length){lvl='r';why.push(sev.map(x=>x[2][L]).join(', '))}
+ if(anti.length>=2){lvl='r';why.push((L?'Combination: ':'Kombination: ')+anti.map(nm).join(' + '))}
+ if(warf&&inr>3){lvl='r';why.push(L?`INR ${fmt(inr)} – above 3`:`INR ${fmt(inr)} – över 3`)}
+ if(anti.length&&big){lvl='r';why.push(L?'Anticoagulant/antiplatelet before larger surgery':'Blodförtunnande inför större ingrepp')}
+ if(!lvl&&anti.length){lvl='y';why.push(anti.map(nm).join(''))}
+ if(!lvl&&it.some(x=>x[1]==='s')){lvl='g';why.push(L?'Small additional risk only':'Endast liten tilläggsrisk')}
+ const todo=[];
+ if(warf)todo.push(isNaN(inr)?(L?'Warfarin: INR from the last 24 hours needed – must be ≤ 3.':'Warfarin: INR-prov högst 1 dygn gammalt behövs – ska vara ≤ 3.'):inr<=3?(L?'INR ≤ 3 – OK if no more than 24 hours old.':'INR ≤ 3 – OK om provet är högst 1 dygn gammalt.'):'');
+ if(lvl==='r')todo.push(L?'Refer to specialist dental care or contact the treating doctor before the procedure. In an emergency: minimal intervention, local haemostasis, consult by phone.':'Remiss till specialisttandvård eller kontakt med behandlande läkare före ingreppet. Vid akut fall: minsta möjliga ingrepp, lokal hemostas och telefonkonsultation.');
+ if(lvl==='y')todo.push(L?'Can be treated in general dental practice with local haemostasis (sutures, haemostatic agent, tranexamic acid gauze).':'Kan behandlas i allmäntandvården med lokal hemostas (sutur, hemostatikum, kompress med tranexamsyra).');
+ if(anti.some(x=>x[0]==='apix'||x[0]==='riva'||x[0]==='edox'||x[0]==='dabi'))todo.push(L?'DOAC: no blood test needed.':'DOAK: ingen provtagning behövs.');
+ const head={r:L?'High risk':'Hög risk',y:L?'Increased risk':'Ökad risk',g:L?'Low risk':'Låg risk'}[lvl];
+ $('bl-res').className='bl '+(lvl||'n');$('bl-res').innerHTML=lvl?`<b>${head}</b>${why.length?`<div>${esc(why.join(' · '))}</div>`:''}<ul>${todo.filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:esc(L?'Select the patient’s medicines and conditions above.':'Välj patientens läkemedel och tillstånd ovan.');
+ $('bl-inr').classList.toggle('hidden',!warf)}
+function bleedBox(){const L=LI();return `<div class="bleed"><div class="bchips">${BITEMS.map(x=>x[0]==='g'?`<div class="bgrp">${esc(x[1][L])}</div>`:`<button type="button" class="bchip${bsel.has(x[0])?' on':''}" data-k="${x[0]}">${esc(x[2][L])}</button>`).join('')}</div><label id="bl-inr" class="hidden">INR: <input type="text" inputmode="decimal" id="bl-inr-v" value="${esc(binr)}" size="5"></label><div id="bl-res" class="bl n"></div></div>`}
+function bleedInit(){for(const b of document.querySelectorAll('.bchip'))b.addEventListener('click',()=>{const k=b.dataset.k;bsel.has(k)?bsel.delete(k):bsel.add(k);b.classList.toggle('on',bsel.has(k));bleedEval()});
+ const v=$('bl-inr-v');if(v)v.addEventListener('input',()=>{binr=v.value;bleedEval()});bleedEval()}
 const reasonMsg=(r,ad)=>ad&&RMA[r[0]]?RMA[r[0]][LI()]:r[LI()+3];
 const ruleFn=(id,ad)=>ad?(RA[id]||R[id]):R[id];
 const srcOf=(id,ad)=>ad?(SRCA[id]||SRC[id]):SRC[id];
@@ -776,7 +812,7 @@ function onReason(keepDrug,keepForm){
  const r=REASONS.find(x=>x[0]===$('reason').value),msg=$('message'),ab=$('antibiotic'),list=drugsFor(r,pt==='vuxen');
  ab.innerHTML=`<option value="">${t('pick_drug')}</option>`+list.map(id=>`<option value="${id}">${DN[id][LI()]}${costOf(id)==='pay'?t('cost_sfx'):''}</option>`).join('');
  if(keepDrug&&list.includes(keepDrug))ab.value=keepDrug;
- if(r&&r[0]==='blodning'){msg.innerHTML=bleedBox();msg.style.display='block'}else if(r&&reasonMsg(r,pt==='vuxen')){msg.textContent=reasonMsg(r,pt==='vuxen');if(r[0]==='anafylaxi')msg.insertAdjacentHTML('beforeend',emergBox());msg.style.display='block'}else msg.style.display='none';
+ if(r&&r[0]==='blodning'){msg.innerHTML=bleedBox();bleedInit();msg.style.display='block'}else if(r&&reasonMsg(r,pt==='vuxen')){msg.textContent=reasonMsg(r,pt==='vuxen');if(r[0]==='anafylaxi')msg.insertAdjacentHTML('beforeend',emergBox());msg.style.display='block'}else msg.style.display='none';
  $('antibiotic-section').classList.toggle('hidden',!r||!list.length);
  fillAge();onDrug(keepForm);
  if(r&&!ab.value&&SRC['r_'+r[0]])showCalcBook('r_'+r[0])}
