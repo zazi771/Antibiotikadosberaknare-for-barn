@@ -269,15 +269,21 @@
             .sn { flex: 0 0 84px; } .sn-i { width: 48px; height: 48px; }
             #sec-title { font-size: 26px; }
         }
+        /* Rubrik v2: vit tand centrerad, banner under */
+        .hd { display: flex; justify-content: center; align-items: center; position: relative; padding: 26px 0 22px; grid-template-columns: none; }
+        #top .hd .lang { position: absolute; top: 14px; right: 4px; margin: 0; }
+        .hd-logo { width: 72px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.12)); }
+        #top #banner { display: block; width: 100%; height: auto; border-radius: 22px; box-shadow: var(--sh); background: #fff; margin: 0 0 22px; }
+        @media (max-width: 700px) { .hd { padding: 44px 0 16px; } #top .hd .lang { top: 6px; } .hd-logo { width: 56px; grid-row: auto; grid-column: auto; } }
     </style>
 </head>
 <body>
 <div class="container">
     <header id="top"><div class="hd">
-        <div class="hd-t" data-t="hd_t" aria-hidden="true"></div>
+        <div class="lang"><button type="button" data-l="sv">SV</button> <button type="button" data-l="en">EN</button></div>
         <div class="hd-logo"></div>
-        <div class="hd-r"><p class="hd-s" data-t="hd_s"></p><div class="lang"><button type="button" data-l="sv">SV</button> <button type="button" data-l="en">EN</button></div></div>
     </div>
+    <img id="banner" src="banner2.jpg" alt="" width="1300" height="470">
     <h1 data-t="title" class="vh"></h1>
     <nav id="secnav" aria-label="Område"></nav></header>
     <h2 id="sec-title"></h2>
@@ -956,7 +962,7 @@ const SEC_ICON={
  mun:`<svg viewBox="0 0 64 64">${G('gMu','#5ee08a','#1fa84f')}<g transform="rotate(-35 32 32)"><rect x="29" y="22" width="6" height="40" rx="3" fill="url(#gMu)"/><rect x="27" y="6" width="10" height="18" rx="3" fill="#fff" stroke="#c9c9ce" stroke-width="1.2"/><path d="M27 10h-5M27 14h-5M27 18h-5M27 22h-5" stroke="#7cc4ff" stroke-width="2.4" stroke-linecap="round"/></g></svg>`,
  sed:`<svg viewBox="0 0 64 64">${G('gSe','#9b8cff','#5243d6')}<path d="M40 8a24 24 0 1 0 16 38A20 20 0 0 1 40 8z" fill="url(#gSe)"/><path d="M48 14l1.6 3.4L53 19l-3.4 1.6L48 24l-1.6-3.4L43 19l3.4-1.6zM56 30l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#ffcc00"/></svg>`,
  bett:`<svg viewBox="0 0 64 64">${G('gBe','#ffc46b','#ff8a00')}<path d="M14 10c0 10 1 20 4 28 3 9 10 16 20 16h10c4 0 6-3 6-6s-2-5-6-5H38c-6 0-10-4-12-10-2-7-3-15-3-23z" fill="url(#gBe)"/><circle cx="18.5" cy="12" r="6" fill="#fff" stroke="#ff8a00" stroke-width="2.4"/><path d="M40 43v-4M45 43v-4M50 43v-3" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>`};
-const TOOTH_LOGO=`<svg viewBox="0 0 100 110" aria-hidden="true"><defs><linearGradient id="gTo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fd3ff"/><stop offset=".55" stop-color="#2a8cff"/><stop offset="1" stop-color="#1555d6"/></linearGradient></defs><path d="M50 22C41 11 21 9 14 26c-6 15 1 30 6 43 4 11 4 31 13 33 9 2 8-21 17-23 9 2 8 25 17 23 9-2 9-22 13-33 5-13 12-28 6-43C79 9 59 11 50 22z" fill="url(#gTo)"/><path d="M50 22c3-9 9-15 17-17-1 8-7 14-17 17z" fill="#34c759"/><path d="M25 34c2-8 8-12 15-11" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/></svg>`;
+const TOOTH_LOGO=`<svg viewBox="0 0 100 110" aria-hidden="true"><defs><linearGradient id="gTo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f7f7f9"/><stop offset="1" stop-color="#e3e3e8"/></linearGradient></defs><path d="M50 22C41 11 21 9 14 26c-6 15 1 30 6 43 4 11 4 31 13 33 9 2 8-21 17-23 9 2 8 25 17 23 9-2 9-22 13-33 5-13 12-28 6-43C79 9 59 11 50 22z" fill="url(#gTo)" stroke="#d2d2d7" stroke-width="1"/></svg>`;
 function secNav(){const el=$('secnav');if(!el)return;const L=LI(),cur=$('section').value;
  el.innerHTML=SECTIONS.map(s=>`<button type="button" class="sn${s[0]===cur?' on':''}" data-s="${s[0]}" title="${esc(s[L+1])}"><span class="sn-i">${SEC_ICON[s[0]]||''}</span><span class="sn-l">${esc((SEC_SHORT[s[0]]||[s[1],s[2]])[L])}</span></button>`).join('');
  for(const b of el.querySelectorAll('.sn'))b.addEventListener('click',()=>{const sel=$('section');sel.value=b.dataset.s;sel.dispatchEvent(new Event('change'))});
