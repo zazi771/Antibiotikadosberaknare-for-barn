@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="only light">
+    <title>Om mig – Doskalkylatör</title>
+    <style>
+        :root { --bg: #f5f5f7; --card: #fff; --tx: #1d1d1f; --tx2: #6e6e73; --line: #d2d2d7; --seg: #e8e8ed; --acc: #0071e3; --link: #0066cc; --sh: 0 2px 14px rgba(0,0,0,.06); color-scheme: only light; }
+        html { -webkit-text-size-adjust: 100%; }
+        body { margin: 0; background: var(--bg); color: var(--tx); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 17px; line-height: 1.5; }
+        .wrap { max-width: 680px; margin: 0 auto; padding: 18px 20px 60px; }
+        .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 26px; }
+        .back { color: var(--link); text-decoration: none; font-weight: 600; font-size: 15px; }
+        .back:hover { text-decoration: underline; }
+        .lang { display: inline-flex; background: var(--seg); border-radius: 980px; padding: 2px; }
+        .lang button { border: 0; background: none; border-radius: 980px; padding: 4px 12px; font-size: 13px; cursor: pointer; color: var(--tx); font-family: inherit; }
+        .lang button.on { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12); font-weight: 600; }
+        article { background: var(--card); border-radius: 22px; box-shadow: var(--sh); padding: 30px 28px 26px; }
+        h1 { font-size: clamp(30px, 6vw, 42px); letter-spacing: -.03em; line-height: 1.1; margin: 0 0 6px; }
+        .who { color: var(--tx2); margin: 0 0 22px; font-size: 16px; }
+        article p { margin: 0 0 14px; }
+        .back2 { display: inline-block; margin-top: 18px; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="top">
+        <a class="back" href="index.html" data-t="back"></a>
+        <div class="lang"><button type="button" data-l="sv">SV</button><button type="button" data-l="en">EN</button><button type="button" data-l="it">IT</button></div>
+    </div>
+    <article>
+        <h1 data-t="h"></h1>
+        <p class="who" data-t="who"></p>
+        <p data-t="p1"></p>
+        <p data-t="p2"></p>
+        <a class="back back2" href="index.html" data-t="back"></a>
+    </article>
+</div>
+<script>
+{
+const T = {
+ sv: { title: 'Om mig – Doskalkylatör', back: '‹ Tillbaka till kalkylatorn', h: 'Om mig',
+  who: 'Sidan är gjord av Nazario Rinaldi, tandläkare med italiensk examen och svensk legitimation.',
+  p1: 'Den föddes ur ett personligt behov av att minska beslutströttheten, en princip jag tillämpar i hela mitt liv.',
+  p2: 'Jag är övertygad om att tandvård utövas bäst när rutinbesluten redan är fattade: tydliga, upprepbara protokoll som bygger på den starkaste och senaste vetenskapliga evidensen. Då är huvudet fritt för det som verkligen betyder något: patienten.' },
+ en: { title: 'About me – Dose calculator', back: '‹ Back to the calculator', h: 'About me',
+  who: 'Made by Nazario Rinaldi, dentist qualified in Italy and licensed in Sweden (legitimerad tandläkare).',
+  p1: 'This site grew out of a personal need to reduce decision fatigue, a principle I apply to every part of my life.',
+  p2: 'I believe dentistry is practised best when routine decisions are already made: clear, repeatable protocols based on the strongest and most recent scientific evidence. That leaves the mind free for what really matters: the patient.' },
+ it: { title: 'Chi sono – Calcolatore di dosi', back: '‹ Torna al calcolatore', h: 'Chi sono',
+  who: 'Realizzato da Nazario Rinaldi, odontoiatra abilitato in Italia, con abilitazione riconosciuta in Svezia (legitimerad tandläkare).',
+  p1: 'Questo sito nasce da un’esigenza personale: ridurre il carico decisionale, un principio che applico in ogni ambito della mia vita.',
+  p2: 'Sono convinto che l’odontoiatria si pratichi meglio quando le decisioni di routine sono già prese: protocolli chiari, ripetibili e fondati sulle evidenze scientifiche più solide e aggiornate. Così la mente resta libera per ciò che conta davvero: il paziente.' }
+};
+let lang = 'sv'; try { lang = localStorage.getItem('dosk_lang2') || 'sv' } catch (e) {}
+if (!T[lang]) lang = 'sv';
+function apply() {
+ const t = T[lang]; document.documentElement.lang = lang; document.title = t.title;
+ for (const el of document.querySelectorAll('[data-t]')) el.textContent = t[el.dataset.t];
+ for (const b of document.querySelectorAll('.lang button')) b.classList.toggle('on', b.dataset.l === lang);
+}
+for (const b of document.querySelectorAll('.lang button')) b.addEventListener('click', () => { lang = b.dataset.l; try { localStorage.setItem('dosk_lang2', lang) } catch (e) {} apply() });
+apply();
+}
+</script>
+</body>
+</html>
