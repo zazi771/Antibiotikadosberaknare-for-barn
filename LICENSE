@@ -24,7 +24,8 @@ SOFTWARE.
 
 Scope: this licence covers the source code written for this project
 (index.html, blender/ scripts, and the 3D renders made with them).
-It does NOT cover the page images in book/p*.webp and book/m*.webp, nor any
-text quoted from "Tandvårdens läkemedel 2024–2025" (NAG Tandvård /
-Västra Götalandsregionen). Those remain the property of their copyright
-holders and are shown with attribution as source references.
+It does NOT cover text quoted from "Tandvårdens läkemedel" on
+1177 för vårdpersonal (NPO Tandvård), nor the regional guideline documents
+in book/vgr* and book/dal* (Västra Götalandsregionen, Region Dalarna).
+Those remain the property of their copyright holders and are quoted or
+linked with attribution as source references.
