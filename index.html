@@ -1955,7 +1955,8 @@ const S1177={pcv_beh:['tandvardens-lakemedel--antibiotikabehandling','Tandvårde
  ['Dosera PcV enligt följande:','vuxna och barn över 12 år, 2 x 800 mg x 3 i 5–7 dagar','barn, 25 mg/kg kroppsvikt x 3 i 5–7 dagar.'],2,1]};
 function src1177(id){const el=$('src1177'),s=id&&S1177[id];el.hidden=!s;if(!s){el.innerHTML='';return}
  const on=pt==='vuxen'?s[5]:s[4],e=x=>encodeURIComponent(x).replace(/-/g,'%2D'),hit=s[3][on].replace(/\.$/,'');
- const href=`${U1177+s[0]}/?region=vastra-gotaland#:~:text=${e(hit)}`;
+ // Via 1177:s regionval ("alla regioner"): utan det öppnar sidan regionpanelen, som ibland flyttar fokus till toppen och tar bort markeringen
+ const href=`https://vardpersonal.1177.se/api/region/set?slug=alla-regioner&return=${encodeURIComponent(`/kunskapsstod/kliniska-kunskapsstod/${s[0]}/#:~:text=${e(hit)}`)}`;
  el.innerHTML=`<div class="sc-h"><span class="sc-k">${esc(t('s1177_k'))}</span><span class="sc-d">${esc(t('s1177_n'))}</span></div>
  <div class="sc-t">${esc(s[1])}</div><div class="sc-s">${esc(s[2])}</div>
  <blockquote>${s[3].map((l,i)=>`<p${i===on?' class="hit"':''}>${i?'• ':''}${esc(l)}</p>`).join('')}</blockquote>
