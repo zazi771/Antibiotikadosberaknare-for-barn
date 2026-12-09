@@ -1373,7 +1373,8 @@ function fillReasons(keep){
  sel.value=all.includes(keep)?keep:'';$('reason-wrap').classList.remove('hidden')}
 // Bettfysiologi: en enda patientgrupp, från 12 år (vuxendoser)
 const ADULT_ONLY=['bett','blod'];let ptBefore=null;
-$('section').addEventListener('change',()=>{fillReasons();secNav();
+let lastSec='';
+$('section').addEventListener('change',()=>{if($('section').value!==lastSec){lastSec=$('section').value;clearTimeout(calcTimer);calcBook&&calcBook.close()}fillReasons();secNav();
  const only=ADULT_ONLY.includes($('section').value);$('pt-wrap').classList.toggle('hidden',only);
  if(only&&pt!=='vuxen'){ptBefore=pt;setPt('vuxen')}else if(!only&&ptBefore){const b=ptBefore;ptBefore=null;setPt(b)}else onReason()});
 
@@ -1830,6 +1831,13 @@ class Book{
  }
  set(div,n){const hi=HI.has(n)&&n===this.target;const u=IMG(n);div.style.backgroundImage=u?`url(${u})`:'none';div.classList.toggle('empty',!u);div.dataset.n=n}
  show(s){if(!s)return;this.want=s;if(!this.busy)this.run()}
+ // Stäng boken (vid byte av meny): bläddra tillbaka till omslaget och stäng
+ async close(){this.want=null;this.cur=null;this.target=null;if(this.closing)return;this.closing=true;
+  while(this.busy)await wait(50);
+  if(this.want){this.closing=false;this.run();return}
+  this.busy=true;this.el.querySelectorAll('.hl').forEach(h=>h.remove());
+  if(!this.el.classList.contains('closed')){if(this.left>0)await this.flip(0,slow?1:550);this.el.classList.add('closed');this.cap.textContent=t('book_idle');await wait(slow?0:600)}
+  this.cap.textContent=t('book_idle');this.busy=false;this.closing=false;this.navState();if(this.want)this.run()}
  navState(){const L=LI(),on=this.cur&&leftOf(this.cur.p)===this.left&&!this.el.classList.contains('closed');
   this.nav.querySelector('.prev').disabled=this.el.classList.contains('closed');
   this.nav.querySelector('.next').disabled=this.left+2>NPAGES;
@@ -1859,12 +1867,13 @@ class Book{
     for(let i=1;i<=k;i++)seq.push(i===k?goal:leftOf(Math.round(this.left+(goal-this.left)*i/k)));
     await Promise.race([Promise.all(seq.flatMap(l=>[preload(IMG(l)),preload(IMG(l+1))]).concat(preload(IMG(this.left)),preload(IMG(this.left+1)))),wait(4000)]);
     for(let i=0;i<seq.length;i++){
+     if(this.closing)break; // menybyte: avbryt
      if(this.want&&i<seq.length-1)continue; // ny fråga: hoppa fram
      const d=slow?1:i===seq.length-1?750:i===0?450:200;
      await this.flip(seq[i],d);
     }
    }
-   this.mark(s);
+   if(!this.closing)this.mark(s);
   }
   this.busy=false;this.navState();
  }
