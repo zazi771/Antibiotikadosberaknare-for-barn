@@ -1000,15 +1000,21 @@ const BITEMS=[
 let bkey='',bready=false;
 function bleedBook(){bready=true;$('calc-book').style.display=bkey?'block':'none';if(bkey)showCalcBook(bkey);else clearTimeout(calcTimer)}
 const bsel=new Set();let bmode='sel',btxt='',binr='';
-// Rättstavning: närmaste namn med Levenshtein-avstånd
-function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;
- for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+// Felstavningar: normalisering (c/k, z/s, ph/f, dubbelbokstäver, å/ä/ö), Damerau-avstånd, bigram-likhet och prefix
+const fzN=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ph/g,'f').replace(/th/g,'t').replace(/ck/g,'k').replace(/c(?=[eiy])/g,'s').replace(/[cq]/g,'k').replace(/z/g,'s').replace(/x/g,'ks').replace(/w/g,'v').replace(/y/g,'i').replace(/(.)\1+/g,'$1');
+function osa(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>{const r=new Array(n+1).fill(0);r[0]=i;return r});for(let j=0;j<=n;j++)d[0][j]=j;
+ for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[m][n]}
+function dice(a,b){const g=s=>{const m=new Map();for(let i=0;i<s.length-1;i++){const k=s.slice(i,i+2);m.set(k,(m.get(k)||0)+1)}return m};const A=g(a),B=g(b);let c=0;for(const [k,v] of A)c+=Math.min(v,B.get(k)||0);return 2*c/(a.length+b.length-2)}
+function fuzzy(w,I){const fw=fzN(w),L=w.length,tol=L<=3?0:L<=5?1:L<=8?2:3;let best=null,bd=99,bn='',second=99;
+ for(const x of I){if(x[0]==='g')continue;let xd=99,xn='';for(const n of x[3]){const fn=fzN(n);let dd=fw===fn?(w===n?0:.5):osa(fw,fn);if(L>=5&&fn.length>fw.length&&fn.startsWith(fw))dd=Math.min(dd,1);if(dd<xd){xd=dd;xn=n}}
+  if(xd<bd){second=bd;bd=xd;best=x;bn=xn}else if(xd<second)second=xd}
+ if(!best||bd>tol+1||(bd>tol&&(L<6||dice(fw,fzN(bn))<0.7)))return null;
+ return bd<1||second>bd?{x:best,n:bn,d:bd}:null}
 const BSTOP=['dagligen','gånger','gang','tablett','tabletter','morgon','morgonen','kvällen','kväll','behov','vid','samt','patienten','patient','äter','dygnet','daily','times','tablets','morning','evening','needed','takes','sedan','tidigare','också']
 function bleedParse(txt){const found=new Map(),unk=[],words=txt.toLowerCase().split(/[^a-zåäöéü0-9-]+/).filter(Boolean);
- for(const w of words){if(w.length<3||/\d/.test(w))continue;let best=null,bd=99,bn='';
-  for(const x of BITEMS){if(x[0]==='g')continue;for(const n of x[3]){const dd=lev(w,n);if(dd<bd){bd=dd;best=x;bn=n}}}
-  const tol=w.length<=4?0:w.length<=6?1:2;
-  if(best&&bd<=tol){if(!found.has(best[0]))found.set(best[0],{w,n:bn,d:bd})}else if(w.length>=5&&!BSTOP.includes(w))unk.push(w)}
+ for(const w of words){if(w.length<3||/\d/.test(w))continue;
+  if(BSTOP.includes(w))continue;const z=fuzzy(w,BITEMS);
+  if(z){if(!found.has(z.x[0]))found.set(z.x[0],{w,n:z.n,d:z.d})}else if(w.length>=5)unk.push(w)}
  return {found,unk}}
 function bleedEval(){const L=LI(),parsed=bmode==='txt'?bleedParse(btxt):null,keys=parsed?new Set(parsed.found.keys()):bsel;
  const it=BITEMS.filter(x=>x[0]!=='g'&&keys.has(x[0])),nm=x=>x[2][L].replace(/ \(.*$/,''),why=[];
@@ -1085,10 +1091,9 @@ const MSTOP=BSTOP.concat(['spruta','sprutan','sprutor','injektion','injektioner'
 const msel=new Set();let mq='',mmode='sel',mtxt='',mkey='',mready=false;
 function mrBook(){mready=true;$('calc-book').style.display=mkey?'block':'none';if(mkey)showCalcBook(mkey);else clearTimeout(calcTimer)}
 function mrParse(txt){const found=new Map(),unk=[],words=txt.toLowerCase().split(/[^a-zåäöéü0-9-]+/).filter(Boolean);
- for(const w of words){if(w.length<3||/\d/.test(w))continue;let best=null,bd=99,bn='';
-  for(const x of MITEMS){if(x[0]==='g')continue;for(const n of x[3]){const dd=lev(w,n);if(dd<bd){bd=dd;best=x;bn=n}}}
-  const tol=w.length<=4?0:w.length<=6?1:2;
-  if(best&&bd<=tol){if(!found.has(best[0]))found.set(best[0],{w,n:bn,d:bd})}else if(w.length>=5&&!MSTOP.includes(w))unk.push(w)}
+ for(const w of words){if(w.length<3||/\d/.test(w))continue;
+  if(MSTOP.includes(w))continue;const z=fuzzy(w,MITEMS);
+  if(z){if(!found.has(z.x[0]))found.set(z.x[0],{w,n:z.n,d:z.d})}else if(w.length>=5)unk.push(w)}
  return {found,unk}}
 function mrEval(){if(mq!=='k'){mkey=mq==='u'?'m_high':'';if(mready)mrBook();return}const L=LI(),parsed=mmode==='txt'?mrParse(mtxt):null,keys=parsed?new Set(parsed.found.keys()):msel;
  const it=MITEMS.filter(x=>x[0]!=='g'&&keys.has(x[0])),nm=x=>x[2][L],of=t=>it.filter(x=>x[1]===t);
