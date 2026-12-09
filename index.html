@@ -1572,7 +1572,7 @@ function mixWarn(m){const n=$('mix-lock');if(n){n.classList.remove('shake');void
 function mixAdd(id){const m=mixLock();if(m.length){mixWarn(m);return}la3Load(id)}
 // 3D-spruta (Blender-lager): ampullen laddas, kolven trycks fram och vätskan sprutas ut; vid nästa ampull kastas den förra ut
 const LA3={"w": 1800, "h": 688, "ax": [0.04383, -0.02531], "p0": [0.58073, 0.3972], "cm": {"c0": -3.2, "c1": 3.3, "liq0": -2.5, "liq1": 3.0, "tipRet": -3.45, "tip": 8.7}, "stroke": 4.95};
-var la3={el:null,cg:null,busy:false,q:[],rodX:0};
+var la3={el:null,cg:null,busy:false,rodX:0,tok:0,cur:null};
 const la3D=ms=>RM.matches?1:ms;
 const la3T=d=>`translate(${LA3.ax[0]*d*100}%,${LA3.ax[1]*d*100}%)`;           // förflyttning d cm längs sprutans axel
 const la3P=(x,W,H)=>[(LA3.p0[0]+LA3.ax[0]*x)*W,(LA3.p0[1]+LA3.ax[1]*x)*H];  // punkt på axeln i px
@@ -1584,10 +1584,19 @@ function la3Init(){const el=$('la3d');if(!el)return;la3.el=el;el.style.aspectRat
  ['liq','stop','g_lido','g_arti','g_artif','g_prilo'].forEach(n=>{const im=new Image();im.src=`book/la3d/${n}.webp`})}
 function la3Rod(to,ms){const r=la3.el.querySelector('.rod'),from=la3.rodX;la3.rodX=to;
  return r.animate([{transform:la3T(from)},{transform:la3T(to)}],{duration:la3D(ms),easing:'cubic-bezier(.45,0,.25,1)',fill:'forwards'}).finished}
-function la3Load(id){la3.q.push(id);if(!la3.busy)la3Next()}
-async function la3Next(){const id=la3.q.shift();if(id==null){la3.busy=false;la3.el&&la3.el.classList.remove('busy');return}la3.busy=true;
- const el=la3.el,X=LA3.cm,C=CARPS.find(c=>c.id===id);if(!el||!el.clientWidth||!C){mixList.push(id);mixCalc();la3.busy=false;return}
- el.classList.add('on','busy');if(la3.rodX)await la3Rod(0,300);
+// En ny ampull behöver inte vänta: den pågående animationen avbryts och den ampullen läggs direkt i rutan
+function la3Load(id){if(la3.busy)la3Stop(true);la3Run(id,++la3.tok).catch(()=>{})}
+// Avbryt pågående animation; commit = räkna med ampullen som var på väg in
+function la3Stop(commit){la3.tok++;const c=la3.cur;la3.cur=null;la3.busy=false;
+ if(commit&&c&&!c.done){c.done=true;mixList.push(c.id);mixCalc()}
+ const el=la3.el;if(!el)return;el.classList.remove('busy');
+ if(la3.cg){la3.cg.remove();la3.cg=null}
+ const r=el.querySelector('.rod');if(r){r.getAnimations().forEach(a=>a.cancel());r.style.transform=''}la3.rodX=0;
+ el.querySelectorAll('.jet path').forEach(x=>x.setAttribute('d',''));el.querySelectorAll('.drop').forEach(x=>x.remove())}
+async function la3Run(id,tok){const live=()=>tok===la3.tok;
+ const el=la3.el,X=LA3.cm,C=CARPS.find(c=>c.id===id);if(!el||!el.clientWidth||!C){mixList.push(id);mixCalc();return}
+ la3.busy=true;la3.cur={id,done:false};
+ el.classList.add('on','busy');
  // 1) ampullen flyger in från paletten (eller från där den släpptes)
  const W=el.clientWidth,H=el.clientHeight,cg=document.createElement('div');cg.className='cg';
  cg.innerHTML=`<img class="liq" alt="" src="book/la3d/liq.webp"><img class="stop" alt="" src="book/la3d/stop.webp"><img class="gl" alt="" src="book/la3d/g_${C.id}.webp">`;
@@ -1595,27 +1604,27 @@ async function la3Next(){const id=la3.q.shift();if(id==null){la3.busy=false;la3.
  const er=el.getBoundingClientRect(),c=la3P((X.c0+X.c1)/2,W,H);let from=la3.from;la3.from=null;
  if(!from){const pb=$('mix-pal').querySelector(`[data-id="${id}"]`),br=pb&&pb.getBoundingClientRect();from=br?[br.left+br.width/2,br.top+br.height/2]:[er.left+c[0],er.top-H*.5]}
  const dx=from[0]-er.left-c[0],dy=from[1]-er.top-c[1];
- await cg.animate([{transform:`translate(${dx}px,${dy}px) scale(.7) rotate(${dx>0?8:-8}deg)`,opacity:.4},{transform:'translate(0,-5%)',opacity:1,offset:.8},{transform:'none',opacity:1}],{duration:la3D(700),easing:'cubic-bezier(.2,.7,.2,1)',fill:'forwards'}).finished;
+ await cg.animate([{transform:`translate(${dx}px,${dy}px) scale(.7) rotate(${dx>0?8:-8}deg)`,opacity:.4},{transform:'translate(0,-5%)',opacity:1,offset:.8},{transform:'none',opacity:1}],{duration:la3D(700),easing:'cubic-bezier(.2,.7,.2,1)',fill:'forwards'}).finished;if(!live())return;
  // 2) kolven trycks fram och vätskan sprutas ut
  const contact=X.c0-X.tipRet,end=contact+LA3.stroke,cf=contact/end,T=la3D(1500),opt={duration:T,easing:'cubic-bezier(.45,0,.25,1)',fill:'forwards'};
  la3Rod(end,T);
  cg.querySelector('.stop').animate([{transform:'none'},{transform:'none',offset:cf},{transform:la3T(LA3.stroke)}],opt);
  lq.animate([{clipPath:la3Poly(X.liq0,W,H)},{clipPath:la3Poly(X.liq0,W,H),offset:cf},{clipPath:la3Poly(X.liq0+LA3.stroke,W,H)}],opt);
  if(!RM.matches){const t0=performance.now()+T*cf,t1=performance.now()+T,jg=el.querySelector('.jet .jg'),jc=el.querySelector('.jet .jc');
-  const loop=now=>{if(now>t1+150){jg.setAttribute('d','');jc.setAttribute('d','');return}
+  const loop=now=>{if(!live()||now>t1+150){jg.setAttribute('d','');jc.setAttribute('d','');return}
    const k=now<t0?0:Math.min(1,(now-t0)/160)*Math.min(1,Math.max(0,(t1-now)/240));
    if(k>0.02){const r=la3Jet(k,now);jg.setAttribute('d',r.g);jc.setAttribute('d',r.d);if(Math.random()<0.6)la3Drop(r.end,r.vel)}else{jg.setAttribute('d','');jc.setAttribute('d','')}
    requestAnimationFrame(loop)};requestAnimationFrame(loop)}
- await new Promise(r=>setTimeout(r,T+80));
+ await new Promise(r=>setTimeout(r,T+80));if(!live())return;
  // 3) kolven dras tillbaka och den tomma ampullen hamnar i rutan – då räknas dosen
- await la3Rod(0,420);
+ await la3Rod(0,420);if(!live())return;
  const tr=$('mix-tray'),last=tr.querySelector('button:last-of-type'),trr=tr.getBoundingClientRect(),er2=el.getBoundingClientRect();
  const tg=last?(()=>{const b=last.getBoundingClientRect();return b.right+4+b.width/2>trr.right-8?[trr.left+70,b.bottom+34]:[b.right+64,b.top+b.height/2]})():[trr.left+70,trr.top+38];
  const sc=Math.min(1,124/(W*Math.abs(LA3.ax[0])*(X.c1-X.c0+1.2))),ex=tg[0]-er2.left-c[0],ey=tg[1]-er2.top-c[1];
  await cg.animate([{transform:'none',opacity:1},{transform:'translate(0,-12%) rotate(-2deg)',opacity:1,offset:.25},{transform:`translate(${ex}px,${ey}px) scale(${sc.toFixed(3)}) rotate(${(Math.atan2(-LA3.ax[1]*H,LA3.ax[0]*W)*180/Math.PI).toFixed(1)}deg)`,opacity:.15}],{duration:la3D(750),easing:'cubic-bezier(.4,0,.3,1)',fill:'forwards'}).finished;
- cg.remove();if(la3.cg===cg)la3.cg=null;
- const before=mixPct();mixList.push(id);mixCalc(before);const nb=tr.querySelector('button:last-of-type');nb&&nb.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.7},{transform:'none'}],{duration:la3D(380),easing:'ease-out'});
- la3Next()}
+ if(!live())return;cg.remove();if(la3.cg===cg)la3.cg=null;
+ la3.cur.done=true;la3.cur=null;la3.busy=false;el.classList.remove('busy');
+ const before=mixPct();mixList.push(id);mixCalc(before);const nb=tr.querySelector('button:last-of-type');nb&&nb.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.7},{transform:'none'}],{duration:la3D(380),easing:'ease-out'})}
 // Strålen ur kanylen (bildpixlar): parabel med avsmalnande bredd, tryck k 0–1
 function la3Jet(k,now){const w=LA3.w,h=LA3.h,tp=[(LA3.p0[0]+LA3.ax[0]*LA3.cm.tip)*w,(LA3.p0[1]+LA3.ax[1]*LA3.cm.tip)*h];
  const a=[LA3.ax[0]*w,LA3.ax[1]*h],L=Math.hypot(a[0],a[1]),u=[a[0]/L,a[1]/L],V=k*0.5*w*(1+0.04*Math.sin(now/31)+0.03*Math.sin(now/13)),G=1.1*w,T0=0.42;
@@ -1629,7 +1638,7 @@ function la3Drop(end,vel){const el=la3.el,d=document.createElement('i');d.classN
  const du=420+Math.random()*300,tt=du/1000,j=0.75+Math.random()*0.5,vx=vel[0]*sx*j*0.35,vy=vel[1]*sx*j*0.8+(Math.random()-.5)*40*sx,g=1.1*LA3.w*sx,s=0.4+Math.random()*0.8;
  const kf=[];for(let i=0;i<=8;i++){const t=i/8*tt;kf.push({transform:`translate(${vx*t}px,${vy*t+0.5*g*t*t}px) scale(${s*(1-i/16)})`,opacity:1-(i/8)**2})}
  d.animate(kf,{duration:du,easing:'linear'}).finished.then(()=>d.remove())}
-function la3Clear(){if(!la3.el)return;la3.q=[]}
+function la3Clear(){la3Stop(false)}
 function mixPct(){const b=document.querySelector('#mix-res .mix-pct');return b?+b.dataset.v:0}
 function mixPal(){
  $('mix-pal').innerHTML=CARPS.map(c=>`<button type="button" draggable="true" data-id="${c.id}" title="${esc(c.name)}">${carpSVG(c)}</button>`).join('');
@@ -1682,9 +1691,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const NEEDW_AD=['para_std','la_lido','la_arti','la_artif','la_prilo','midaz'];
 const NOW_W=['tranex','syrgas','fl_tab','fl_tk','duraphat','naf','zendium','klorhex','klorhex02','klorhex_gel','triam'];
 const needsW=(id,ad)=>ad?NEEDW_AD.includes(id):!NOW_W.includes(id);
+// Ny patient/nya parametrar (vuxen/barn, område, ålder, vikt, läkemedel): sprutan och ampullrutan töms
+let mixKey='';
+function mixParams(){const k=[pt,$('section').value,$('reason').value,$('antibiotic').value,$('age').value,$('weight').value].join('|');
+ if(k!==mixKey){const first=!mixKey;mixKey=k;if(!first&&(mixList.length||la3.busy)){la3Stop(false);mixList=[]}}}
 function calculateDose(){
  const id=$('antibiotic').value,out=$('recommended-dose'),wm=$('warning-message'),ad=pt==='vuxen';
- mixCalc();
+ mixParams();mixCalc();
  out.value='';wm.textContent='';wm.style.display='none';showInstr(null);syringeShow(null);PRAC=null;pillShow(null);mixShow(null);
  const isMid=id==='midaz'||id==='midazr',isSed=isMid||$('reason').value==='sedering';
  $('weight-section').style.display=!id||needsW(id,ad)?'block':'none';
