@@ -57,6 +57,9 @@
         #result { background-color: #e6ffe6; padding: 10px; display: none; }
         .hidden { display: none; }
         #recommended-dose { background-color: #e6ffe6; }
+        #foot { margin: 40px 4px 24px; padding-top: 16px; border-top: 1px solid var(--line, #ddd); font-size: 12px; line-height: 1.5; color: var(--tx2, #666); }
+        #foot p { margin: 0 0 8px; }
+        #foot a { color: var(--link, #06c); }
         #klinda-disc h4 { margin: 14px 0 6px; } #klinda-disc table { margin: 4px 0; }
         #top { position: relative; margin-bottom: 16px; }
         #top img { display: block; width: 100%; height: auto; border-radius: 14px; }
@@ -428,8 +431,11 @@
         </details>
     </div>
 
-
-
+    <footer id="foot">
+        <p data-t="src"></p>
+        <p data-t="ft_disc"></p>
+        <p><span data-t="ft_lic"></span> <a href="https://github.com/zazi771/Antibiotikadosberaknare-for-barn" target="_blank" rel="noopener">GitHub</a></p>
+    </footer>
 </div>
 
 <script>
@@ -471,7 +477,7 @@ sv: {
  ai_hello:'Skriv tillstånd eller läkemedel, vikt och ålder, t.ex. "abscess 16 kg 4 år pc-allergi" eller "ibuprofen 12 kg 2 år". Svaret räknas fram här i sidan med samma regler som kalkylatorn – ingen AI-tjänst, ingen token.',
  ai_none:'Jag hittade inget tillstånd eller läkemedel i frågan. Prova t.ex.: abscess, perikoronit, profylax, smärta, bedövning, sedering, anafylaxi, candida, herpes, bältros – eller ett läkemedelsnamn (penicillin, klindamycin, paracetamol, ibuprofen, artikain …).',
  ai_need:'Ange vikt (kg) och/eller ålder (år) för att få en dos.', ai_watch:'Tänk på:', ai_allergy:'PC-allergi: penicillin/amoxicillin borttagna.', ai_used:'Använder',
- src:'Källa: Tandvårdens läkemedel 2024–2025. Stödverktyg: kontrollera alltid mot FASS/ePed och regionala riktlinjer.',
+ src:'Källa: Tandvårdens läkemedel 2024–2025. Stödverktyg: kontrollera alltid mot FASS/ePed och regionala riktlinjer.', ft_disc:'Hobby- och utbildningsprojekt – inte en medicinteknisk produkt och ersätter inte klinisk bedömning. Kontrollera alltid dosen mot FASS, ePed och regionala riktlinjer; förskrivaren ansvarar för ordinationen. Inga patientuppgifter sparas eller skickas. Janusmed-rutan hämtas från janusmed.se.', ft_lic:'Källkod: MIT-licens. Bokens sidor och text tillhör respektive upphovsrättsinnehavare (Tandvårdens läkemedel, NAG Tandvård / Västra Götalandsregionen) och omfattas inte av licensen.',
  out_block:'Ej lämpligt – se varning', out_w:'Ange vikt', out_a:'Ange ålder', out_pickform:'välj formulering',
  out_la:(mg,ml,c)=>`Max ${mg} mg = ${ml} ml ≈ ${c} ampuller`, unit:{tab:['tablett','tabletter'],odt:['tablett','tabletter'],cap:['kapsel','kapslar'],sach:['dospåse','dospåsar']}, of:'på', ai_morf:'Morfin ges inte till barn i tandvården. Vid svår smärta trots paracetamol + ibuprofen – kontakta läkare.', ai_adult:'Vuxen', carp:(c,v)=>`${c} mg/ml, ampull ${v} ml`, wt:'kg', yrs:'år',
 },
@@ -510,7 +516,7 @@ en: {
  ai_hello:'Type a condition or drug, weight and age, e.g. "abscess 16 kg 4 years penicillin allergy" or "ibuprofen 12 kg 2 years". The answer is worked out here in the page with the same rules as the calculator – no AI service, no token.',
  ai_none:'I found no condition or drug in the question. Try e.g.: abscess, pericoronitis, prophylaxis, pain, anaesthesia, sedation, anaphylaxis, candida, herpes, shingles – or a drug name (penicillin, clindamycin, paracetamol, ibuprofen, articaine …).',
  ai_need:'Give weight (kg) and/or age (years) to get a dose.', ai_watch:'Watch out for:', ai_allergy:'Penicillin allergy: penicillin/amoxicillin removed.', ai_used:'Using',
- src:'Source: Tandvårdens läkemedel 2024–2025 (Swedish dental drug guide). Support tool only: always check FASS/ePed and regional guidelines.',
+ src:'Source: Tandvårdens läkemedel 2024–2025 (Swedish dental drug guide). Support tool only: always check FASS/ePed and regional guidelines.', ft_disc:'Hobby and educational project – not a medical device and no substitute for clinical judgement. Always check the dose against FASS, ePed and regional guidelines; the prescriber is responsible for the prescription. No patient data is stored or sent. The Janusmed box is loaded from janusmed.se.', ft_lic:'Source code: MIT licence. The book pages and text belong to their copyright holders (Tandvårdens läkemedel, NAG Tandvård / Region Västra Götaland) and are not covered by the licence.',
  out_block:'Not appropriate – see warning', out_w:'Enter weight', out_a:'Enter age', out_pickform:'choose a formulation',
  out_la:(mg,ml,c)=>`Max ${mg} mg = ${ml} ml ≈ ${c} cartridges`, unit:{tab:['tablet','tablets'],odt:['tablet','tablets'],cap:['capsule','capsules'],sach:['sachet','sachets']}, of:'of', ai_morf:'Morphine is not given to children in dental care. Severe pain despite paracetamol + ibuprofen – contact a doctor.', ai_adult:'Adult', carp:(c,v)=>`${c} mg/ml, cartridge ${v} ml`, wt:'kg', yrs:'years',
 },
@@ -549,7 +555,7 @@ it: {
  ai_hello:'Scrivi condizione o farmaco, peso ed età, es. "abscess 16 kg 4 years penicillin allergy" o "ibuprofen 12 kg 2 years" (parole chiave in inglese o svedese). La risposta è calcolata qui nella pagina con le stesse regole del calcolatore – nessun servizio di IA, nessun token.',
  ai_none:'Non ho trovato nessuna condizione o farmaco nella domanda. Prova ad es. (in inglese): abscess, pericoronitis, prophylaxis, pain, anaesthesia, sedation, anaphylaxis, candida, herpes, shingles – o il nome di un farmaco (penicillin, clindamycin, paracetamol, ibuprofen, articaine …).',
  ai_need:'Indica peso (kg) e/o età (anni) per ottenere una dose.', ai_watch:'Attenzione a:', ai_allergy:'Allergia alla penicillina: penicillina/amoxicillina escluse.', ai_used:'Uso',
- src:'Fonte: Tandvårdens läkemedel 2024–2025 (prontuario odontoiatrico svedese). Solo strumento di supporto: verifica sempre su FASS/ePed e nelle linee guida regionali.',
+ src:'Fonte: Tandvårdens läkemedel 2024–2025 (prontuario odontoiatrico svedese). Solo strumento di supporto: verifica sempre su FASS/ePed e nelle linee guida regionali.', ft_disc:'Progetto personale e didattico – non è un dispositivo medico e non sostituisce il giudizio clinico. Verifica sempre la dose su FASS, ePed e nelle linee guida regionali; la responsabilità della prescrizione resta del prescrittore. Nessun dato del paziente viene salvato o inviato. Il riquadro Janusmed viene caricato da janusmed.se.', ft_lic:'Codice sorgente: licenza MIT. Le pagine e i testi del libro appartengono ai rispettivi titolari dei diritti (Tandvårdens läkemedel, NAG Tandvård / Västra Götalandsregionen) e non sono coperti dalla licenza.',
  out_block:'Non appropriato – vedi avvertenza', out_w:'Inserisci il peso', out_a:'Inserisci l\'età', out_pickform:'scegli una formulazione',
  out_la:(mg,ml,c)=>`Max ${mg} mg = ${ml} ml ≈ ${c} carpule`, unit:{tab:['compressa','compresse'],odt:['compressa','compresse'],cap:['capsula','capsule'],sach:['bustina','bustine']}, of:'da', ai_morf:'La morfina non si somministra ai bambini in odontoiatria. Dolore intenso nonostante paracetamolo + ibuprofene – contatta un medico.', ai_adult:'Adulto', carp:(c,v)=>`${c} mg/ml, carpule ${v} ml`, wt:'kg', yrs:'anni',
 }
