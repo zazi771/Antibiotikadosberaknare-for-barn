@@ -57,6 +57,16 @@
         #result { background-color: #e6ffe6; padding: 10px; display: none; }
         .hidden { display: none; }
         #recommended-dose { background-color: #e6ffe6; }
+        #src1177 { max-width: 760px; margin: 14px auto 0; padding: 14px 18px 12px; border-radius: 14px; background: #f4f7fc; border: 1px solid #d3dff2; border-left: 4px solid #2c5aa0; font-size: 14px; color: #1d2b44; }
+        #src1177 .sc-h { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; color: #4a5f85; margin-bottom: 6px; }
+        #src1177 .sc-k { font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #2c5aa0; }
+        #src1177 .sc-t { font-weight: 700; font-size: 15px; }
+        #src1177 .sc-s { color: #4a5f85; font-size: 13px; margin: 2px 0 8px; }
+        #src1177 blockquote { margin: 0 0 10px; padding: 8px 12px; background: #fff; border-radius: 8px; border: 1px solid #e3e9f3; }
+        #src1177 blockquote p { margin: 3px 0; }
+        #src1177 .hit { background: #fff1a8; box-shadow: 0 0 0 3px #fff1a8; border-radius: 3px; font-weight: 600; }
+        #src1177 a { color: #1f5fbf; font-weight: 600; text-decoration: none; }
+        #src1177 a:hover { text-decoration: underline; }
         #foot { margin: 40px 4px 24px; padding-top: 16px; border-top: 1px solid var(--line, #ddd); font-size: 12px; line-height: 1.5; color: var(--tx2, #666); }
         #foot p { margin: 0 0 8px; }
         #foot a { color: var(--link, #06c); }
@@ -416,6 +426,7 @@
     </div>
 
     <div id="calc-book"></div>
+    <div id="src1177" hidden></div>
     <div id="vgr"></div>
 
     <div class="inter-wrap">
@@ -472,7 +483,7 @@ sv: {
  d_l4:'Maximal dos: Tabellen kan vara utformad för att säkerställa att dosen inte överskrider den maximala dosen på 20 mg/kg/dygn, även för barn i den övre delen av viktintervallet.',
  d_p4:'Det är viktigt att notera att tabellen ger en standardiserad dosering som kan vara lättare att följa i praktiken, medan den generella rekommendationen ger en mer exakt beräkning baserad på barnets specifika vikt.',
  d_p5:'För säker användning bör läkare och vårdgivare alltid följa de officiella riktlinjerna och använda sitt kliniska omdöme för att anpassa doseringen till den enskilda patientens behov och omständigheter.',
- book_cap:'Källa: Tandvårdens läkemedel 2024–2025, sidan {0} – klicka för att förstora', book_idle:'',
+ s1177_k:'Aktuell källa: 1177 för vårdpersonal', s1177_n:'Godkänt 2025-11-07 av NPO Tandvård', s1177:'Läs hela kapitlet på 1177 för vårdpersonal', book_cap:'Källa: Tandvårdens läkemedel 2024–2025, sidan {0} – klicka för att förstora', book_idle:'',
  pr_tab:['tablett','tabletter'], pr_cap:['kapsel','kapslar'], pr_odt:['tablett','tabletter'], pr_low:'för låg dos för tablett – välj flytande beredning', pr_dev:'avviker {0} %', pr_sach:ml=>`${ml} ml av 1 dospåse löst i 5 ml vatten (resten kasseras)`, pr_many:'Dospåsar passar inte för den här dosen – välj mixtur eller tabletter.', pr_sachw:n=>`${n} ${n>1?'dospåsar':'dospåse'}`, ai_h:'Ställ en fråga', ai_send:'Skicka', ai_ph:'T.ex. abscess, 16 kg, 4 år, PC-allergi',
  ai_hello:'Skriv tillstånd eller läkemedel, vikt och ålder, t.ex. "abscess 16 kg 4 år pc-allergi" eller "ibuprofen 12 kg 2 år". Svaret räknas fram här i sidan med samma regler som kalkylatorn – ingen AI-tjänst, ingen token.',
  ai_none:'Jag hittade inget tillstånd eller läkemedel i frågan. Prova t.ex.: abscess, perikoronit, profylax, smärta, bedövning, sedering, anafylaxi, candida, herpes, bältros – eller ett läkemedelsnamn (penicillin, klindamycin, paracetamol, ibuprofen, artikain …).',
@@ -511,7 +522,7 @@ en: {
  d_l4:'Maximum dose: the table may be designed so the dose never exceeds the maximum of 20 mg/kg/day, even for children at the top of the weight range.',
  d_p4:'Note that the table gives a standardised dose that may be easier to follow in practice, while the general recommendation gives a more exact calculation based on the child’s actual weight.',
  d_p5:'For safe use, physicians and caregivers should always follow the official guidelines and use their clinical judgement to adapt the dose to the individual patient’s needs and circumstances.',
- book_cap:'Source: Tandvårdens läkemedel 2024–2025, page {0} – click to enlarge', book_idle:'',
+ s1177_k:'Current source: 1177 för vårdpersonal', s1177_n:'Approved 2025-11-07 by NPO Tandvård', s1177:'Read the full chapter on 1177 för vårdpersonal', book_cap:'Source: Tandvårdens läkemedel 2024–2025, page {0} – click to enlarge', book_idle:'',
  pr_tab:['tablet','tablets'], pr_cap:['capsule','capsules'], pr_odt:['tablet','tablets'], pr_low:'dose too low for a tablet – choose a liquid formulation', pr_dev:'differs by {0} %', pr_sach:ml=>`${ml} ml of 1 sachet dissolved in 5 ml water (discard the rest)`, pr_many:'Sachets do not suit this dose – choose a suspension or tablets.', pr_sachw:n=>`${n} ${n>1?'sachets':'sachet'}`, ai_h:'Ask a question', ai_send:'Send', ai_ph:'E.g. abscess, 16 kg, 4 years, penicillin allergy',
  ai_hello:'Type a condition or drug, weight and age, e.g. "abscess 16 kg 4 years penicillin allergy" or "ibuprofen 12 kg 2 years". The answer is worked out here in the page with the same rules as the calculator – no AI service, no token.',
  ai_none:'I found no condition or drug in the question. Try e.g.: abscess, pericoronitis, prophylaxis, pain, anaesthesia, sedation, anaphylaxis, candida, herpes, shingles – or a drug name (penicillin, clindamycin, paracetamol, ibuprofen, articaine …).',
@@ -550,7 +561,7 @@ it: {
  d_l4:'Dose massima: la tabella può essere costruita in modo che la dose non superi mai il massimo di 20 mg/kg/die, anche per i bambini al limite superiore della fascia di peso.',
  d_p4:'Nota che la tabella fornisce una dose standardizzata, più facile da seguire nella pratica, mentre la raccomandazione generale fornisce un calcolo più preciso basato sul peso reale del bambino.',
  d_p5:'Per un uso sicuro, medici e caregiver devono sempre seguire le linee guida ufficiali e usare il giudizio clinico per adattare la dose alle esigenze e circostanze del singolo paziente.',
- book_cap:'Fonte: Tandvårdens läkemedel 2024–2025, pagina {0} – clicca per ingrandire', book_idle:'',
+ s1177_k:'Fonte aggiornata: 1177 för vårdpersonal', s1177_n:'Approvato il 7/11/2025 da NPO Tandvård', s1177:'Leggi il capitolo completo su 1177 för vårdpersonal', book_cap:'Fonte: Tandvårdens läkemedel 2024–2025, pagina {0} – clicca per ingrandire', book_idle:'',
  pr_tab:['compressa','compresse'], pr_cap:['capsula','capsule'], pr_odt:['compressa','compresse'], pr_low:'dose troppo bassa per una compressa – scegli una formulazione liquida', pr_dev:'differisce del {0} %', pr_sach:ml=>`${ml} ml di 1 bustina sciolta in 5 ml d'acqua (eliminare il resto)`, pr_many:'Le bustine non sono adatte a questa dose – scegli una sospensione o le compresse.', pr_sachw:n=>`${n} ${n>1?'bustine':'bustina'}`, ai_h:'Fai una domanda', ai_send:'Invia', ai_ph:'Es. ascesso, 16 kg, 4 anni, allergia alla penicillina',
  ai_hello:'Scrivi condizione o farmaco, peso ed età, es. "abscess 16 kg 4 years penicillin allergy" o "ibuprofen 12 kg 2 years" (parole chiave in inglese o svedese). La risposta è calcolata qui nella pagina con le stesse regole del calcolatore – nessun servizio di IA, nessun token.',
  ai_none:'Non ho trovato nessuna condizione o farmaco nella domanda. Prova ad es. (in inglese): abscess, pericoronitis, prophylaxis, pain, anaesthesia, sedation, anaphylaxis, candida, herpes, shingles – o il nome di un farmaco (penicillin, clindamycin, paracetamol, ibuprofen, articaine …).',
@@ -1380,7 +1391,7 @@ function fillReasons(keep){
 // Bettfysiologi: en enda patientgrupp, från 12 år (vuxendoser)
 const ADULT_ONLY=['bett','blod'];let ptBefore=null;
 let lastSec='';
-$('section').addEventListener('change',()=>{if($('section').value!==lastSec){lastSec=$('section').value;clearTimeout(calcTimer);calcBook&&calcBook.close()}fillReasons();secNav();
+$('section').addEventListener('change',()=>{if($('section').value!==lastSec){lastSec=$('section').value;clearTimeout(calcTimer);src1177(null);calcBook&&calcBook.close()}fillReasons();secNav();
  const only=ADULT_ONLY.includes($('section').value);$('pt-wrap').classList.toggle('hidden',only);
  if(only&&pt!=='vuxen'){ptBefore=pt;setPt('vuxen')}else if(!only&&ptBefore){const b=ptBefore;ptBefore=null;setPt(b)}else onReason()});
 
@@ -1684,7 +1695,7 @@ const NOW_W=['tranex','syrgas','fl_tab','fl_tk','duraphat','naf','zendium','klor
 const needsW=(id,ad)=>ad?NEEDW_AD.includes(id):!NOW_W.includes(id);
 function calculateDose(){
  const id=$('antibiotic').value,out=$('recommended-dose'),wm=$('warning-message'),ad=pt==='vuxen';
- mixCalc();
+ mixCalc();src1177(id);
  out.value='';wm.textContent='';wm.style.display='none';showInstr(null);syringeShow(null);PRAC=null;pillShow(null);mixShow(null);
  const isMid=id==='midaz'||id==='midazr',isSed=isMid||$('reason').value==='sedering';
  $('weight-section').style.display=!id||needsW(id,ad)?'block':'none';
@@ -1937,9 +1948,21 @@ function pageZoom(n,boxes){document.getElementById('zoom')?.remove();
  wv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(sc*Math.exp(-e.deltaY*0.0018),e.clientX,e.clientY,false)},{passive:false});
  o.addEventListener('click',e=>{if(e.target===o)close()});
  load(n)}
+// Aktuell källa: 1177 för vårdpersonal (Tandvårdens läkemedel). Kort citat med källa och länk, enligt 1177:s regler.
+const U1177='https://vardpersonal.1177.se/kunskapsstod/kliniska-kunskapsstod/';
+// id: [kapitel-slug, kapitelnamn, avsnitt, [rader], index för rad som gäller barn, vuxen]
+const S1177={pcv_beh:['tandvardens-lakemedel--antibiotikabehandling','Tandvårdens läkemedel – antibiotikabehandling','Fenoximetylpenicillin (PcV) › Dosering',
+ ['Dosera PcV enligt följande:','vuxna och barn över 12 år, 2 x 800 mg x 3 i 5–7 dagar','barn, 25 mg/kg kroppsvikt x 3 i 5–7 dagar.'],2,1]};
+function src1177(id){const el=$('src1177'),s=id&&S1177[id];el.hidden=!s;if(!s){el.innerHTML='';return}
+ const on=pt==='vuxen'?s[5]:s[4],e=x=>encodeURIComponent(x).replace(/-/g,'%2D'),hit=s[3][on].replace(/\.$/,'');
+ const href=`${U1177+s[0]}/?region=vastra-gotaland#:~:text=${e(hit)}`;
+ el.innerHTML=`<div class="sc-h"><span class="sc-k">${esc(t('s1177_k'))}</span><span class="sc-d">${esc(t('s1177_n'))}</span></div>
+ <div class="sc-t">${esc(s[1])}</div><div class="sc-s">${esc(s[2])}</div>
+ <blockquote>${s[3].map((l,i)=>`<p${i===on?' class="hit"':''}>${i?'• ':''}${esc(l)}</p>`).join('')}</blockquote>
+ <a target="_blank" rel="noopener" href="${href}">${esc(t('s1177'))} ↗</a>`}
 let calcBook=null,calcTimer=null;
 function showCalcBook(id){
- clearTimeout(calcTimer);
+ clearTimeout(calcTimer);src1177(id);
  const s=id&&srcOf(id,pt==='vuxen');if(!s)return;
  calcTimer=setTimeout(()=>calcBook.show(s),350)}
 
