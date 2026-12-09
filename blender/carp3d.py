@@ -143,7 +143,7 @@ meta = dict(w=W, h=H, ax=[round(p1[0] - p0[0], 6), round(p1[1] - p0[1], 6)], p0=
 json.dump(meta, open(os.path.join(OUT, 'meta.json'), 'w'))
 
 LAYERS = {'body': [cB], 'rod': [cR], 'liq': [cL], 'stop': [cS]}
-COLS = {'lido': '#c8102e', 'arti': '#1f6fd1', 'artif': '#123a7a', 'prilo': '#1e8a3a'}
+COLS = {'lido': '#c8102e', 'arti': '#1f6fd1', 'artif': '#123a7a', 'prilo': '#1e8a3a', 'mepi': '#9a6a2e'}
 def show(cols):
     for c in [cB, cR, cG, cL, cS]:
         c.hide_render = c not in cols
