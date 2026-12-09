@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="only light">
     <title>Doskalkylatör – tandvård / Dental dose calculator</title>
     <meta name="claude:search" content="Minimal bilingual (Swedish/English) dose calculator for antibiotics and other drugs for children in dentistry, based on Tandvårdens läkemedel 2024–2025. Choose reason, drug and formulation, enter weight and age, get the dose in ml or tablets. Includes a local rule-based question helper that needs no AI service.">
     <style>
+        :root { color-scheme: only light; }
         .container { max-width: 800px; margin: 0 auto; padding: 20px; }
         table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
         th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
@@ -111,7 +113,6 @@
         @keyframes mixshake { 0%,100% { transform: none } 25% { transform: translateX(-6px) } 50% { transform: translateX(5px) } 75% { transform: translateX(-3px) } }
         select.needpulse { animation: needpulse 1.4s ease-out 2; }
         @keyframes needpulse { 0% { box-shadow: 0 0 0 0 rgba(255,59,48,.75); border-color: #ff3b30 } 70% { box-shadow: 0 0 0 10px rgba(255,59,48,0); border-color: #ff3b30 } 100% { box-shadow: 0 0 0 0 rgba(255,59,48,0) } }
-        @media (prefers-color-scheme: dark) { #mix-lock { background: #3a2a10; color: #ffcf8a; border-color: #7a5520; } }
         #la3d::after { content: attr(data-hint); position: absolute; left: 34%; top: 80%; font-size: 14px; color: var(--tx2); pointer-events: none; transition: opacity .3s; }
         #la3d.busy::after { opacity: 0; }
         #la3d.over { outline: 2px dashed #c9a400; outline-offset: 4px; border-radius: 12px; background: rgba(255,240,170,.25); }
@@ -127,30 +128,6 @@
         #in-res.ok { background: #e6ffe6; display: block; }
         #janus { width: 100%; height: 640px; border: 1px solid #ccc; background: #fff; }
         .small { font-size: 13px; color: #666; }
-        @media (prefers-color-scheme: dark) {
-            #klinda-disc { color: #9cc3ff; border-color: #445; }
-            body { background: #1b1b1b; color: #e8e8e8; }
-            th { background: #333; color: #eee; }
-            th, td { border-color: #555; }
-            select, input, textarea { background: #2a2a2a; color: #eee; border: 1px solid #555; }
-            #message, #warning-message { background: #4a4114; color: #fff3c4; }
-            #recommended-dose { background: #1f4a2b; color: #dfffe6; }
-
-            #formula-explanation [style*="blue"] { color: #9cc3ff !important; }
-            #formula-explanation [style*="red"] { color: #ff9d9d !important; }
-            #log > div { background: #2a2a2a; color: #eee; }
-            #log > div.u { background: #1d3352; }
-            .lang button, .seg button, .bookchips button { background: #2a2a2a; color: #eee; border-color: #555; }
-            .lang button.on, .seg button.on { background: #eee; color: #111; }
-            .bookchips button.on { background: #6b5f00; color: #fff; }
-            #in-res.warn { background: #5a2020; color: #ffdede; }
-            #in-res.ok { background: #1f4a2b; color: #dfffe6; }
-            #inter { border-color: #555; }
-            .small, .bookcap { color: #aaa; }
-            #instr { background: #183a1d; color: #e8ffe9; border-color: #66bb6a; }
-            #instr b { color: #9be7a0; } #instr .rx.pending { color: #ffcc80; }
-            a { color: #8ab4ff; }
-        }
         /* Bok / Book */
         .book { position: relative; width: 100%; max-width: 760px; aspect-ratio: 765 / 567; margin: 12px auto 4px; perspective: 2200px; cursor: zoom-in; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
         .book.closed { cursor: pointer; }
@@ -248,26 +225,6 @@
         .emerg { border-top-color: #e5e5ea; } .em { border-bottom: 1px solid #f0f0f2; }
         .bookcap, .small { color: var(--tx2); }
         #log > div { border-radius: 12px; }
-        @media (prefers-color-scheme: dark) {
-            :root { --bg: #000; --card: #1c1c1e; --tx: #f5f5f7; --tx2: #a1a1a6; --line: #38383a; --seg: #2c2c2e; --acc: #0a84ff; --link: #2997ff; --sh: none; }
-            body { background: var(--bg); color: var(--tx); }
-            select, input, textarea { background-color: var(--card); color: var(--tx); border-color: var(--line); }
-            input[readonly] { background-color: #2c2c2e; }
-            #recommended-dose { background: var(--card); color: var(--tx); }
-            .seg button, .lang button, .btab { background: transparent; color: var(--tx); }
-            .seg button.on, .lang button.on, .btab.on { background: #636366; color: #fff; }
-            #message, #instr, #klinda-disc, #inter { background: var(--card); color: var(--tx); }
-            #warning-message { background: #3a2a00; color: #ffd60a; }
-            #instr b { color: #30d158; }
-            .bchip { background: var(--card); color: var(--tx); border-color: var(--line); }
-            .bl.r { background: #3a1214; color: #ffd6d6; } .bl.r b { color: #ff6961; }
-            .bl.y { background: #3a2c08; color: #ffe8b0; } .bl.y b { color: #ffb340; }
-            .bl.g { background: #0f2e18; color: #c8f5d4; } .bl.g b { color: #30d158; }
-            .bl.n { background: #2c2c2e; }
-            #preg.r { background: #3a1214; color: #ffd6d6; } #preg.y { background: #3a2c08; color: #ffe8b0; }
-            .akc { background: var(--card); color: var(--tx); border-color: var(--line); } .akc.on { background: #0b2440; }
-            table, th, td { border-color: #38383a; } th { background: #2c2c2e; color: var(--tx); }
-        }
         /* Rubrik och sektioner i Apple Store-stil */
         .container { max-width: 880px; }
         #top { margin-bottom: 8px; }
